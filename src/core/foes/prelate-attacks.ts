@@ -4,6 +4,7 @@ import { clamp, dist } from '../math.ts';
 import { rand } from '../rng.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Attack, Enemy, GameState } from '../types.ts';
+import { burstAngles } from './burst.ts';
 import { announce } from './cycle.ts';
 import { exitDistance } from './exit.ts';
 import { ahead } from './predict.ts';
@@ -39,10 +40,7 @@ const aimCharge = (s: GameState, e: Enemy, d: number, t: Tuning): void => {
 
 /** Des braises partent du bord de l'armure, en rond, la première droit sur Alma : la pelle peut les lui renvoyer. */
 export const spit = (s: GameState, e: Enemy, t: Tuning): void => {
-  const count = t.boss.burst;
-  const toAlma = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
-  for (let i = 0; i < count; i++) {
-    const angle = toAlma + (i / count) * Math.PI * 2;
+  for (const angle of burstAngles(e, s.alma, t.boss.burst)) {
     const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
     s.embers.push({
       id: s.nextId++, x: e.x + ux * e.radius, y: e.y + uy * e.radius,
