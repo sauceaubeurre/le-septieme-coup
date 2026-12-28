@@ -1,0 +1,43 @@
+// Les écrans de texte posés sur le jeu : titre, pause, fin de combat.
+import type { Stats } from './session.ts';
+import type { Strings } from './strings/index.ts';
+
+export type Screen = 'title' | 'play' | 'pause' | 'won' | 'lost';
+
+const median = (values: number[]): number => {
+  const v = [...values].sort((a, b) => a - b);
+  return v.length ? v[Math.floor(v.length / 2)]! : 0;
+};
+
+const list = (items: readonly string[]): string => items.map((x) => `<li>${x}</li>`).join('');
+const pct = (part: number, whole: number): string => (whole ? `${Math.round((100 * part) / whole)} %` : '—');
+
+export const createOverlay = (root: HTMLElement) => {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;'
+    + 'justify-content:center;gap:14px;text-align:center;background:rgba(12,6,8,.78);padding:24px;';
+  root.appendChild(box);
+  const head = (text: string): string => `<h1 style="margin:0;font-size:40px;letter-spacing:6px">${text}</h1>`;
+  const lists = (s: Strings): string =>
+    '<div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center;text-align:left;max-width:900px">'
+    + `<div><b>${s.howTitle}</b><ol style="max-width:360px">${list(s.how)}</ol></div>`
+    + `<div><b>${s.controlsTitle}</b><ul style="max-width:420px">${list(s.controls)}</ul></div></div>`;
+
+  return {
+    show(screen: Screen, s: Strings, stats?: Stats, seconds = 0): void {
+      box.style.display = screen === 'play' ? 'none' : 'flex';
+      if (screen === 'title') box.innerHTML = `${head(s.title)}<p>${s.subtitle}</p>${lists(s)}<p><b>${s.start}</b></p>`;
+      if (screen === 'pause') box.innerHTML = `${head(s.paused)}${lists(s)}<p><b>${s.resume}</b></p>`;
+      if ((screen === 'won' || screen === 'lost') && stats) {
+        const rows = [
+          [s.statTime, `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s`],
+          [s.statSalvos, `${stats.salvos}`],
+          [s.statNotches, pct(stats.goodSalvos, stats.salvos)],
+          [s.statPreview, pct(stats.previewed, stats.salvos)],
+          [s.statHold, stats.holds.length ? `${Math.round((median(stats.holds) * 1000) / 60)} ms` : '—'],
+        ].map(([k, v]) => `<tr><td style="text-align:left;padding:2px 18px">${k}</td><td>${v}</td></tr>`).join('');
+        box.innerHTML = `${head(screen === 'won' ? s.won : s.lost)}<b>${s.stats}</b><table>${rows}</table><p><b>${s.again}</b></p>`;
+      }
+    },
+  };
+};

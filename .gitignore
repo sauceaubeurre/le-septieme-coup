@@ -6,3 +6,4 @@ playwright-report/
 .claude/settings.local.json
 sim/results/
 tests/visual/shots/
+blob-report/

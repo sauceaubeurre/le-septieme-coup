@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Le Septième Coup</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0c0608; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+      #ui { position: fixed; inset: 0; pointer-events: none; font: 16px/1.45 Georgia, serif; color: #fff1d6; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>
