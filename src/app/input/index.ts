@@ -12,6 +12,7 @@ export const createInput = (canvas: HTMLCanvasElement) => {
   return {
     get device() { return device; },
     rumble: gamepad.rumble,
+    flush: keyboard.flush,
     read(state: GameState, aimAssist: boolean): { input: Input; start: boolean; confirm: boolean } {
       const k = keyboard.read(state.alma);
       const g = gamepad.read(state, aimAssist);

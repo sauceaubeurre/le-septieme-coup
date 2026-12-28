@@ -24,10 +24,12 @@ export const createGameLoop = (p: Parts) => {
   let accumulator = 0;
   let last = 0;
   let endTimer = 0;
+  let endShownAt = 0;
   const draws: number[] = [];
   const text = () => STRINGS[p.settings.language];
   const show = (next: Screen): void => {
     screen = next;
+    if (next === 'won' || next === 'lost') endShownAt = performance.now();
     p.overlay.show(next, text(), session.stats, session.state.clock / STEPS_PER_SECOND);
   };
 
@@ -36,6 +38,7 @@ export const createGameLoop = (p: Parts) => {
     pending = [];
     endTimer = 0;
     p.renderer.reset();
+    p.input.flush();
     show('play');
   };
 
@@ -93,7 +96,12 @@ export const createGameLoop = (p: Parts) => {
     frame,
     show,
     /** Depuis le titre ou la fin : un combat neuf. La graine vient de l'horloge, hors du moteur. */
-    next(): void { p.audio.unlock(); start(Date.now() >>> 0); },
+    next(): void {
+      p.audio.unlock();
+      // Un clic de trop au moment de la chute ne doit pas sauter les chiffres de la partie.
+      if ((screen === 'won' || screen === 'lost') && performance.now() - endShownAt < 800) return;
+      start(Date.now() >>> 0);
+    },
     togglePause(): void { if (screen === 'play') show('pause'); else if (screen === 'pause') show('play'); },
     refresh(): void { show(screen); },
     setFrozen(value: boolean): void { frozen = value; accumulator = 0; },

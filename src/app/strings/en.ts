@@ -3,7 +3,7 @@ import type { Strings } from './fr.ts';
 export const en: Strings = {
   title: 'THE SEVENTH SHOT',
   subtitle: 'Milestone 1: the gesture. Six bullets, the Iron Prelate, and the recall.',
-  start: 'Click, press Space or A to play',
+  start: 'Click or press Space to play. Gamepad: click once for sound, then A',
   paused: 'Paused',
   resume: 'Esc or Start to resume',
   won: 'The Prelate has fallen',

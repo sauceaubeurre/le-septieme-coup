@@ -38,6 +38,8 @@ export const createKeyboard = (canvas: HTMLCanvasElement) => {
     (plus.some((k) => keys.has(k)) ? 1 : 0) - (minus.some((k) => keys.has(k)) ? 1 : 0);
 
   return {
+    /** Le clic ou l'Espace qui lance un combat ne doit ni tirer ni ruer. */
+    flush(): void { dash = false; recall = false; mouse.left = false; mouse.right = false; },
     /** Lit et consomme les fronts. `alma` : position au sol, pour viser depuis son corps. */
     read(alma: { x: number; y: number }): RawInput {
       const box = fit(canvas.clientWidth, canvas.clientHeight);

@@ -1,7 +1,7 @@
 export const fr = {
   title: 'LE SEPTIÈME COUP',
   subtitle: 'Milestone 1 : le geste. Six balles, le Prélat de fer, et le rappel.',
-  start: 'Clique, appuie sur Espace ou sur A pour jouer',
+  start: 'Clique ou appuie sur Espace pour jouer. Manette : clique une fois pour le son, puis A',
   paused: 'Pause',
   resume: 'Échap ou Start pour reprendre',
   won: 'Le Prélat est tombé',

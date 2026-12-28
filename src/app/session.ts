@@ -6,6 +6,9 @@ export interface Stats {
   salvos: number; previewed: number; holds: number[]; goodSalvos: number; devices: string[];
 }
 
+/** En dessous de 150 ms, l'appui est un rappel direct : il ne compte pas comme un aperçu. */
+const TAP_STEPS = 9;
+
 export const createSession = (seed: number, initial: Tuning) => {
   let tuning = structuredClone(initial);
   let state = createGame(seed, tuning);
@@ -34,7 +37,10 @@ export const createSession = (seed: number, initial: Tuning) => {
       changed = false;
       recording.frames.push(encodeInput(input));
       if (input.preview) held++;
-      else if (held > 0) { lastHold = held; held = 0; sinceRelease = 0; }
+      else if (held > 0) {
+        if (held >= TAP_STEPS) { lastHold = held; sinceRelease = 0; }
+        held = 0;
+      }
       sinceRelease++;
       previous = state;
       const result = step(state, input, tuning);
