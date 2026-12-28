@@ -122,9 +122,9 @@ Notre robot débutant ne gagne que 4,5 % des combats, et les treize réglages pl
 
 ### Trois variantes à départager manette en main
 
-1. **Barillet vide :** un clic sec et des fils qui s'allument, ou un rappel automatique, que le critique préférait.
-2. **Rayon du plomb blanc :** 100, 120 ou 150 px.
-3. **Retours qui suivent Alma,** ou qui visent l'endroit où elle était en relâchant.
+1. **Barillet vide :** tranché par le PDG le 28 décembre 2026, un clic sec et des fils qui s'allument. Jamais de rappel automatique.
+2. **Rayon du plomb blanc :** 100, 120 ou 150 px. Encore ouvert.
+3. **Retours :** tranché le même jour, les balles rappelées suivent Alma.
 
 ### Ce qu'il faut côté PDG
 
