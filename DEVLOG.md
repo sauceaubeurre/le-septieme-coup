@@ -4,6 +4,101 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 28 décembre 2026 — Milestone 2 « Le combat » : livré, pas clos
+
+**État.** Le combat complet de Croix-Basse se joue sur cette machine, au clavier, à la souris et à la manette. Rien n'est mis en ligne. **Personne n'a joué à cette version.** Des quatre critères de sortie, deux sont tenus, un ne l'est pas et un demande des joueurs (§ 3).
+
+**Verdict du critique : garder** le moteur et l'image, après les avoir renvoyés (§ 4). Le son n'a été jugé par personne.
+
+**Lancer le jeu.** `npm run play`. Nouveau geste : le coup de pelle, `E` au clavier, `LB` ou `X` à la manette.
+
+### 1. Ce qui est livré
+
+| Élément | Règle dans le jeu |
+|---|---|
+| Sonneur | Sonne toutes les 6 s : relève trois pénitents et rend 150 PV au Prélat |
+| Thuriféraire | Braise lente ; éteint le plomb planté à moins de 90 px (halo et nuages jetés) : il reste froid jusqu'à son retour |
+| Prélat, 2/3 PV | Double charge, escorte de deux pénitents blindés ; tant qu'un vit, il n'encaisse que la moitié |
+| Prélat, 1/3 PV | Armure pendante, ouverte pour de bon ; triple charge ; balayage couronné de huit braises |
+| Coup de pelle | Arc de 120°, 85 px, repousse, renvoie les braises ; 1,5 s de recharge |
+| Frôlement et clous | Ruée dans les 150 ms avant l'impact ; trois frôlements arrachent un clou (soin), deux par combat |
+| Train | Repart à 150 s, annoncé 20 s avant : c'est une défaite |
+| Son | Battement des roues, musique qui passe de 103 à 140 battements par minute avec la foule |
+| Image | Pochoir enrichi : Sonneur, Thuriféraire, encens, chaînes d'escorte, train, barre de vie du Prélat |
+
+Les pouvoirs passent par le moteur d'effets à cinq champs (action, déclencheur, effet, gain, limite).
+
+### 2. Les arbitrages du PDG
+
+- **Variantes fermées** (retours qui suivent Alma, rappel à la main) et critère « panique » réécrit.
+- **Son du rappel.** Six notes refaites : centre de gravité de 340–677 Hz à 156–313 Hz, plus rien au-dessus de 2 kHz. Le claquement de départ passe de 2 395 à 666 Hz (au-dessus de 2 kHz : 37,9 % puis 0,46 %). Le tir est inchangé. **Calculé, jamais écouté.**
+- **Dos du Prélat.** Le compte redescend de 0,25 par pas hors de son dos et se vide à chaque volte. Sur le combat du Milestone 1 (500 combats) : débutant 2,2 %, correct 80,6, expert 99,8. L'abri n'est pas fermé (§ 6).
+
+### 3. Ce que les robots mesurent (2 000 combats par ligne, graines 1 à 2 000)
+
+| Critère | Seuil | Mesuré | Tenu |
+|---|---|---|---|
+| Les cinq ennemis changent chacun un résultat | plus de 3 points | débutant : +3,4 à +8,6 sans l'un d'eux | oui, **chez le débutant seulement** |
+| 28 ennemis lisibles en gris | à l'œil | oui à 1 280×720 ; silhouettes d'environ 24 px sur téléphone | oui, juste sur téléphone |
+| Aucun coup inévitable | 0, en réagissant à 300 ms | 15 sur 37 987 (0,04 %) : encensoirs 9, duelliste 4, balayage 1, volte 1 | **non** |
+| Trois joueurs sur cinq battent le Prélat en six essais | des humains | rien | **inconnu** |
+| « Panique » survit 1,5 fois plus longtemps qu'« immobile » | 1,5 | 53 s contre 29 : 1,85 | oui |
+| 20 points de victoires à chaque marche | panique, débutant, correct, expert | 0 / 23,8 / 88 / 100 % | **non** : 12 points entre correct et expert |
+| Aucune façon paresseuse ne paie | au plus 44 % | au mieux 20,8 % (rafale au bouclier) | oui |
+| Aucun abri ne bat le jeu normal | +5 points au plus | sortir de son dos à temps : débutant 57 % contre 24 | **non** |
+| La foule | 14, puis 28 après le sifflet | tenu ; rien à moins de 200 px ni hors écran | oui |
+
+**Aucun coup n'est sans issue.** Les 15 demandent de réagir dès l'annonce au lieu de 300 ms après, tous juste après une ruée. « Correct » en subit un sur 5 685 coups, « au hasard » douze.
+
+**Témoins** (victoires du débutant / du correct quand on retire l'élément) : pelle −9,4 / −8,2 ; clous −12,7 / −5 ; soin de la cloche +7,1 / +0,8 ; armure ouverte du dernier tiers −17,8 / −4,3 ; phases −6,4 / +4,2 ; couronne +3,5 / +0,2 ; effet de l'encens +4 / −1,1.
+
+**Ce qui ne pèse rien pour les robots :** les charges doublées et triplées (−0,5 / −0,9), les dégâts de la braise renvoyée (0), la protection de l'escorte (+0,9 / 0, sauf pour qui ignore les gardes : −4), et le départ du train, qui ne sert que contre les façons paresseuses. Les charges et le renvoi sont demandés par le PDG ; on les garde en attendant la manette.
+
+### 4. Les verdicts du critique, et ce que le studio en a fait
+
+1. **Pelle, frôlement et clous : gardés. Sonneur, Thuriféraire et phases : à refaire.** Tourner en donnant des coups de pelle gagnait 80 %, retirer le Sonneur ou le Thuriféraire ne changeait rien, et les phases aidaient le débutant. Réponse : le train repart, la cloche soigne, l'encens se jette, l'escorte protège, une gerbe au dernier tiers.
+2. **Veto levé sur la reprise ; la gerbe et le froid de l'encens ne pesaient rien.** Réponse : la gerbe devient un balayage couronné, l'encens éteint le plomb jusqu'à son retour.
+3. **Couronne et plomb éteint : gardés,** le second « en le tenant pour faible ». Le Thuriféraire éteint bien le plomb à 90 px, mais c'est une leçon plus qu'une menace : qui l'a comprise rappelle et ne perd rien. Aucun réglage essayé (encensoir plus rapide, plus solide, un par vague, plomb froid sans dégâts) ne le rend dangereux sans écraser le débutant. Pour qu'il menace, il faudrait une autre conséquence que le froid : c'est au PDG de le dire, puisque la règle est la sienne.
+
+**Équité.** Si la ruée vient de partir, le balayage attend maintenant qu'Alma ait pu en sortir à pied : les coups sans issue passent de 48 à 15 sur 38 000.
+
+**Ce que le studio a écarté.** Le critique proposait aussi que l'armure ne s'ouvre que 2 s après chaque série au dernier tiers. Le PDG a demandé une armure « ouverte en corolle » : elle reste ouverte. L'escorte et la couronne tiennent ce rôle.
+
+**Ce qui diffère de la demande, à connaître avant de jouer :** le train qui repart (nouvelle façon de perdre), la cloche qui soigne, les nuages d'encens, le plomb qui s'éteint au lieu de seulement refroidir, l'escorte qui protège, le balayage couronné, et la vie du Prélat passée de 4 200 à 3 500.
+
+### 5. Image, son et vitesse
+
+À 28 ennemis sur la RTX 4080 : 95 % des images sous 4 ms. Des images isolées montent à 100 ou 170 ms quand d'autres calculs tournent sur la machine ; dans les pires que le critique a mesurées (101 ms), le code du jeu comptait pour 1,3 ms au plus. Du bouton à l'image : 4 à 14 ms en médiane, 17 au pire. Processeur bridé quatre fois : 99 % sous 8,4 ms. 36 tests visuels sur 36, deux fois de suite.
+
+Le critique exigeait deux retouches sur téléphone, faites et vérifiées : bord des annonces de 2,4 à 3,2 de contraste médian (3 exigés), et nuages d'encens, invisibles avant, entre 3,6 et 3,9.
+
+Sons nouveaux : roues du train, départ, cloche, encens, nuage, couronne, pelle.
+
+### 6. Ce qui n'est ni vérifié ni tenu
+
+- **Personne n'a joué à cette version.** La difficulté, le plaisir et la compréhension en cinq secondes sont inconnus.
+- **Le son n'a jamais été entendu.** Aucune manette n'a été branchée. Chromium seulement, sur une RTX 4080 ; pas de vrai téléphone.
+- **Un abri reste ouvert** depuis le Milestone 1 : ressortir de son dos avant 1,2 s. Le robot lit un compteur que l'écran ne montre pas ; un humain y arrivera-t-il ?
+- **« Correct » ne sent pas qu'on retire un seul ennemi** (−0,5 à +0,9 point) : la foule ne menace que les joueurs lents.
+- **Les sifflements de danger du Milestone 1 restent aigus** : jusqu'à 4,2 kHz pour le pénitent et 6,5 kHz pour la ruée du duelliste. Ils n'ont pas été touchés.
+- **Sur téléphone, les petits éléments sont justes** : braises d'environ 4 px, silhouettes de 24 px, et les bords d'annonce épaissis mordent sur les pieds des pénitents qui frappent.
+
+### 7. À trancher par le PDG
+
+- **L'encensoir : leçon ou menace ?** Qui a compris rappelle son plomb et ne perd rien. Pour qu'il menace, il faut une autre conséquence que le froid.
+- **L'armure au dernier tiers.** Elle reste ouverte, comme demandé, et c'est un cadeau au débutant. La proposition du critique : ne l'ouvrir que 2 s après chaque série.
+- **Les sifflements de danger :** les réchauffer comme les rappels ?
+- **Le passage au Milestone 3**, avec trois critères non tenus ou inconnus.
+- **À essayer d'abord :** au dernier tiers, voit-on venir les braises avant le balayage, et sait-on quelles balles ne rougiront plus ? Puis trois combats à tourner en donnant des coups de pelle, contre trois joués normalement. Enfin cinq secondes sans le son (la couronne, puis le train qui part) montrées à cinq personnes : « où ne faut-il pas être, que fait le train ? », réussi à quatre sur cinq.
+
+### 8. Ce qu'on a appris
+
+- **Un ennemi qui ne presse pas le joueur est décoratif,** même avec une bonne règle. Le Sonneur ne change un résultat que depuis que sa cloche soigne le Prélat.
+- **Ce qui retient les façons paresseuses, c'est ce soin,** plus que l'horloge du train : sans lui, la rafale en tournant gagne 73 % malgré le départ.
+- **Un coup annoncé que le bon joueur évite toujours ne se voit pas dans les taux de victoire.** La couronne et l'encens se jugeront à la manette.
+
+---
+
 ## 28 décembre 2026 — Le PDG valide le Milestone 1 et lance le Milestone 2
 
 **Décision du PDG,** inscrite avant toute ligne de code. Il a joué au Milestone 1 et le valide. Il lance le Milestone 2, « Le combat », avec ces arbitrages :
