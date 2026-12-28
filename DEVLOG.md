@@ -4,13 +4,65 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 28 décembre 2026 — Le PDG choisit LE SEPTIÈME COUP
+
+**Décision du PDG.** Le jeu unique du studio, candidat au GOTY 2027, est **LE SEPTIÈME COUP**. Source : `dossier_selection.pdf`, pages 1, 2, 3 et 8.
+
+**Conséquences.** RATS DE MUSÉE, THE BOSS IS OPEN et HAUT LA MAIN, que le studio recommandait, sont abandonnés. `PITCH_FINALISTES.md` reste en archive. Deux documents font maintenant référence : `GDD.md`, la bible du jeu, et `ROADMAP.md`, les huit milestones.
+
+**Le Milestone 1 n'a pas commencé.** Il attend le feu vert du PDG. Aucun code de jeu n'existe.
+
+### 1. Verdict du critique
+
+**Premier passage, sur le dossier : GARDER, à condition de corriger neuf pièges.** Les parades sont au § 2 du GDD. Quatre devaient être écrites avant tout code : le rappel sur place, le rappel balle par balle, le bouclier du Prélat et l'aperçu qui tourne au casse-tête.
+
+**Deuxième passage, sur le GDD et la feuille de route : À REFAIRE.** Onze points bloquants, dont trois talents qui faisaient gagner sans se placer, une munition qui bloquait l'arme, et une première maîtrise promise dans la démo alors qu'elle n'y était pas accessible. Tout a été corrigé.
+
+**Troisième passage : GARDER** pour les trois documents. Ses derniers textes sont repris, dont la formule exacte des tirs anticipés : sans elle, tourner en rond gagne 49 % des combats.
+
+### 2. Ce que le calcul a montré
+
+Un modèle grossier, jetable et hors du dépôt, a fait se battre quatorze façons de jouer contre le Prélat : de 50 à 200 combats par ligne. Il sert à choisir des règles, pas à équilibrer. Tableaux complets au § 2 du GDD.
+
+- **Le jeu du dossier récompensait le calcul.** Rester loin et tout aligner gagnait 90 % des combats, contre 64 % au contact. C'est le casse-tête que le PDG a refusé. Le plomb frappe maintenant double tout près d'Alma.
+- **La rafale gagnait 94 % des combats.** Tirer et rappeler sans arrêt suffisait. On ne peut plus tirer tant que la première balle n'est pas rentrée : 17 %.
+- **Traverser le bouclier est spectaculaire, pas obligatoire.** Planter ses six balles dans le bouclier, passer derrière et rappeler gagne 46 % des combats, contre 80 % en le contournant.
+- **Un talent peut tout casser.** Neuf ont été essayés. Deux ont été refusés et réécrits : l'un faisait gagner 85 % des combats en tournant en rond.
+- **Point ouvert : le débutant.** Notre robot débutant ne gagne que 4,5 % des combats. Treize réglages plus doux ont été essayés : le meilleur donne 20 %, et la plupart rendent les façons paresseuses rentables. À régler au Milestone 1, avec de vrais joueurs.
+
+### 3. Ce qui change par rapport au dossier
+
+| Dossier | GDD | Pourquoi |
+|---|---|---|
+| Au retour, les balles percent les armures | Oui, sauf un bouclier pris de face | Sinon, le bouclier du Prélat ne sert à rien |
+| Rien sur la distance ni sur l'immobilité | Plomb froid sur place, blanc au contact | Le courage doit battre le calcul |
+| « Reprendre le tir dès qu'une chambre se remplit » | Pris au mot : aucun tir avant | La rafale |
+| Pas de limite de temps | Le train siffle, et la foule grossit | Sinon, tourner en rond paie |
+| Scène vue de profil, pénitents en capuche pointue | Vue de trois quarts haut, lanternes à la place du visage | Lire les six fils, et ne pas évoquer le Ku Klux Klan |
+| « À qui appartient le souvenir ? », sans réponse | Une réponse, au § 10 | Proposition du studio, à valider par le PDG avant le Milestone 5 |
+
+### 4. Ce qu'on a appris
+
+- **Un critique et un calcul ne voient pas les mêmes choses.** Le critique a trouvé neuf pièges en lisant. Le calcul en a trouvé deux de plus, et a montré qu'une de ses parades était inutile.
+- **Tout bonus au retour qui marche de loin profite à celui qui tourne en rond.** Les talents de dégâts paient donc au contact.
+- **Le geste n'est pas inédit.** L'arc de 33 Immortals rappelle déjà ses flèches à travers les monstres. Notre différence est d'en faire tout le jeu.
+- **Notre protocole a un trou.** Il exige 20 points d'écart entre « immobile » et « panique ». Les deux perdent toujours. À corriger au Milestone 1.
+
+### 5. À trancher par le PDG, plus tard
+
+- **Le titre anglais.** « The Seventh Shot » est trop proche de [The 7th Shot](https://antchu.itch.io/the-7th-shot). À choisir avant la page Steam.
+- **Steam.** 100 $ et une inscription avant le 25 avril 2027, si l'on vise le Next Fest de juin.
+- **Une exception à la règle « aucune dépendance ».** Vendre sur Steam demande d'emballer le jeu dans une fenêtre native.
+
+---
+
 ## 28 décembre 2026 — Veto du PDG et deuxième tour de la Phase 0
 
 **Décision du PDG.** ROSACE et RETCON sont rejetés : trop abstraits, trop mathématiques, trop « scolaires ». Le studio doit proposer un vrai jeu de gamer. La ligne éditoriale est maintenant en tête de `CLAUDE.md` et s'impose à toute idée.
 
 **Résultat.** Trois nouveaux finalistes : **HAUT LA MAIN** (39/50), **THE BOSS IS OPEN** (34,5/50) et **RATS DE MUSÉE** (34/50). Présentation complète dans `PITCH_FINALISTES.md`. Le studio et le critique recommandent HAUT LA MAIN.
 
-**Choix du PDG : en attente.** Le Milestone 1 ne commence pas avant.
+**Choix du PDG : aucun des trois.** Il retient LE SEPTIÈME COUP, venu d'un autre dossier. Voir l'entrée ci-dessus.
 
 ### 1. Ce qui change dans le studio
 
