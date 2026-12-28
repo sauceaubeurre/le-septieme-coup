@@ -1,6 +1,6 @@
 // Petites marques communes. Un polygone étoilé se remplit depuis son centre.
 import type { Painter } from '../painter.ts';
-import { TONE } from '../palette.ts';
+import { mix, TONE } from '../palette.ts';
 import type { RGB } from '../palette.ts';
 
 export const star = (
@@ -14,6 +14,16 @@ export const star = (
     out.push(x + Math.cos(a) * r, y + Math.sin(a) * r * squash);
   }
   p.poly(out, color, alpha);
+};
+
+/** La cendre du plomb que l'encens a mouché : terne, jamais au-dessus du plomb rouge. */
+export const ASH = mix(TONE.ivory, TONE.ground, 0.3);
+
+/** Un anneau brisé, son éclat écarté de la cassure : le signe du plomb éteint, au sol comme au barillet. */
+export const broken = (p: Painter, x: number, y: number, r0: number, r1: number, alpha = 1): void => {
+  const gap = (r1 - r0) * 0.55;
+  p.arc(x, y, r0, r1, ASH, alpha, { mid: Math.PI * 0.75, half: 2.05 });
+  p.arc(x + gap, y - gap, r0, r1, ASH, alpha, { mid: -Math.PI / 4, half: 0.5 });
 };
 
 /** Grossissement des bords (annonces, encens) : sous 2 px d'écran à l'endroit le plus écrasé, un trait ne tient

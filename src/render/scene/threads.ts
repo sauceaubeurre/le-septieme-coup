@@ -7,7 +7,7 @@ import { TONE } from '../palette.ts';
 import { toView, VIEW } from '../projection.ts';
 import { almaAt } from '../world/pose.ts';
 import type { World } from '../world/world.ts';
-import { cased } from './marks.ts';
+import { ASH, cased } from './marks.ts';
 
 /** Aucun trait à moins de 48 px d'Alma : on la voit toujours. */
 const CLEAR = 48;
@@ -20,6 +20,14 @@ const thread = (p: Painter, f: Frame, t: Thread, time: number, thick: number): v
   const [bx, by] = at(d);
   const [ex, ey] = at(CLEAR);
   const alpha = t.hits.length > 0 ? 1 : 0.35;
+  // Éteint par l'encens : un fil terne en points, qu'on ne confond pas avec les tirets du plomb froid.
+  if (f.state.balls.some((b) => b.id === t.ball && b.doused)) {
+    for (let r = CLEAR; r < d; r += 14 * thick) {
+      p.arc(...at(r), 0, 3.9 * thick, TONE.black, alpha);
+      p.arc(...at(r), 0, 2.3 * thick, ASH, alpha);
+    }
+    return;
+  }
   if (t.cold) {
     for (let r = CLEAR; r < d; r += 19) cased(p, ...at(r), ...at(Math.min(d, r + 8)), 2.4 * thick, TONE.ivory, alpha, 1.6 * thick);
     return;

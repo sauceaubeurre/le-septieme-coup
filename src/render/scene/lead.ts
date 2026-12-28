@@ -1,4 +1,4 @@
-// Le plomb : froid (anneau terne), rouge (losange qui bat), blanc (étoile qui tourne), éteint (coiffé de fumée).
+// Le plomb : froid (anneau), rouge (losange qui bat), blanc (étoile qui tourne), éteint (anneau brisé qui fume).
 import type { Ball, Heat } from '../../core/index.ts';
 import { dist } from '../../core/index.ts';
 import type { Frame } from '../contracts.ts';
@@ -7,7 +7,7 @@ import { mix, TONE } from '../palette.ts';
 import { toView } from '../projection.ts';
 import { almaAt, ballAt } from '../world/pose.ts';
 import type { World } from '../world/world.ts';
-import { cased, star } from './marks.ts';
+import { broken, cased, star } from './marks.ts';
 
 export const nugget = (p: Painter, x: number, y: number, heat: Heat, time: number, id: number): void => {
   if (heat === 'cold') {
@@ -28,25 +28,23 @@ export const nugget = (p: Painter, x: number, y: number, heat: Heat, time: numbe
   p.poly([x, y - r * 0.45, x + r * 0.45, y, x, y + r * 0.45, x - r * 0.45, y], TONE.sun);
 };
 
-/** La fumée couchée sur une balle éteinte, de travers pour ne pas faire une fleur : [x, y, rayon]. */
-const CAP = [[-6.5, -6, 4.6], [1.5, -10, 6.2], [8.5, -5, 3.6]] as const;
-/** De la cendre : plus terne que la fumée des nuages, pour ne jamais passer devant le plomb rouge. */
-const ASH = mix(TONE.ivory, TONE.ground, 0.5);
+/** Le filet de fumée : plus terne que celle des nuages, pour ne jamais passer devant le plomb rouge. */
+const FUME = mix(TONE.ivory, TONE.ground, 0.5);
 
 const puff = (p: Painter, x: number, y: number, r: number, alpha: number): void => {
   p.arc(x, y, 0, r + 1.8, TONE.black, alpha * 0.75);
-  p.arc(x, y, 0, r, ASH, alpha);
+  p.arc(x, y, 0, r, FUME, alpha);
 };
 
-/** Éteinte par l'encens, froide jusqu'au barillet (l'ordinaire, elle, rougira) : la mèche mouchée fume haut. */
+/** Éteinte par l'encens, froide jusqu'au barillet (l'ordinaire, elle, rougira) : un anneau brisé, plus large que
+ * le froid, d'où monte un filet de fumée qui ne le cache jamais. */
 const snuffed = (p: Painter, x: number, y: number, time: number, id: number, k: number): void => {
-  p.arc(x, y, 0, 9 * k, TONE.black);
-  p.arc(x, y, 3.8 * k, 6.2 * k, ASH, 0.9);
-  for (const [dx, dy, r] of CAP) p.arc(x + dx * k, y + dy * k, 0, (r + 1.8) * k, TONE.black);
-  CAP.forEach(([dx, dy, r], i) => p.arc(x + dx * k, y + (dy + Math.sin(time * 2.6 + id + i * 2)) * k, 0, r * k, ASH));
+  p.arc(x, y, 0, 12.5 * k, TONE.black);
+  p.arc(x + 2.5 * k, y - 2.5 * k, 0, 11.5 * k, TONE.black);
+  broken(p, x, y, 6 * k, 10 * k);
   for (let i = 0; i < 4; i++) {
     const u = (time * 0.7 + i / 4 + id * 0.37) % 1;
-    puff(p, x + (2 + Math.sin(u * 6 + id) * 7 * u) * k, y - (17 + u * 34) * k, (4.6 - u * 2.3) * k, 1 - u * 0.8);
+    puff(p, x + Math.sin(u * 6 + id) * 7 * u * k, y - (16 + u * 34) * k, (4.8 - u * 2.4) * k, 1 - u * 0.8);
   }
 };
 
@@ -103,7 +101,7 @@ export const drawFlyingLead = (p: Painter, f: Frame, world: World, thick: number
     }
     // Éteinte, elle rentre en traînant sa fumée.
     for (let j = 2; j < trail.length; j += 2) {
-      p.arc(points[j * 2]!, points[j * 2 + 1]!, 0, 7.5 * k * (1 - j / (trail.length * 1.6)), ASH, 0.85 * (1 - j / trail.length));
+      p.arc(points[j * 2]!, points[j * 2 + 1]!, 0, 7.5 * k * (1 - j / (trail.length * 1.6)), FUME, 0.85 * (1 - j / trail.length));
     }
     snuffed(p, points[0]!, points[1]!, world.calm() ? 0 : world.time, i, k);
   }

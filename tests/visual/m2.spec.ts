@@ -63,6 +63,10 @@ for (const size of ['desk', 'phone'] as const) {
     await shot(page, `m2-${size}-escorte`);
     await still(page, CLOUDS, size, { clouds: [[660, 270, 75], [1010, 230, 14]] });
     await shot(page, `m2-${size}-nuages`);
+    // Les fils : tirets pour le plomb froid, points ternes pour l'éteint. Deux pénitents sur leur chemin.
+    await still(page, { ...LEAD, foes: [{ kind: 'penitent', x: 460, y: 390 }, { kind: 'penitent', x: 630, y: 450 }] },
+      size, undefined, [700, 330]);
+    await shot(page, `m2-${size}-plomb-fils`);
   });
 
   test(`le train s'en va, ${size}`, async ({ page }) => {
