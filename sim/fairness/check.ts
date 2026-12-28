@@ -56,6 +56,7 @@ export const createChecker = (t: Tuning, seed: number) => {
       ring[before.step % SIZE] = { state: before, input };
       annals.note(events, after.step);
       if (events.some((e) => e.type === 'hurt')) judge(before, after);
+      annals.settle(after.rings.length);
     },
   };
 };

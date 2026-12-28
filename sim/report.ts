@@ -23,6 +23,13 @@ const main = (all: readonly Stats[]): string => {
   return rows.length ? `## Les quatorze façons de jouer\n\n${table([...HEAD, 'GDD § 2 (% / s)'], rows)}` : '';
 };
 
+const exploits = (all: readonly Stats[]): string => {
+  const rows = all.filter((s) => s.row.group === 'exploit');
+  if (!rows.length) return '';
+  const reference = ['novice', 'average'].flatMap((b) => find(all, b) ?? []);
+  return `## S'abriter dans le Prélat, à graines égales\n\n${table(HEAD, [...reference, ...rows].map(cells))}`;
+};
+
 const ablations = (all: readonly Stats[]): string => {
   const bots = [...new Set(all.filter((s) => s.row.group === 'ablation').map((s) => s.row.bot))];
   if (!bots.length) return '';
@@ -66,5 +73,5 @@ export const report = (all: readonly Stats[], fights: number): string => {
   const rows = criteria(all).map((c) => [c.name, c.threshold, c.result, c.met ? 'oui' : 'NON']);
   return [`# Simulateur : ${fights} combats par ligne, graines 1 à ${fights}`,
     rows.length ? `## Critères de la ROADMAP\n\n${table(['Critère', 'Seuil', 'Résultat', 'Tenu'], rows)}` : '',
-    main(all), ablations(all), auto(all), fairness(all)].filter(Boolean).join('\n\n');
+    main(all), exploits(all), ablations(all), auto(all), fairness(all)].filter(Boolean).join('\n\n');
 };

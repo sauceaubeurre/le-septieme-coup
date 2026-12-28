@@ -4,7 +4,7 @@ import type { GameEvent } from '../events.ts';
 import { angleDiff, clamp, dist } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState } from '../types.ts';
-import { announcePrelate } from './prelate-attacks.ts';
+import { announcePrelate, spinWindup } from './prelate-attacks.ts';
 import { threatens } from './threat.ts';
 
 /** Vrai si la charge va dans un mur ; en le longeant, elle continue. */
@@ -38,7 +38,9 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
   const d = dist(e.x, e.y, s.alma.x, s.alma.y);
   const to = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
   e.time++;
-  e.behind = Math.abs(angleDiff(to, e.facing)) >= p.behindArc && d < p.behindRange ? e.behind + 1 : 0;
+  // Dans son dos, ou sous son armure : un pas de côté, collé à lui, ne remet pas le compte à zéro.
+  const clinging = d < p.radius || (Math.abs(angleDiff(to, e.facing)) >= p.behindArc && d < p.behindRange);
+  e.behind = clinging ? e.behind + 1 : 0;
 
   if (e.phase === 'walk') {
     e.facing += clamp(angleDiff(to, e.facing), -p.turn, p.turn);
@@ -49,6 +51,8 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
     e.rest -= d > p.farFrom ? p.rest / p.restFar : 1;
     if (e.behind > p.behindSteps || e.rest <= 0) announcePrelate(s, e, d, t, ev);
   } else if (e.phase === 'tele') {
+    // Une ruée partie avant d'avoir vu l'annonce ne condamne pas : la volte se recale une fois, à la réaction.
+    if (e.attack === 'spin' && e.time === p.spinReaction) e.duration = Math.max(e.duration, spinWindup(s, e, t));
     if (e.time < e.duration) return;
     e.phase = 'act';
     e.time = 0;

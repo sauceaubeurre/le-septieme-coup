@@ -1,4 +1,4 @@
-// `npm run sim` : --fights=2000 --only=base,ablation,auto --bots=average,expert --workers=16
+// `npm run sim` : --fights=2000 --only=base,ablation,auto,exploit --bots=average,expert --workers=16
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -14,11 +14,11 @@ const args = new Map(process.argv.slice(2).map((a) => {
 }));
 const fights = Number(args.get('fights') ?? 2000);
 const workers = Math.min(16, Number(args.get('workers') ?? availableParallelism()));
-const groups = (args.get('only') ?? 'base,ablation,auto').split(',') as Group[];
+const groups = (args.get('only') ?? 'base,ablation,auto,exploit').split(',') as Group[];
 const rows = buildRows(groups, args.get('bots')?.split(','));
 
 if (!Number.isInteger(fights) || fights < 1 || !rows.length) {
-  console.error('Usage : node sim/run.ts [--fights=2000] [--only=base,ablation,auto] [--bots=…] [--workers=16]');
+  console.error('Usage : node sim/run.ts [--fights=2000] [--only=base,ablation,auto,exploit] [--bots=…] [--workers=16]');
   process.exit(1);
 }
 

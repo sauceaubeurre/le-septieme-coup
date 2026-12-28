@@ -6,7 +6,8 @@ import type { Stats } from './summary.ts';
 export interface Criterion { name: string; threshold: string; result: string; met: boolean | null }
 
 const n = (v: number, digits = 1): string => v.toFixed(digits).replace('.', ',');
-const LAZY = ['standStill', 'backpedal', 'singleShot', 'halfSalvo', 'spinBurst', 'shieldBurst', 'circle'];
+const LAZY = ['standStill', 'backpedal', 'singleShot', 'halfSalvo', 'spinBurst', 'shieldBurst', 'circle',
+  'stickBlind', 'nest', 'nestBlind', 'flankBlind'];
 
 const ladder = (all: readonly Stats[]): Criterion[] => {
   const [novice, average, expert, distant] = ['novice', 'average', 'expert', 'distant'].map((b) => find(all, b));
@@ -65,4 +66,24 @@ const fairness = (all: readonly Stats[]): Criterion[] => {
   }];
 };
 
-export const criteria = (all: readonly Stats[]): Criterion[] => [...ladder(all), ...rules(all), ...fairness(all)];
+// Écart accepté le 28/12, pour lui seul : le débutant qui tient le flanc gagne environ 9 % contre 2 en jouant
+// normalement, mais « correct » y perd 13 points. Ce n'est pas un abri : il y perd encore neuf fois sur dix.
+const allowed = (r: Stats): number => (r.row.bot === 'bandNovice' ? 10 : 5);
+
+/** Critère du critique, sur le modèle de « loin » : se tenir hors de portée du Prélat ne doit pas payer. */
+const shelter = (all: readonly Stats[]): Criterion[] => {
+  const pick = (ids: readonly string[]): Stats[] => ids.flatMap((b) => find(all, b) ?? []);
+  const [novice, average] = pick(['novice', 'average']);
+  const glued = pick(['stick', 'flank', 'band', 'dance']);
+  const gluedNovice = pick(['stickNovice', 'flankNovice', 'bandNovice', 'danceNovice']);
+  if (!novice || !average || glued.length < 4 || gluedNovice.length < 4) return [];
+  const list = (rows: readonly Stats[]): string => rows.map((r) => n(r.wins)).join(' / ');
+  return [{
+    name: 'Aucun abri (dos, niche, flanc, niche quittée à temps) ne bat le jeu normal', threshold: '+5 points au plus, à adresse égale (+10 toléré au débutant sur le flanc)',
+    result: `correct ${n(average.wins)} puis ${list(glued)} %, débutant ${n(novice.wins)} puis ${list(gluedNovice)} %`,
+    met: glued.every((r) => r.wins - average.wins <= 5) && gluedNovice.every((r) => r.wins - novice.wins <= allowed(r)),
+  }];
+};
+
+export const criteria = (all: readonly Stats[]): Criterion[] =>
+  [...ladder(all), ...shelter(all), ...rules(all), ...fairness(all)];

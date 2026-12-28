@@ -6,6 +6,7 @@ import type { Memory } from './memory.ts';
 import { goalOf, steer } from './move.ts';
 import type { Scene } from './move.ts';
 import type { Profile } from './profiles.ts';
+import { lodged } from './stick.ts';
 
 const nearest = (s: GameState, list: Enemy[]): Enemy | undefined =>
   list.reduce<Enemy | undefined>((best, e) =>
@@ -30,7 +31,7 @@ const pickTarget = (s: GameState, t: Tuning, live: Enemy[], near: Enemy, boss: E
 };
 
 const wantsRecall = (s: GameState, t: Tuning, p: Profile, m: Memory, target: Enemy): boolean => {
-  if (p.mode !== 'place') return true;
+  if (p.mode !== 'place' && p.mode !== 'stick') return true;
   const { notches } = previewRecall(s, t);
   const onTarget = notches[target.id] ?? 0;
   const total = Object.values(notches).reduce((a, b) => a + b, 0);
@@ -53,6 +54,11 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
     const off = Math.asin(Math.min(0.95, (target.radius + 26) / Math.max(d, target.radius + 27)));
     aim += m.side * (off + 0.05);
   }
+  // Collé : on tire vers l'arrière, les balles reviendront à travers lui.
+  if (p.mode === 'stick' && boss) aim = Math.atan2(a.y - boss.y, a.x - boss.x);
+  // Sur le flanc, toute balle repasse par lui au retour : on peut viser la foule sans perdre un cran.
+  const pest = p.flank && boss ? nearest(s, live.filter((e) => e !== boss)) : undefined;
+  if (pest) aim = Math.atan2(pest.y - a.y, pest.x - a.x);
   aim += m.rng.gauss() * p.aimError;
   if (p.mode === 'none') aim = Math.atan2(near.y - a.y, near.x - a.x);
 
@@ -75,7 +81,9 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
 
   const done = p.spam || p.single ? planted.length > 0
     : p.magazine ? out >= p.magazine && planted.length === out : planted.length === s.balls.length;
-  const recall = done && !s.salvo && wantsRecall(s, t, p, m, target);
+  const ready = (): boolean => (p.mode === 'stick' && boss
+    ? lodged(scene, boss) || s.clock - m.lastShot > 170 : wantsRecall(s, t, p, m, target));
+  const recall = done && !s.salvo && ready();
   // La ruée suit le déplacement : on ne la demande que prête, pour qu'elle ne parte pas plus tard.
   const jump = dash !== null && a.dash === 0 && a.dashCooldown <= 1;
   if (jump) move = dash!;

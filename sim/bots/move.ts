@@ -3,6 +3,7 @@ import { angleDiff, clamp, dist, TAU } from '../../src/core/index.ts';
 import type { Ball, Enemy, GameState, Tuning } from '../../src/core/index.ts';
 import type { Memory } from './memory.ts';
 import type { Profile } from './profiles.ts';
+import { flankBand, stickGoal } from './stick.ts';
 
 export interface Scene {
   s: GameState; t: Tuning; p: Profile; m: Memory;
@@ -76,7 +77,8 @@ const place = (sc: Scene): Goal => {
 
 export const goalOf = (sc: Scene): Goal => {
   if (sc.p.mode === 'kite') return kite(sc);
-  if (sc.p.mode === 'place') return place(sc);
+  if (sc.p.mode === 'place') return sc.p.band && sc.boss ? flankBand(sc, sc.boss, place(sc)) : place(sc);
+  if (sc.p.mode === 'stick') return sc.boss ? stickGoal(sc, sc.boss) : place(sc);
   if (sc.p.mode !== 'orbit') return { x: sc.s.alma.x, y: sc.s.alma.y, dash: null };
   const cx = sc.boss?.x ?? mean(sc.live.map((e) => e.x));
   const cy = sc.boss?.y ?? mean(sc.live.map((e) => e.y));
@@ -84,14 +86,15 @@ export const goalOf = (sc: Scene): Goal => {
 };
 
 /** Direction de marche vers le but, en s'écartant des corps trop proches. */
-export const steer = ({ s, p, live }: Scene, goal: Goal): [number, number] => {
+export const steer = ({ s, p, live, boss }: Scene, goal: Goal): [number, number] => {
   if (p.mode === 'still' || p.mode === 'none') return [0, 0];
   const a = s.alma;
   let vx = goal.x - a.x;
   let vy = goal.y - a.y;
   const len = Math.hypot(vx, vy);
   if (len > 6) { vx /= len; vy /= len; } else { vx = 0; vy = 0; }
-  for (const e of live) {
+  // Collé au Prélat, on ne s'écarte que des coups annoncés, jamais des corps : aucun ne blesse au contact.
+  for (const e of p.mode === 'stick' && boss ? [] : live) {
     const d = dist(a.x, a.y, e.x, e.y) || 1;
     const room = e.radius + (e.kind === 'prelate' ? 46 : 66);
     if (d >= room) continue;

@@ -662,11 +662,11 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 
 | Attaque | Quand | Annonce | Effet | L'ouverture |
 |---|---|---|---|---|
-| Balayage | Alma à moins de 230 px | 700 ms | 180° devant lui, sur 170 px | Il ne tourne plus : passe derrière |
+| Balayage | Alma à moins de 230 px | 700 ms | 240° devant lui, sur 170 px | Il ne tourne plus : passe dans son dos |
 | Charge | Au-delà | 700 ms | Fonce vers l'endroit où tu vas, 520 px/s, 500 px au plus | Contre un mur, il reste sonné 1,2 s |
 | Onde de cloche | Partout | 800 ms | Un anneau qui s'élargit à 300 px/s, jusqu'à 420 px | Se traverse d'une ruée |
 | Encensoirs | Au-delà de 170 px | 700 ms | Trois cercles de 62 px sur ta route | Rapproche-toi |
-| Volte | Alma dans son dos depuis 1,2 s | 600 ms | Un anneau tout autour, de 70 à 170 px | Colle-toi à lui, ou sors |
+| Volte | Alma dans son dos, ou collée à lui, depuis 1,2 s | 600 ms, plus long de près et contre un mur | Tout autour, sur 170 px | Sors du cercle : l'élan t'en laisse le temps |
 
 - **Il marche** à 80 px/s et pivote à 70°/s. À 150 px de lui, Alma tourne à 99°/s : elle finit toujours par le déborder.
 - **Pendant une attaque et 500 ms après, il ne pivote plus.** C'est l'ouverture normale.
@@ -690,8 +690,8 @@ Ces valeurs sont celles du calcul jetable. Avec elles et des robots semblables (
 - **Choix du Prélat.** À moins de 230 px : balayage sept fois sur dix, onde sinon. Au-delà : charge sept fois sur dix, onde sinon. À plus de 170 px, les encensoirs remplacent l'attaque prévue une fois sur trois.
 - **Visée.** Le Prélat et le Duelliste tirent là où tu vas. C'est indispensable : sans cela, tourner en rond gagne 49 % des combats. À chaque pas, la vitesse lissée d'Alma vaut `v = 0,85 v + 0,15 × vitesse du pas`. La charge du Prélat vise `Alma + v × (42 + distance / 8,7)`, celle du Duelliste `Alma + v × (27 + distance / 10)`. Les trois encensoirs visent `Alma + v × 26`, `42` et `58`, et tombent ensemble après 700 ms.
 - **Marche.** Le Prélat s'arrête à 120 px d'Alma. Pénitents et Duellistes se tournent aussitôt, seuls les boucliers prennent du temps. Les ennemis se repoussent entre eux, et les toucher ne blesse pas.
-- **Volte.** Alma doit rester 1,2 s dans les 120° de son dos, à moins de 260 px.
-- **Charge du Prélat.** Elle touche à moins de 54 px, de centre à centre. Contre un mur, elle s'arrête à 50 px du bord ; en le longeant à moins de 30°, elle continue.
+- **Volte.** Alma doit rester 1,2 s dans les 120° de son dos, à moins de 260 px, ou sous son armure, à moins de 44 px, de quelque côté que ce soit : sans cela, un pas de côté par seconde donnait un abri. L'élan dure 600 ms, et davantage de près : 300 ms de réaction plus le temps de sortir à pied, recalculé à la fin de ces 300 ms d'après l'endroit où la ruée en cours la pose. Contre un mur, on compte le chemin le long du bord : jusqu'à 1,2 s dans un coin. Une volte en anneau, qui épargnait le centre, laissait un abri d'où un robot gagnait 99,7 % des combats : ne pas y revenir.
+- **Charge du Prélat.** Elle touche à moins de 54 px, de centre à centre. Contre un mur, elle s'arrête à 50 px du bord, et lui ne s'approche jamais plus près des côtés, pour ne pas sortir de l'écran ; en le longeant à moins de 30°, elle continue.
 - **Terrain.** Quatre murs, aucun obstacle : les balles se plantent dans les bords ou tombent au sol. Alma part en (240, 360).
 - **Vagues.** Huit pénitents à l'entrée, en x 1 020 et 1 080, y 150, 290, 430 et 570. Premier repos : 0,5 à 1,5 s. Puis, toutes les 9 s, en alternance : quatre pénitents et un duelliste, ou deux blindés et deux pénitents. Quatorze à l'écran au plus. Chaque ennemi entre en x 30 ou 1 250, au hasard, et en y 110, 235, 360, 485 ou 610.
 - **Le Prélat entre à 30 s,** en (1 200, 360). Le train siffle à 100 s : une vague toutes les 3 s, et 28 à l'écran au plus.

@@ -30,7 +30,9 @@ export const updateEnemies = (s: GameState, t: Tuning, ev: GameEvent[]): void =>
       updateMinion(s, e, t, ev);
       separate(e, s.enemies);
     }
-    e.x = clamp(e.x, 20, t.arena.width - 20);
+    // Le Prélat est large : à 20 px d'un côté, il sortait à moitié de l'écran. Même marge que sa charge.
+    const side = e.kind === 'prelate' ? t.boss.charge.wall : 20;
+    e.x = clamp(e.x, side, t.arena.width - side);
     e.y = clamp(e.y, 20, t.arena.height - 20);
   }
 };

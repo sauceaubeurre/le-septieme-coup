@@ -8,14 +8,22 @@ export const createAnnals = (t: Tuning) => {
   const latest = new Map<number, number>();
   let censer = 0;
   let wave = 0;
+  // L'annonce de chaque onde encore en vol, la plus ancienne d'abord, comme `state.rings`.
+  const flying: number[] = [];
   return {
     note(events: readonly GameEvent[], step: number): void {
       for (const e of events) {
+        // Le Prélat peut annoncer l'onde suivante avant que la précédente ait fini de voyager.
+        if (e.type === 'strike' && e.attack === 'wave') flying.push(wave);
         if (e.type !== 'telegraph') continue;
         latest.set(e.enemy, step);
         if (e.attack === 'censer') censer = step;
         if (e.attack === 'wave') wave = step;
       }
+    },
+    /** Oublie les ondes éteintes : à appeler une fois le coup du pas jugé. */
+    settle(rings: number): void {
+      while (flying.length > rings) flying.shift();
     },
     /** Parmi les coups qui couvraient Alma à ce pas, celui annoncé le plus tard. */
     find(before: GameState, after: GameState): Cause | null {
@@ -35,10 +43,13 @@ export const createAnnals = (t: Tuning) => {
           found.push({ label: 'prelate censer', announced: censer });
         }
       }
-      const rings = [...before.rings.map((g) => ({ ...g, r: g.r + t.boss.ring.speed })), ...after.rings];
-      if (rings.some((g) => Math.abs(dist(a.x, a.y, g.x, g.y) - g.r) <= t.boss.ring.half + t.alma.radius)) {
-        found.push({ label: 'prelate wave', announced: wave });
-      }
+      const rings = before.rings.map((g) => ({ ...g, r: g.r + t.boss.ring.speed }));
+      if (flying.length > rings.length && after.rings.length) rings.push(after.rings[after.rings.length - 1]!);
+      rings.forEach((g, i) => {
+        if (Math.abs(dist(a.x, a.y, g.x, g.y) - g.r) <= t.boss.ring.half + t.alma.radius) {
+          found.push({ label: 'prelate wave', announced: flying[i] ?? wave });
+        }
+      });
       return found.sort((p, q) => q.announced - p.announced)[0] ?? null;
     },
   };

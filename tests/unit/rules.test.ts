@@ -69,16 +69,48 @@ describe('plomb et barillet', () => {
 });
 
 describe('la volte du Prélat', () => {
-  const hit = (distance: number): number => {
+  const scene = (distance: number) => {
     const s = emptyGame();
     const e = statue(s, 'prelate', s.alma.x + distance, s.alma.y);
-    Object.assign(e, { stun: 0, phase: 'act', attack: 'spin', time: 0 });
-    return count(run(s, 1).events, 'hurt');
+    Object.assign(e, { stun: 0, rest: 0, behind: 1000, facing: 0 });
+    return run(s, 1);
   };
-  it('est un anneau : il épargne qui se colle à lui et qui sort', () => {
-    expect(hit(40)).toBe(0);
-    expect(hit(120)).toBe(1);
-    expect(hit(200)).toBe(0);
+  const windup = (distance: number): number => scene(distance).state.enemies[0]!.duration;
+  it('touche tout autour, jusque sous lui : aucun abri au centre', () => {
+    for (const [d, hurts] of [[0, 1], [20, 1], [120, 1], [170, 1], [200, 0]] as const) {
+      const s = emptyGame();
+      const e = statue(s, 'prelate', s.alma.x + d, s.alma.y);
+      Object.assign(e, { stun: 0, phase: 'act', attack: 'spin', time: 0 });
+      expect(count(run(s, 1).events, 'hurt'), `${d} px`).toBe(hurts);
+    }
+  });
+  it('son élan s’allonge quand on est collé à lui, juste assez pour sortir à pied', () => {
+    expect(windup(160)).toBe(T.boss.tele.spin);
+    expect(windup(102)).toBe(T.boss.tele.spin);
+    expect(windup(40)).toBeGreaterThan(T.boss.tele.spin);
+    const walk = (windup(1) - T.boss.spinReaction) * T.alma.speed;
+    expect(walk).toBeGreaterThanOrEqual(T.boss.spinRange + T.alma.radius - 1);
+    expect(windup(1)).toBe(60);
+  });
+  it('une ruée vers lui, partie juste avant qu’elle ait vu l’annonce, laisse encore le temps de sortir', () => {
+    const { state } = scene(146);
+    expect(state.enemies[0]!.duration).toBe(T.boss.tele.spin);
+    const go = T.boss.spinReaction - 1;
+    const r = run(state, 90, (i) => ({ moveX: i < go ? 0 : i === go ? 1 : -1, dash: i === go }));
+    expect(count(r.events, 'strike')).toBe(1);
+    expect(count(r.events, 'hurt')).toBe(0);
+  });
+});
+
+describe('le Prélat au bord', () => {
+  it('ne s’approche pas des côtés plus que sa charge ne le peut, et elle atteint Alma adossée au mur', () => {
+    const s = emptyGame();
+    Object.assign(s.alma, { x: 16, y: 360 });
+    const e = statue(s, 'prelate', 400, 360, Math.PI);
+    Object.assign(e, { stun: 0, phase: 'act', attack: 'charge', time: 0 });
+    const r = run(s, 60);
+    expect(r.state.enemies[0]!.x).toBe(T.boss.charge.wall);
+    expect(count(r.events, 'hurt')).toBe(1);
   });
 });
 

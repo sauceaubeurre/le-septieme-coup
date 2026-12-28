@@ -1,7 +1,8 @@
-// Les lignes de résultat : quatorze robots, cinq règles retirées une par une, et la recharge automatique.
+// Les lignes de résultat : quatorze robots, cinq règles retirées une par une, la recharge automatique
+// et les abris que le critique cherche à exploiter.
 import { DEFAULT_TUNING, ms } from '../src/core/index.ts';
 import type { Tuning } from '../src/core/index.ts';
-import { PROFILES } from './bots/profiles.ts';
+import { EXPLOITS, PROFILES } from './bots/profiles.ts';
 
 export interface Variant { id: string; label: string; apply: (t: Tuning) => void }
 
@@ -23,7 +24,7 @@ export const tuningOf = (id: string): Tuning => {
   return t;
 };
 
-export type Group = 'base' | 'ablation' | 'auto';
+export type Group = 'base' | 'ablation' | 'auto' | 'exploit';
 export interface Row { group: Group; bot: string; variant: string; auto: boolean }
 
 /** Immobile et au hasard perdent toujours : on ne leur retire pas de règle. */
@@ -41,6 +42,9 @@ export const buildRows = (groups: readonly Group[], bots?: readonly string[]): R
   }
   if (groups.includes('auto')) {
     for (const bot of ['novice', 'average', 'expert']) rows.push({ group: 'auto', bot, variant: 'base', auto: true });
+  }
+  if (groups.includes('exploit')) {
+    for (const p of EXPLOITS) rows.push({ group: 'exploit', bot: p.id, variant: 'base', auto: false });
   }
   return bots ? rows.filter((r) => bots.includes(r.bot)) : rows;
 };
