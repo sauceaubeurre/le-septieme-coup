@@ -31,6 +31,11 @@ Le moteur écrit un journal d'événements. Tu le mets en scène. Tu ne calcules
 - Gradue les effets : un petit événement fait peu, un événement rare fait beaucoup. Si tout tremble, plus rien ne compte.
 - Respecte `prefers-reduced-motion` : ni secousse, ni flash. Jamais plus de trois flashs par seconde.
 
+## Impact
+
+- Un coup porté se sent : arrêt sur image de 2 à 3 pas pour un coup léger, plus long pour un coup lourd, recul, étincelles, son.
+- La puissance se voit : un build de fin de partie remplit l'écran, un build de départ tient dans un coin.
+
 ## Son
 
 - Synthèse Web Audio uniquement : oscillateurs, bruit filtré, corde pincée de Karplus-Strong, réverbération à réponse impulsionnelle calculée.

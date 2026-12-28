@@ -1,63 +1,80 @@
 # GotyStudio
 
 Studio indépendant. Objectif : un jeu original, candidat crédible au GOTY 2027, entièrement fait de code.
-Niveau d'exigence : Balatro, Baba Is You, Inscryption, Dome Keeper.
+Niveau d'exigence : Hades II (sensation, récit entre les parties), Dead Cells (nervosité), Path of Exile (arbre de talents, builds), Mina the Hollower (action 2D et univers).
+
+## Ligne éditoriale (impérative)
+
+Fixée par le PDG le 28 décembre 2026, après son veto sur ROSACE et RETCON. Une idée qui s'en écarte n'est ni prototypée ni présentée.
+
+**Interdiction absolue** des jeux de réflexion abstraits, des puzzles géométriques et des casse-têtes mathématiques.
+
+**Exigé** : un vrai jeu de gamer, viscéral et nerveux. Action ou stratégie en temps réel ou hybride, en 2D vue du dessus (arène, exploration), centrée sur :
+
+1. **Un gameplay nerveux et gratifiant tout de suite** : combat, esquive, infiltration, gestion de base ou de donjon.
+2. **Un arbre de talents profond et un équipement massif** : des dizaines de compétences, de mutations et d'armes qui se combinent entre elles. La montée en puissance est jubilatoire et se voit à l'écran.
+3. **Un univers et un lore captivants** : factions, personnages mémorables, histoire qui avance d'une partie à l'autre.
+
+Deux tests avant de présenter une idée :
+
+- Le plaisir vient-il du geste et de la puissance, ou d'un calcul ? Si c'est un calcul, l'idée est refusée, même déguisée en combat.
+- Un joueur de Hades veut-il la manette après cinq secondes de vidéo ? S'il faut d'abord lui expliquer, c'est non.
 
 ## État du projet
 
-Phase 0 (conception) terminée le 27 décembre 2026. Deux finalistes, ROSACE et RETCON, sont décrits dans `PITCH_FINALISTES.md`.
+Phase 0 (conception) relancée le 28 décembre 2026. Trois finalistes sont décrits dans `PITCH_FINALISTES.md` : RATS DE MUSÉE, THE BOSS IS OPEN et HAUT LA MAIN.
 
 **Le PDG n'a pas encore choisi et aucun code de jeu n'existe.** Ne commence pas le Milestone 1 avant que son choix soit inscrit dans `DEVLOG.md`.
 
 ## Qui décide
 
-- **Le PDG** (l'utilisateur) : le concept, le passage d'un milestone au suivant, toute dépense, toute publication hors de cette machine.
+- **Le PDG** (l'utilisateur) : la ligne éditoriale, le concept, le passage d'un milestone au suivant, toute dépense, toute publication hors de cette machine.
 - **Le studio** : tout le reste, sans demander.
-- **`critic-qa-agent`** : droit de veto sur chaque règle, carte, ennemi et visuel. Seul le PDG peut passer outre.
+- **`critic-qa-agent`** : droit de veto sur chaque règle, arme, talent, ennemi et visuel. Seul le PDG peut passer outre.
 
 ## Contraintes non négociables
 
 1. **100 % code, zéro asset externe.** Pas d'image, de police, de son, de CDN ni d'appel réseau. Tout est dessiné (Canvas/WebGL, GLSL) ou synthétisé (Web Audio) à l'exécution. Aucune dépendance à l'exécution ; les outils de développement sont permis.
 2. **Moins de 150 lignes par fichier**, tests et shaders compris. Un fichier trop long se découpe par responsabilité.
 3. **TypeScript strict** : `strict` et `noUncheckedIndexedAccess`, aucun `any`, aucun `@ts-ignore`.
-4. **Moteur déterministe** : même graine et mêmes coups donnent la même partie. Ni `Math.random`, ni `Date`, ni DOM dans `src/core/`.
+4. **Moteur déterministe à pas fixe**, 60 pas par seconde : même graine et mêmes entrées, pas par pas, donnent la même partie. Ni `Math.random`, ni `Date`, ni `performance.now`, ni DOM dans `src/core/`.
 5. **Compréhensible en 5 secondes de vidéo, sans son et sans texte.** C'est un critère de rejet.
 
 ## Architecture cible (à créer au Milestone 1)
 
 | Dossier | Contenu | Règle |
 |---|---|---|
-| `src/core/` | Règles en fonctions pures : `(état, coup) → { état, journal }` | N'importe rien des autres dossiers |
-| `src/content/` | Cartes, ennemis, reliques | Données typées, aucune logique |
-| `src/render/`, `src/shaders/` | Canvas/WebGL, GLSL, animations à ressort | Lisent le journal, ne décident d'aucune règle |
-| `src/audio/` | Synthèse Web Audio, musique adaptative | Lit le journal, ne décide d'aucune règle |
+| `src/core/` | Simulation en fonctions pures, à chaque pas : `(état, entrées) → { état, journal }` | N'importe rien des autres dossiers |
+| `src/content/` | Talents, équipement, ennemis, dialogues | Données typées, aucune logique |
+| `src/render/`, `src/shaders/` | Canvas/WebGL, GLSL, animations à ressort | Lisent l'état et le journal, ne décident d'aucune règle |
+| `src/audio/` | Synthèse Web Audio, musique adaptative | Lit l'état et le journal, ne décide d'aucune règle |
 | `src/app/` | Entrées, écrans, sauvegarde | Relie le reste |
 | `sim/` | Bots et simulateur Monte-Carlo | Utilise `src/core/` tel quel, jamais une copie |
 | `tests/` | Tests unitaires et Playwright | |
 
-Le **journal d'événements** est la pièce centrale : le moteur l'écrit, le rendu et le son le rejouent, le simulateur le compte.
+Le **journal d'événements** est la pièce centrale : le moteur y écrit chaque coup, esquive et mort, le rendu et le son y réagissent, le simulateur le compte.
 
 Commandes à créer au Milestone 1 (aucune n'existe aujourd'hui) : `npm run dev`, `npm run check` (types, tests unitaires, longueur des fichiers), `npm run sim`, `npm run test:visual`.
 
 ## Protocole d'équilibrage
 
-Toute règle, carte ou relique passe ces cinq tests avant d'entrer dans le jeu. Mesures sur 2 000 parties par ligne, à graines fixes.
+Chaque arme, mutation, talent ou ennemi passe ces cinq tests avant d'entrer dans le jeu. Mesures sur 2 000 combats par ligne, à graines fixes.
 
-1. **Échelle de bots** : hasard, glouton (meilleur résultat immédiat), anticipe 2, anticipe 3. « Anticipe 3 » doit battre « glouton » d'au moins 30 %. Sinon, survoler les options suffit et le jeu est creux.
-2. **Témoin** : on refait la mesure sans la règle. Si rien ne bouge, la règle est décorative et on la retire.
-3. **Stratégies d'une phrase** (« toujours la plus longue », « attendre puis tout déclencher ») : aucune ne doit atteindre « anticipe 2 ».
-4. **Équité** : si une donne peut être perdue d'avance, au moins 95 % des donnes doivent être gagnables en jeu parfait.
-5. **Rythme** : pour « anticipe 3 », le meilleur coup pèse moins de 70 % du score moyen d'une manche.
+1. **Échelle de bots** : immobile, panique (gestes au hasard), correct (réagit en 300 ms), expert (réagit en 150 ms). Chaque marche gagne au moins 20 points de victoires sur la précédente. Sinon, l'adresse du joueur ne compte pas.
+2. **Témoin** : on refait la mesure sans l'élément. Si rien ne bouge, il est décoratif et on le retire.
+3. **Diversité** : aucun talent ni objet dans plus de 60 % des victoires, ni dans moins de 5 %. Au moins huit builds différents battent le dernier boss.
+4. **Montée en puissance** : en fin de partie, on inflige au moins vingt fois plus de dégâts par seconde qu'au début, sans que le meilleur build dépasse trois fois le build médian.
+5. **Équité** : tout coup dangereux s'annonce à l'écran au moins 400 ms à l'avance, et le bot « correct » peut l'éviter.
 
-Ces seuils ont été fixés d'après les mesures de la Phase 0 (voir `DEVLOG.md`). Un bot n'est pas un humain : le plaisir et la lisibilité se jugent en jouant.
+Ces seuils sont des points de départ, choisis sans mesure et à recaler au Milestone 1. Un bot ne ressent rien : la nervosité et la jubilation se jugent manette en main.
 
 ## Sous-agents (`.claude/agents/`, modèle `sonnet`)
 
 | Agent | Écrit dans | Rôle |
 |---|---|---|
-| `creative-director` | `docs/design/`, `src/content/` | Règles, synergies, progression |
+| `creative-director` | `docs/design/`, `src/content/` | Combat, talents, équipement, univers et récit |
 | `systems-architect` | `src/core/`, `src/app/` | Moteur, sauvegarde, outillage |
-| `juice-shader-artist` | `src/render/`, `src/shaders/`, `src/audio/` | Image, mouvement, son |
+| `juice-shader-artist` | `src/render/`, `src/shaders/`, `src/audio/` | Image, mouvement, impact, son |
 | `critic-qa-agent` | `sim/`, `tests/` | Mesure, casse, refuse |
 
 - Une tâche par appel, avec les fichiers concernés et le critère de réussite. En parallèle seulement si les dossiers sont disjoints.
@@ -68,7 +85,8 @@ Ces seuils ont été fixés d'après les mesures de la Phase 0 (voir `DEVLOG.md`
 ## Terminé veut dire
 
 - `npm run check` passe, et chaque fichier fait moins de 150 lignes.
-- Le simulateur tourne sur 2 000 parties et ses résultats sont notés dans `DEVLOG.md`.
+- Le simulateur tourne sur 2 000 combats et ses résultats sont notés dans `DEVLOG.md`.
+- Pour une action de combat : réponse visible en moins de 100 ms, et moins de 8 ms de calcul par image dans la scène la plus chargée.
 - Pour un visuel : capture Playwright regardée, en couleur et en niveaux de gris, à 1280×720 et 390×844.
 - Aucun texte affiché en dur : les textes sont centralisés, en français et en anglais.
 

@@ -14,23 +14,23 @@ Tu es l'architecte systèmes de GotyStudio. Tu écris un moteur pur, petit et pr
 
 ## Le moteur
 
-- Une seule porte d'entrée : `(état, coup) → { état, journal }`. Fonction pure, état immuable et sérialisable en JSON.
+- Une seule porte d'entrée, appelée à chaque pas (60 par seconde de jeu) : `(état, entrées) → { état, journal }`. Fonction pure, état immuable et sérialisable en JSON.
 - Le **journal** liste tout ce qui s'est passé, dans l'ordre, avec les valeurs avant et après. Le rendu, le son et le simulateur n'ont besoin de rien d'autre.
-- Ni DOM, ni `Date`, ni `Math.random` dans `src/core/`. L'aléa vient d'un générateur à graine contenu dans l'état.
+- Ni DOM, ni `Date`, ni `performance.now`, ni `Math.random` dans `src/core/`. Le rendu interpole entre deux pas ; il n'influence jamais le moteur. L'aléa vient d'un générateur à graine contenu dans l'état.
 - Calculs entiers dès que possible. Une égalité entre deux nombres à virgule se tranche avec une table précalculée ou une tolérance nommée, jamais avec `===`.
-- Vise plus de 2 000 parties simulées par minute avec un bot qui anticipe deux coups.
+- Vise moins de 0,1 ms par pas avec 100 ennemis : 2 000 combats d'une minute tiennent alors en 30 secondes sur 24 cœurs.
 
 ## Les effets et les combos
 
-- Une carte ou une relique est une donnée : un déclencheur, une condition, un effet. Ajouter du contenu ne doit pas demander de modifier le moteur.
+- Une arme, un talent ou une mutation est une donnée : un déclencheur, une condition, un effet. Ajouter du contenu ne doit pas demander de modifier le moteur.
 - L'ordre de résolution est écrit à un seul endroit, documenté, et couvert par des tests.
 - Toute chaîne d'effets a une borne explicite. L'atteindre produit un événement dans le journal, pas un gel du navigateur.
-- Pas de cas particulier nommé d'après une carte (`if (id === 'mirror')`). S'il en faut un, le modèle d'effets est incomplet : étends-le.
+- Pas de cas particulier nommé d'après un objet (`if (id === 'grenadePin')`). S'il en faut un, le modèle d'effets est incomplet : étends-le.
 
 ## Sauvegarde
 
 - Version de format, migration explicite, contrôle du contenu à la lecture. Une sauvegarde abîmée ramène au menu, sans plantage.
-- Une partie se rejoue à partir de sa graine et de la liste des coups.
+- Une partie se rejoue à partir de sa graine et de la liste des entrées.
 
 ## Qualité
 

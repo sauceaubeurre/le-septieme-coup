@@ -4,11 +4,74 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 28 décembre 2026 — Veto du PDG et deuxième tour de la Phase 0
+
+**Décision du PDG.** ROSACE et RETCON sont rejetés : trop abstraits, trop mathématiques, trop « scolaires ». Le studio doit proposer un vrai jeu de gamer. La ligne éditoriale est maintenant en tête de `CLAUDE.md` et s'impose à toute idée.
+
+**Résultat.** Trois nouveaux finalistes : **HAUT LA MAIN** (39/50), **THE BOSS IS OPEN** (34,5/50) et **RATS DE MUSÉE** (34/50). Présentation complète dans `PITCH_FINALISTES.md`. Le studio et le critique recommandent HAUT LA MAIN.
+
+**Choix du PDG : en attente.** Le Milestone 1 ne commence pas avant.
+
+### 1. Ce qui change dans le studio
+
+- `CLAUDE.md` : la ligne éditoriale et ses deux tests d'entrée, un moteur en temps réel à 60 pas par seconde au lieu du tour par tour, et un nouveau protocole d'équilibrage. Ses seuils sont choisis sans mesure. On les recalera au Milestone 1.
+- Les quatre fiches d'agents parlent de combat, d'armes et de talents, et non plus de cartes et de tours.
+- Les anciennes fiches restent lisibles : `git show 0749b35:PITCH_FINALISTES.md`.
+
+### 2. Pistes écartées
+
+| Idée | Pourquoi elle n'est pas finaliste |
+|---|---|
+| **HYDRE.** À chaque tête coupée, il en repousse deux, et tu choisis lesquelles | Aucun jeu trouvé où l'on joue l'hydre ([Hydra Slayer](https://store.steampowered.com/app/432380/Hydra_Slayer/) est l'inverse). Mais c'est le même plaisir que THE BOSS IS OPEN, dans une mythologie que Hades occupe déjà. **Première remplaçante si un finaliste tombe** |
+| **PÉRIPH' INFERNAL.** Des dérapages qui tracent des cercles d'invocation | Déjà beaucoup de jeux de dérapage : [Rogue Drifter](https://store.steampowered.com/app/3644130/Rogue_Drifter/), [Driveloop: Survivors](https://store.steampowered.com/app/3183730/Driveloop_Survivors/), [Driving Rogue](https://store.steampowered.com/app/3088700/), [HyperDrift](https://adam178.itch.io/hyperdrift) |
+| **OMBRE.** Ton ombre est le monstre | La lumière comme arme est partout : [Shine in Shadows](https://store.steampowered.com/app/5505560/Shine_in_Shadows/), [Lamplighters](https://store.steampowered.com/app/5769770), [Dreadlight](https://store.steampowered.com/app/5003470/Dreadlight/), [Lanternfall](https://github.com/arkigos/Lanternfall). Et placer des lampes, c'est de la géométrie |
+| **À FLEUR DE PEAU.** Des tatouages vivants | Il faudrait dessiner un corps humain convaincant. Image trop proche de [Realm of Ink](https://store.steampowered.com/app/2597080/Realm_of_Ink/) |
+| **L'ÉPÉE.** Tu joues l'arme, et tu changes de porteur | Déjà fait : [The Cursed Blade](https://wrenchykenku.itch.io/the-cursed-blade), [The Cursed Sword](https://wuyagames.itch.io/the-cursed-sword), [The Sword's Awakening](https://rustyharpy.itch.io/swordsawakening). Et le build se perd à chaque changement de corps |
+| **LE COFFRE.** Tu joues le coffre piégé | Déjà fait : [LootMimic](https://2druin.itch.io/lootmimic/devlog/1922805/lootmimic-is-officially-out), [Mimicry](https://store.steampowered.com/app/2251650/Mimicry/) |
+
+### 3. Notes du critique
+
+Notes sur 10, total sur 50. Ce sont des jugements sur papier : rien n'a été codé, joué ni simulé pendant ce tour.
+
+| Note sur 10 | RATS DE MUSÉE | THE BOSS IS OPEN | HAUT LA MAIN |
+|---|---|---|---|
+| Action nerveuse | 7,5 | 7,5 | **9** |
+| Builds et montée en puissance | 7,5 | 7 | **8** |
+| Univers et personnages | **8,5** | 8 | 7,5 |
+| Compris en cinq secondes | 6 | 6 | **8** |
+| Faisable en 100 % code | 4,5 | 6 | **6,5** |
+| **Total sur 50** | 34 | 34,5 | **39** |
+| **Son avis** | À garder. Le plus gros volume à dessiner | À garder. Deux jeux à réussir au lieu d'un | **À garder. Son favori** |
+
+Le critique a relu trois fois. Au premier passage : HAUT LA MAIN 38, RATS DE MUSÉE 32,5, THE BOSS IS OPEN 31,5, ces deux derniers étant « à refaire ». Au dernier, il garde les trois. Il y a encore relevé trois contradictions dans THE BOSS IS OPEN, corrigées depuis avec ses propres formulations. Ce qu'il a fait changer :
+
+- **HAUT LA MAIN.** La main courait sur ses propres flammes, qui sont aussi ses vies. Chaque flamme grimpe maintenant au point le plus haut du doigt. Tirer de loin risquait de suffire : il faut désormais gifler pour recharger.
+- **RATS DE MUSÉE.** L'esquive ne coûtait rien. Elle coûte du souffle, que seuls les coups rendent.
+- **THE BOSS IS OPEN.** La journée au comptoir tournait au calcul, ce que la ligne éditoriale interdit. Elle tient maintenant en un geste : lancer. Rien n'empêchait non plus de n'armer personne : un client mal servi s'arme maintenant à l'Église. Et les titres, qui tombaient sans choix, se choisissent.
+- **Les images.** Le claquement de doigts se lisait comme un signe « OK ». Les trois illustrations ont été reprises.
+
+### 4. Ce qu'on a appris
+
+- **L'ancienne grille notait ce que nos bots savent mesurer.** ROSACE a gagné parce qu'elle se simulait bien, pas parce qu'elle donnait envie de jouer. La nouvelle part des trois exigences du PDG.
+- **Une belle phrase peut cacher une règle cassée.** « Une flamme au bout de chaque doigt » et « elle court sur ses doigts » plaisaient toutes les deux. Seul le critique a vu qu'elles s'excluaient.
+
+### 5. À savoir pour la suite
+
+- **Le public est là.** [Mina the Hollower](https://en.wikipedia.org/wiki/Mina_the_Hollower), action-aventure en 2D, a été sacré meilleur jeu indépendant aux Game Awards du 10 décembre 2026.
+- **Les prix et l'IA.** Les Game Awards nous restent ouverts, les Indie Game Awards nous sont fermés. Détail et sources dans `PITCH_FINALISTES.md`. Les BAFTA auraient aussi revu leur règlement 2027 sur ce point : à lire avant toute inscription.
+- **Les titres sont provisoires.** Aucun jeu trouvé nommé « Haut la main » ni « The Boss Is Open ». En anglais, « Hands Down » est [un jeu de société de 1964](https://en.wikipedia.org/wiki/Hands_Down_(game)) et « Pack Rats » [un petit jeu de rôle](https://dilletanti-games.itch.io/pack-rats). Une recherche de marque reste à faire.
+
+### 6. Suite
+
+Le PDG choisit un concept. Le choix est noté ici, puis le Milestone 1 démarre : une seule scène jouable, manette en main, avec la condition d'arrêt écrite dans la fiche du concept.
+
+---
+
 ## 27 décembre 2026 — Phase 0 : conception et tournoi
 
 **Résultat.** Deux finalistes : **ROSACE** (35/40) et **RETCON** (31/40). Présentation complète dans `PITCH_FINALISTES.md`. Le studio recommande ROSACE.
 
-**Décision du PDG : en attente.** Le Milestone 1 ne commence pas avant.
+**Décision du PDG : veto le 28 décembre.** Les deux finalistes sont rejetés. Voir l'entrée ci-dessus.
 
 ### 1. Filtre d'antériorité
 
