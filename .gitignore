@@ -4,3 +4,5 @@ test-results/
 playwright-report/
 *.log
 .claude/settings.local.json
+sim/results/
+tests/visual/shots/

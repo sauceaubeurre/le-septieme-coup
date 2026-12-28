@@ -1,0 +1,27 @@
+{
+  "name": "le-septieme-coup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "play": "vite --open",
+    "build": "vite build",
+    "types": "tsc --noEmit",
+    "test": "vitest run",
+    "files": "node scripts/check-files.ts",
+    "check": "npm run types && npm run test && npm run files",
+    "sim": "node sim/run.ts",
+    "test:visual": "playwright test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
