@@ -6,7 +6,7 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ## 28 décembre 2026 — Le dépôt passe sur GitHub
 
-**Consigne du PDG :** `main` est publiée sur https://github.com/sauceaubeurre/le-septieme-coup, et le sera après chaque commit de fin de Milestone, pour que des consultants externes puissent auditer le projet. La règle est inscrite dans `CLAUDE.md`.
+**Consigne du PDG :** publier `main` sur https://github.com/sauceaubeurre/le-septieme-coup, tout de suite puis après chaque commit de fin de Milestone, pour que des consultants externes puissent auditer le projet. La règle est inscrite dans `CLAUDE.md`.
 
 - **Le dépôt est public.** Tout ce qui est commité se lit par n'importe qui.
 - `.gitignore` exclut aussi les PDF.
