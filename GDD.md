@@ -189,7 +189,7 @@ Un combat contre le Prélat, sa procession et des duellistes, avec les règles d
 | **Rouge** | Elle s'en est écartée de 96 px, une fois suffit. Une ruée fait l'affaire | × 1 | Oui |
 | **Blanc** | Une balle rouge frappe **au contact** : à moins de 120 px d'Alma, mesurés au bord de la cible | × 2 | Oui |
 
-**L'encens.** Le plomb planté à moins de 90 px d'un Thuriféraire redevient froid, et le reste tant que l'encens le touche : il faudra s'en écarter de 96 px de nouveau.
+**L'encens.** Le plomb planté à moins de 90 px d'un Thuriféraire, ou d'un nuage tombé, **s'éteint** : il redevient froid et le reste jusqu'à son retour dans le barillet. S'écarter n'y fait plus rien, il faut le rappeler.
 
 Certains effets rendent une balle **blanche de bout en bout** : elle frappe double sur tout son trajet. Elle doit être rouge, sauf mention contraire.
 
@@ -649,7 +649,7 @@ Le critique écartera au Milestone 4 les pistes qui se jouent de la même façon
 | **Pénitent blindé** | Gros | 60 | 55 px/s | Bouclier de 120°, qu'il tourne à 120°/s. Coup annoncé 600 ms | Passer derrière |
 | **Duelliste** | Petit | 60 | 190 px/s | Rôde entre 230 et 300 px, puis charge sur 320 px. Annoncé 450 ms | Ne pas tourner en rond |
 | **Sonneur** | Petit | 50 | 60 px/s | Toutes les 6 s, sa cloche relève trois pénitents. Annoncé 800 ms | Choisir une cible dans la masse |
-| **Thuriféraire** | Petit | 50 | 65 px/s | Lance une braise lente, annoncée 500 ms. Son encens refroidit le plomb planté à moins de 90 px | Surveiller son plomb |
+| **Thuriféraire** | Petit | 50 | 65 px/s | Lance une braise lente, annoncée 500 ms. Son encens éteint le plomb planté à moins de 90 px | Surveiller son plomb |
 | **Limier** | Petit | 20 | 230 px/s | Chasse en meute de cinq. Morsure annoncée 400 ms | Rappeler tout contre soi |
 | **Contrôleur** | Petit | 70 | 110 px/s | Ramasse ton plomb planté, trois balles au plus. Rappelle-les : elles lui déchirent le ventre, blanches | Se servir d'un ennemi comme décor |
 | **Pleureuse** | Petit | 60 | 150 px/s | N'attaque pas. Elle vole une balle et s'enfuit. Rappelle-la à temps, ou perds cette chambre pour le combat et gagne une voix de plus au wagon. Elle ne prend jamais ta dernière balle | Choisir entre son plomb et son histoire |
@@ -664,7 +664,7 @@ Les cinq premiers vivent à Croix-Basse. Limier, Contrôleur et Pleureuse arrive
 
 **Le Sonneur** (16 px de rayon) reste entre 260 et 430 px d'Alma. Sa première cloche sonne à 3 s, puis toutes les 6 s, et relève jusqu'à trois pénitents : sur les tombes les plus récentes à plus de 200 px d'Alma, sinon autour de lui. Jamais au-delà du plafond de la foule. **Menée au bout, la cloche rend 150 PV au Prélat.** Une balle ou la pelle qui la coupe la reporte de 4 s. Un seul à la fois. Il ne compte pas parmi les quatre attaquants.
 
-**Le Thuriféraire** (15 px) va vers le milieu du plomb planté, sans jamais approcher Alma à moins de 170 px ; sans plomb, il rôde à 260 px. Il jette sa braise toutes les 2,5 s, à 430 px au plus : 200 px/s (plus lente qu'Alma), 9 px de rayon, visée là où elle va, éteinte après 4 s. **Toutes les 2,5 s aussi, il jette un nuage d'encens au milieu du plomb planté,** de n'importe où : le nuage tombe après 500 ms, fume 3 s et refroidit comme lui, à 90 px. Deux au plus.
+**Le Thuriféraire** (15 px) va vers le milieu du plomb planté, sans jamais approcher Alma à moins de 170 px ; sans plomb, il rôde à 260 px. Il jette sa braise toutes les 2,5 s, à 430 px au plus : 200 px/s (plus lente qu'Alma), 9 px de rayon, visée là où elle va, éteinte après 4 s. **Toutes les 2,5 s aussi, il jette un nuage d'encens au milieu du plomb planté,** de n'importe où : le nuage tombe après 500 ms, fume 3 s et éteint le plomb comme lui, à 90 px. Deux au plus.
 
 ### Le Prélat de fer — Croix-Basse
 
@@ -674,7 +674,7 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 
 | Attaque | Quand | Annonce | Effet | L'ouverture |
 |---|---|---|---|---|
-| Balayage | Alma à moins de 230 px | 700 ms | 240° devant lui, sur 170 px | Il ne tourne plus : passe dans son dos |
+| Balayage | Alma à moins de 230 px | 700 ms, un peu plus si ta ruée vient de partir | 240° devant lui, sur 170 px | Il ne tourne plus : passe dans son dos |
 | Charge | Au-delà | 700 ms | Fonce vers l'endroit où tu vas, 520 px/s, 500 px au plus | Contre un mur, il reste sonné 1,2 s |
 | Onde de cloche | Partout | 800 ms | Un anneau qui s'élargit à 300 px/s, jusqu'à 420 px | Se traverse d'une ruée |
 | Encensoirs | Au-delà de 170 px | 700 ms | Trois cercles de 62 px sur ta route | Rapproche-toi |
@@ -684,7 +684,7 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 - **Pendant une attaque et 500 ms après, il ne pivote plus.** C'est l'ouverture normale.
 - **Il souffle** 1 s entre deux attaques, 300 ms seulement si Alma est à plus de 200 px. Sans cela, rester loin gagne plus que le contact.
 - **Il n'est jamais étourdi** par l'aller.
-- **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite. Chaque charge suivante revise et s'annonce 600 ms ; un mur rompt la série et le sonne. Les deux blindés entrent à ses côtés, une seule fois, et restent près de lui tant qu'Alma est à plus de 120 px d'eux ; **tant que l'un d'eux vit, le Prélat n'encaisse que la moitié.** Si la foule est au plafond, ce sont deux pénitents proches de lui qui revêtent l'armure. **Au dernier tiers, chaque série finie fait cracher la corolle :** annoncées 500 ms, huit braises partent en rond, la première droit sur Alma. La pelle peut les lui renvoyer. Chaque phase neuve appelle aussitôt une charge.
+- **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite. Chaque charge suivante revise et s'annonce 600 ms ; un mur rompt la série et le sonne. Les deux blindés entrent à ses côtés, une seule fois, et restent près de lui tant qu'Alma est à plus de 120 px d'eux ; **tant que l'un d'eux vit, le Prélat n'encaisse que la moitié.** Si la foule est au plafond, ce sont deux pénitents proches de lui qui revêtent l'armure. **Au dernier tiers, son balayage est couronné :** annoncé 700 ms comme le balayage, il crache en plus huit braises en rond à 400 px/s, la première droit sur Alma. La pelle peut les lui renvoyer. Chaque phase neuve appelle aussitôt une charge.
 
 **Le geste des vidéos.** Tire-lui dessus de face : les six balles se plantent dans son bouclier. Traverse-le d'une ruée et rappelle. Elles lui passent toutes au travers. Dans notre calcul, ne jouer que cela gagne au mieux 46 % des combats, contre 80 % en le contournant, mais déclenche presque deux fois plus de Septièmes Coups. C'est spectaculaire et risqué, sans être obligatoire.
 
@@ -703,6 +703,7 @@ Ces valeurs sont celles du calcul jetable. Avec elles et des robots semblables (
 - **Visée.** Le Prélat et le Duelliste tirent là où tu vas. C'est indispensable : sans cela, tourner en rond gagne 49 % des combats. À chaque pas, la vitesse lissée d'Alma vaut `v = 0,85 v + 0,15 × vitesse du pas`. La charge du Prélat vise `Alma + v × (42 + distance / 8,7)`, celle du Duelliste `Alma + v × (27 + distance / 10)`. Les trois encensoirs visent `Alma + v × 26`, `42` et `58`, et tombent ensemble après 700 ms.
 - **Marche.** Le Prélat s'arrête à 120 px d'Alma. Pénitents et Duellistes se tournent aussitôt, seuls les boucliers prennent du temps. Les ennemis se repoussent entre eux, et les toucher ne blesse pas.
 - **Volte.** Alma doit rester 1,2 s dans les 120° de son dos, à moins de 260 px, ou sous son armure, à moins de 44 px, de quelque côté que ce soit : sans cela, un pas de côté par seconde donnait un abri. En sortir ne remet pas le compte à zéro (arbitrage du PDG, Milestone 2) : il redescend quatre fois moins vite qu'il ne monte, et la volte le vide. L'élan dure 600 ms, et davantage de près : 300 ms de réaction plus le temps de sortir à pied, recalculé à la fin de ces 300 ms d'après l'endroit où la ruée en cours la pose. Contre un mur, on compte le chemin le long du bord : jusqu'à 1,2 s dans un coin. Une volte en anneau, qui épargnait le centre, laissait un abri d'où un robot gagnait 99,7 % des combats : ne pas y revenir.
+- **Balayage sans ruée (Milestone 2).** Si la ruée d'Alma est partie ou se recharge à la fin des 300 ms de réaction, le balayage, couronné ou non, attend qu'elle ait pu en sortir à pied : quelques images de plus, au contact et de face. Les coups sans issue passent de 48 à 15 sur 38 000.
 - **Charge du Prélat.** Elle touche à moins de 54 px, de centre à centre. Contre un mur, elle s'arrête à 50 px du bord, et lui ne s'approche jamais plus près des côtés, pour ne pas sortir de l'écran ; en le longeant à moins de 30°, elle continue.
 - **Terrain.** Quatre murs, aucun obstacle : les balles se plantent dans les bords ou tombent au sol. Alma part en (240, 360).
 - **Vagues.** Huit pénitents à l'entrée, en x 1 020 et 1 080, y 150, 290, 430 et 570. Premier repos : 0,5 à 1,5 s. Puis, toutes les 9 s, en alternance : quatre pénitents et un duelliste, ou deux blindés et deux pénitents. Quatorze à l'écran au plus. Chaque ennemi entre en x 30 ou 1 250, au hasard, et en y 110, 235, 360, 485 ou 610. **À partir du Milestone 2,** quatre vagues se suivent : quatre pénitents et un duelliste ; deux blindés, un Thuriféraire et un pénitent ; trois pénitents, un Sonneur et un duelliste ; deux blindés et deux pénitents. Un pénitent remplace un Sonneur ou un Thuriféraire en trop.

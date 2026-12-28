@@ -50,7 +50,7 @@ describe('le Thuriféraire', () => {
     expect(count(r.events, 'hurt')).toBeGreaterThan(0);
     expect(T.thurifer.speed).toBeLessThan(T.alma.speed);
   });
-  it('à moins de 90 px, le plomb planté refroidit, et il faudra s’en écarter de nouveau', () => {
+  it('à moins de 90 px, le plomb planté s’éteint, et reste froid jusqu’à son retour', () => {
     const s = emptyGame();
     statue(s, 'thurifer', 900, 360);
     plant(s, 0, 980, 360, { x: 60, y: 360 });
@@ -58,9 +58,12 @@ describe('le Thuriféraire', () => {
     const r = run(s, 2);
     expect([r.state.balls[0]!.red, r.state.balls[1]!.red]).toEqual([false, true]);
     expect(count(r.events, 'chill')).toBe(1);
-    expect(r.state.balls[0]).toMatchObject({ fromX: 240, fromY: 360 });
+    expect(r.state.balls[0]!.doused).toBe(true);
     r.state.enemies = [];
-    expect(run(r.state, 5).state.balls[0]!.red).toBe(false);
-    expect(run(r.state, 30, () => ({ moveY: 1 })).state.balls[0]!.red).toBe(true);
+    const walked = run(r.state, 30, () => ({ moveY: 1 })).state;
+    expect([walked.balls[0]!.red, walked.balls[1]!.red]).toEqual([false, true]);
+    // Rappelée, elle rentre et redevient une balle comme les autres.
+    const home = run(walked, 90, (i) => ({ recall: i === 0 })).state;
+    expect(home.balls[0]).toMatchObject({ state: 'chamber', doused: false });
   });
 });

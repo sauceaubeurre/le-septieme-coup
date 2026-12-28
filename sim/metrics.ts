@@ -1,11 +1,14 @@
 // Ce que l'on compte dans un combat, lu dans l'état et dans le journal.
 import { STEPS_PER_SECOND } from '../src/core/index.ts';
 import type { GameEvent, GameState, Tuning } from '../src/core/index.ts';
+import { createM2Tally } from './metrics-m2.ts';
+import type { M2Result } from './metrics-m2.ts';
 
 export interface FightResult {
   seed: number; won: boolean; timeout: boolean; seconds: number;
   sevens: number; hits: number; salvos: number; returned: number; red: number;
   bossDamage: number; bossSeconds: number;
+  m2: M2Result;
 }
 
 export const createTally = (t: Tuning, seed: number) => {
@@ -16,8 +19,10 @@ export const createTally = (t: Tuning, seed: number) => {
   let red = 0;
   let bossHp: number | null = null;
   let bossSteps = 0;
+  const m2 = createM2Tally(t);
   return {
     add(before: GameState, after: GameState, events: readonly GameEvent[]): void {
+      m2.add(before, after, events);
       for (const e of events) {
         if (e.type === 'seventh') sevens++;
         else if (e.type === 'hurt') hits++;
@@ -40,6 +45,7 @@ export const createTally = (t: Tuning, seed: number) => {
         seed, won: end.status === 'won', timeout: end.status === 'play', seconds: end.step / STEPS_PER_SECOND,
         sevens, hits, salvos, returned, red,
         bossDamage: bossHp === null ? 0 : t.boss.hp - bossHp, bossSeconds: bossSteps / STEPS_PER_SECOND,
+        m2: m2.result(),
       };
     },
   };

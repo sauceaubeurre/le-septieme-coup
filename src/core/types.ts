@@ -20,6 +20,8 @@ export interface Alma extends Point {
 export interface Ball extends Point {
   id: number; state: BallState; vx: number; vy: number; travelled: number;
   fromX: number; fromY: number; red: boolean;
+  /** Touchée par l'encens : froide jusqu'à son retour dans le barillet. */
+  doused: boolean;
   host: number; hostAngle: number; order: number; hit: number[];
 }
 

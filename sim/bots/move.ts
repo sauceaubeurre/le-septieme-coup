@@ -2,6 +2,7 @@
 import { angleDiff, clamp, dist, TAU } from '../../src/core/index.ts';
 import type { Ball, Enemy, GameState, Tuning } from '../../src/core/index.ts';
 import type { Memory } from './memory.ts';
+import { melee, wall } from './move-m2.ts';
 import type { Profile } from './profiles.ts';
 import { flankBand, stickGoal } from './stick.ts';
 
@@ -66,8 +67,10 @@ const place = (sc: Scene): Goal => {
     const front = Math.abs(angleDiff(Math.atan2(a.y - target.y, a.x - target.x), target.facing)) < TAU / 4;
     if (d > 60 && d < 230 && front) dash = [(x - a.x) / d, (y - a.y) / d];
   } else if (planted.length) {
-    const px = mean(planted.map((b) => b.x));
-    const py = mean(planted.map((b) => b.y));
+    const hot = p.reheat ? planted.filter((b) => !b.doused) : planted;
+    const lead = hot.length ? hot : planted;
+    const px = mean(lead.map((b) => b.x));
+    const py = mean(lead.map((b) => b.y));
     const d = dist(px, py, target.x, target.y) || 1;
     x = target.x + ((target.x - px) / d) * p.distance;
     y = target.y + ((target.y - py) / d) * p.distance;
@@ -76,6 +79,8 @@ const place = (sc: Scene): Goal => {
 };
 
 export const goalOf = (sc: Scene): Goal => {
+  if (sc.p.mode === 'melee') return melee(sc);
+  if (sc.p.mode === 'wall') return wall(sc, place);
   if (sc.p.mode === 'kite') return kite(sc);
   if (sc.p.mode === 'place') return sc.p.band && sc.boss ? flankBand(sc, sc.boss, place(sc)) : place(sc);
   if (sc.p.mode === 'stick') return sc.boss ? stickGoal(sc, sc.boss) : place(sc);
@@ -93,8 +98,8 @@ export const steer = ({ s, p, live, boss }: Scene, goal: Goal): [number, number]
   let vy = goal.y - a.y;
   const len = Math.hypot(vx, vy);
   if (len > 6) { vx /= len; vy /= len; } else { vx = 0; vy = 0; }
-  // Collé au Prélat, on ne s'écarte que des coups annoncés, jamais des corps : aucun ne blesse au contact.
-  for (const e of p.mode === 'stick' && boss ? [] : live) {
+  // Collé, ou à la pelle, on ne s'écarte que des coups annoncés, jamais des corps : aucun ne blesse au contact.
+  for (const e of (p.mode === 'stick' && boss) || p.mode === 'melee' ? [] : live) {
     const d = dist(a.x, a.y, e.x, e.y) || 1;
     const room = e.radius + (e.kind === 'prelate' ? 46 : 66);
     if (d >= room) continue;

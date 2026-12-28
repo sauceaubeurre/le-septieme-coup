@@ -20,7 +20,7 @@ const escapes = (start: GameState): boolean => Array.from({ length: 360 }, (_, d
   const way = { moveX: Math.cos((deg * Math.PI) / 180), moveY: Math.sin((deg * Math.PI) / 180) };
   for (let i = 0; i < 90; i++) {
     s.enemies = s.enemies.slice(0, 1);
-    const r = step(s, i < T.boss.spinReaction ? NO_INPUT : { ...NO_INPUT, ...way }, T);
+    const r = step(s, i < T.boss.recheck ? NO_INPUT : { ...NO_INPUT, ...way }, T);
     hurts += count(r.events, 'hurt');
     s = r.state;
   }

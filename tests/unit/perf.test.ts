@@ -4,10 +4,10 @@ import { DEFAULT_TUNING as T, NO_INPUT, previewRecall, step } from '../../src/co
 import type { GameState } from '../../src/core/index.ts';
 import { emptyGame, plant, statue } from './helpers.ts';
 
-/** 28 ennemis vivants et éveillés (un Prélat et les cinq autres à parts égales), six balles plantées, douze braises. */
 /** La scène a déjà son Prélat : les vagues n'en font pas entrer un second. */
 const T1 = { ...T, waves: { ...T.waves, bossAt: 1e9 } };
 
+/** 28 ennemis vivants et éveillés (un Prélat et les cinq autres à parts égales), six balles plantées, douze braises. */
 const crowded = (): GameState => {
   const s = emptyGame(T1);
   statue(s, 'prelate', 900, 360).stun = 0;

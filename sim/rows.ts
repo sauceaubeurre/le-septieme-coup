@@ -1,10 +1,11 @@
-// Les lignes de résultat : quatorze robots, cinq règles retirées une par une, la recharge automatique
-// et les abris que le critique cherche à exploiter.
+// Les lignes de résultat : les robots, les règles retirées une par une, et le Milestone 2.
 import { DEFAULT_TUNING, ms } from '../src/core/index.ts';
 import type { Tuning } from '../src/core/index.ts';
-import { EXPLOITS, PROFILES } from './bots/profiles.ts';
+import { EXPLOITS, LAZY, PROFILES, TRICKS, WITNESSES } from './bots/profiles.ts';
+import { M2_VARIANTS } from './variants.ts';
+import type { Variant } from './variants.ts';
 
-export interface Variant { id: string; label: string; apply: (t: Tuning) => void }
+export type { Variant } from './variants.ts';
 
 /** Les règles du tableau « Règle retirée » du GDD § 2. */
 export const VARIANTS: readonly Variant[] = [
@@ -18,33 +19,43 @@ export const VARIANTS: readonly Variant[] = [
   { id: 'noWhistle', label: 'Sans sifflet du train', apply: (t) => { t.rules.whistle = false; } },
 ];
 
+export const variantOf = (id: string): Variant | undefined => [...VARIANTS, ...M2_VARIANTS].find((v) => v.id === id);
+
 export const tuningOf = (id: string): Tuning => {
   const t = structuredClone(DEFAULT_TUNING);
-  VARIANTS.find((v) => v.id === id)?.apply(t);
+  variantOf(id)?.apply(t);
   return t;
 };
 
-export type Group = 'base' | 'ablation' | 'auto' | 'exploit';
+export type Group = 'base' | 'ablation' | 'auto' | 'exploit' | 'ladder' | 'lazy' | 'tricks' | 'know' | 'm2';
 export interface Row { group: Group; bot: string; variant: string; auto: boolean }
 
 /** Immobile et au hasard perdent toujours : on ne leur retire pas de règle. */
 const HOPELESS = new Set(['idle', 'panic']);
+const LADDER = ['idle', 'panic', 'novice', 'average', 'expert'];
+/** Les façons paresseuses du Milestone 1, rejouées sur le Milestone 2. */
+const LAZY_M1 = ['standStill', 'backpedal', 'singleShot', 'halfSalvo', 'spinBurst', 'shieldBurst', 'circle', 'distant', 'through'];
+/** Ceux à qui l'on retire ennemis et outils. */
+const PLAYERS = ['novice', 'average', 'expert'];
 
-export const buildRows = (groups: readonly Group[], bots?: readonly string[]): Row[] => {
+const listed = (group: Group, bots: readonly string[], variant = 'base'): Row[] =>
+  bots.map((bot) => ({ group, bot, variant, auto: false }));
+
+export const buildRows = (groups: readonly Group[], bots?: readonly string[], variants?: readonly string[]): Row[] => {
   const rows: Row[] = [];
-  if (groups.includes('base')) {
-    for (const p of PROFILES) rows.push({ group: 'base', bot: p.id, variant: 'base', auto: false });
-  }
-  if (groups.includes('ablation')) {
-    for (const v of VARIANTS) {
-      for (const p of PROFILES) if (!HOPELESS.has(p.id)) rows.push({ group: 'ablation', bot: p.id, variant: v.id, auto: false });
+  const ids = (list: readonly { id: string }[]): string[] => list.map((p) => p.id);
+  for (const group of groups) {
+    if (group === 'base') rows.push(...listed(group, ids(PROFILES)));
+    if (group === 'ladder') rows.push(...listed(group, LADDER));
+    if (group === 'lazy') rows.push(...listed(group, [...LAZY_M1, ...ids(LAZY)]));
+    if (group === 'tricks') rows.push(...listed(group, ids(TRICKS)));
+    if (group === 'know') rows.push(...listed(group, ids(WITNESSES)));
+    if (group === 'exploit') rows.push(...listed(group, ids(EXPLOITS)));
+    if (group === 'ablation') {
+      for (const v of VARIANTS) rows.push(...listed(group, ids(PROFILES).filter((id) => !HOPELESS.has(id)), v.id));
     }
+    if (group === 'm2') for (const v of M2_VARIANTS) rows.push(...listed(group, bots ?? PLAYERS, v.id));
+    if (group === 'auto') for (const bot of PLAYERS) rows.push({ group, bot, variant: 'base', auto: true });
   }
-  if (groups.includes('auto')) {
-    for (const bot of ['novice', 'average', 'expert']) rows.push({ group: 'auto', bot, variant: 'base', auto: true });
-  }
-  if (groups.includes('exploit')) {
-    for (const p of EXPLOITS) rows.push({ group: 'exploit', bot: p.id, variant: 'base', auto: false });
-  }
-  return bots ? rows.filter((r) => bots.includes(r.bot)) : rows;
+  return rows.filter((r) => (!bots || bots.includes(r.bot)) && (!variants || variants.includes(r.variant)));
 };

@@ -1,6 +1,6 @@
 // Un combat joué par un robot, avec le moteur tel quel.
 import { createGame, step, STEPS_PER_SECOND } from '../src/core/index.ts';
-import type { GameEvent, Tuning } from '../src/core/index.ts';
+import type { GameEvent, GameState, Tuning } from '../src/core/index.ts';
 import { createBot } from './bots/index.ts';
 import type { Profile } from './bots/profiles.ts';
 import { createChecker } from './fairness/check.ts';
@@ -13,7 +13,7 @@ export const MAX_STEPS = 400 * STEPS_PER_SECOND;
 
 export type Outcome = FightResult & { fairness?: Fairness };
 
-export const fight = (p: Profile, seed: number, t: Tuning, check = false): Outcome => {
+export const fight = (p: Profile, seed: number, t: Tuning, check = false, patch?: (s: GameState) => void): Outcome => {
   let state = createGame(seed, t);
   const bot = createBot(p, seed, t);
   const tally = createTally(t, seed);
@@ -24,6 +24,7 @@ export const fight = (p: Profile, seed: number, t: Tuning, check = false): Outco
     const r = step(state, input, t);
     tally.add(state, r.state, r.events);
     checker?.add(state, input, r.state, r.events);
+    patch?.(r.state);
     state = r.state;
     events = r.events;
   }

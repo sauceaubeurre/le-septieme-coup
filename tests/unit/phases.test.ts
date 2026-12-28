@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_TUNING as T, ms, NO_INPUT, step } from '../../src/core/index.ts';
 import type { GameEvent, GameState } from '../../src/core/index.ts';
 import { damageEnemy } from '../../src/core/damage.ts';
-import { count, emptyGame, statue } from './helpers.ts';
+import { emptyGame, statue } from './helpers.ts';
 
 /** Le Prélat libre, à 400 px d'Alma invulnérable, avec la part de vie donnée. */
 const boss = (part: number): GameState => {
@@ -49,18 +49,52 @@ describe('les phases du Prélat', () => {
     const strikes = r.events.slice(first).filter((e) => e.type === 'strike' && e.attack === 'charge');
     expect(strikes.length).toBeGreaterThanOrEqual(3);
   });
-  it('contre un mur, la série s’arrête et il reste sonné, puis la corolle crache', () => {
+  it('contre un mur, la série s’arrête et il reste sonné', () => {
     const s = boss(0.3);
     Object.assign(s.enemies[0]!, { x: 120, stage: 3, open: 1e9, phase: 'tele', attack: 'charge', time: 0, duration: 2, chain: 2, facing: Math.PI });
     const r = live(s, 30);
-    expect(r.s.enemies[0]).toMatchObject({ chain: 0, phase: 'tele', attack: 'burst', duration: T.boss.charge.stunned });
-    expect(count(live(r.s, T.boss.charge.stunned).events, 'strike')).toBeGreaterThan(0);
+    expect(r.s.enemies[0]).toMatchObject({ chain: 0, phase: 'rec', duration: T.boss.charge.stunned });
   });
-  it('la gerbe part en rond, huit braises du bord de l’armure', () => {
+  it('sa ruée déjà partie, le balayage attend qu’on ait pu en sortir à pied', () => {
+    const sweep = (dashCooldown: number) => {
+      let s = boss(0.9);
+      Object.assign(s.alma, { x: 746, y: 360, dashCooldown });
+      Object.assign(s.enemies[0]!, { facing: Math.PI, phase: 'tele', attack: 'sweep', time: 0, duration: T.boss.tele.sweep });
+      for (let i = 0; i < T.boss.recheck; i++) s = step(s, NO_INPUT, T).state;
+      return s.enemies[0]!.duration;
+    };
+    expect(sweep(0)).toBe(T.boss.tele.sweep);
+    // Au contact et de face : 126 px à faire à pied, après le temps de réagir.
+    expect(sweep(60)).toBe(T.boss.recheck + Math.ceil((T.boss.sweepRange + T.alma.radius - 54) / T.alma.speed));
+  });
+  it('au dernier tiers, de près, il balaie couronné de braises', () => {
+    const s = boss(0.3);
+    Object.assign(s.enemies[0]!, { x: 400, stage: 3, open: 1e9, rest: 1 });
+    const told = live(s, ms(3000)).events.filter((e) => e.type === 'telegraph').map((e) => e.type === 'telegraph' && e.attack);
+    expect(told).toContain('burst');
+    expect(told).not.toContain('sweep');
+    // Avant le dernier tiers, le même balayage reste nu.
+    const early = boss(0.9);
+    Object.assign(early.enemies[0]!, { x: 400, rest: 1 });
+    const bare = live(early, ms(3000)).events.filter((e) => e.type === 'telegraph').map((e) => e.type === 'telegraph' && e.attack);
+    expect(bare).toContain('sweep');
+    expect(bare).not.toContain('burst');
+  });
+  it('le balayage couronné crache huit braises du bord de l’armure, la première droit sur Alma', () => {
     const s = boss(0.3);
     Object.assign(s.enemies[0]!, { stage: 3, open: 1e9, phase: 'tele', attack: 'burst', time: 0, duration: 1 });
-    const r = live(s, 3);
+    // L'annonce finie, elles partent au premier pas du coup et avancent d'un pas.
+    const r = live(s, 2);
+    const e = r.s.enemies[0]!;
     expect(r.s.embers).toHaveLength(T.boss.burst);
+    // Elles ont déjà fait un pas : du bord de l'armure (44 px) plus 400 px/s.
+    for (const m of r.s.embers) expect(Math.hypot(m.x - e.x, m.y - e.y)).toBeCloseTo(e.radius + T.boss.burstSpeed, 5);
+    const headings = r.s.embers.map((m) => Math.atan2(m.vy, m.vx));
+    const toAlma = Math.atan2(r.s.alma.y - e.y, r.s.alma.x - e.x);
+    headings.forEach((h, i) => {
+      const want = toAlma + (i * Math.PI * 2) / T.boss.burst;
+      expect(Math.cos(h - want)).toBeCloseTo(1, 9);
+    });
   });
   it('tant qu’un blindé d’escorte vit, le Prélat n’encaisse que la moitié', () => {
     const r = live(boss(0.6), 5);

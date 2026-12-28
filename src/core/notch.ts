@@ -42,7 +42,7 @@ export const resolveReturns = (s: GameState, flights: Flight[], t: Tuning, ev: G
         side: hit.side, notches: e.notches, x: e.x, y: e.y });
     }
     if (!flight.arrived || !s.salvo) continue;
-    Object.assign(b, { state: 'chamber', host: -1, red: false, hit: [] });
+    Object.assign(b, { state: 'chamber', host: -1, red: false, doused: false, hit: [] });
     s.salvo.left--;
     s.salvo.first = true;
     ev.push({ type: 'back', ball: b.id, x: b.x, y: b.y });

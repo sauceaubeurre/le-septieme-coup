@@ -17,5 +17,6 @@ export const flail = (s: GameState, m: Memory, live: Enemy[]): Input => {
   const aim = r.next() < 0.5 && near ? Math.atan2(near.y - a.y, near.x - a.x) + r.gauss() * 0.3 : r.next() * TAU;
   const chambers = s.balls.filter((b) => b.state === 'chamber').length;
   const recall = r.next() < 0.02 || (chambers === 0 && r.next() < 0.05);
-  return { ...NO_INPUT, moveX: m.wander[0], moveY: m.wander[1], aim, fire, dash, recall };
+  const shovel = r.next() < 0.015;
+  return { ...NO_INPUT, moveX: m.wander[0], moveY: m.wander[1], aim, fire, dash, recall, shovel };
 };

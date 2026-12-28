@@ -1,51 +1,22 @@
-// Un robot qui joue : choisir sa cible, tirer à côté du bouclier, se placer, s'écarter, rappeler.
-import { angleDiff, dist, previewRecall } from '../../src/core/index.ts';
+// Un robot qui joue : choisir sa cible, tirer à côté du bouclier, se placer, s'écarter, rappeler, piocher.
+import { dist } from '../../src/core/index.ts';
 import type { Enemy, GameState, Input, Tuning } from '../../src/core/index.ts';
+import { nearest, pickTarget, wantsRecall } from './choice.ts';
 import { dodge } from './dodge.ts';
+import { cloudComing } from './lead.ts';
 import type { Memory } from './memory.ts';
 import { goalOf, steer } from './move.ts';
 import type { Scene } from './move.ts';
 import type { Profile } from './profiles.ts';
+import { swingAim } from './shovel.ts';
+import { stall } from './stall.ts';
 import { lodged } from './stick.ts';
-
-const nearest = (s: GameState, list: Enemy[]): Enemy | undefined =>
-  list.reduce<Enemy | undefined>((best, e) =>
-    !best || dist(s.alma.x, s.alma.y, e.x, e.y) < dist(s.alma.x, s.alma.y, best.x, best.y) ? e : best, undefined);
-
-/** Le Prélat d'abord ; sinon, le dernier bouclier, ou la file qui aligne le plus de corps. */
-const pickTarget = (s: GameState, t: Tuning, live: Enemy[], near: Enemy, boss: Enemy | undefined): Enemy => {
-  let target = boss ?? near;
-  const shield = boss ? undefined : nearest(s, live.filter((e) => e.shielded));
-  if (shield && live.length <= 5) target = shield;
-  if (target.shielded) return target;
-  const a = s.alma;
-  const angle = (e: Enemy): number => Math.atan2(e.y - a.y, e.x - a.x);
-  let best = near;
-  let count = -1;
-  for (const e of live) {
-    const to = angle(e);
-    const n = live.filter((f) => Math.abs(angleDiff(angle(f), to)) < 0.12 && dist(a.x, a.y, f.x, f.y) < t.ball.range).length;
-    if (n > count) { count = n; best = e; }
-  }
-  return best;
-};
-
-const wantsRecall = (s: GameState, t: Tuning, p: Profile, m: Memory, target: Enemy): boolean => {
-  if (p.mode !== 'place' && p.mode !== 'stick') return true;
-  const { notches } = previewRecall(s, t);
-  const onTarget = notches[target.id] ?? 0;
-  const total = Object.values(notches).reduce((a, b) => a + b, 0);
-  const waited = s.clock + 1 - m.lastShot;
-  const ready = target.shielded ? onTarget >= p.need : total >= p.total;
-  const enough = target.shielded ? onTarget >= 2 : total >= 3;
-  return ready || (waited > 110 && enough) || waited > 170;
-};
 
 export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy[]): Input => {
   const a = s.alma;
   const near = nearest(s, live)!;
   const boss = live.find((e) => e.kind === 'prelate');
-  const target = pickTarget(s, t, live, near, boss);
+  const target = pickTarget(s, t, p, live, near, boss);
   const closed = target.shielded && target.open === 0;
   const d = dist(a.x, a.y, target.x, target.y);
   let aim = Math.atan2(target.y - a.y, target.x - a.x);
@@ -67,7 +38,7 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
   const chambers = s.balls.length - out;
   const room = p.single ? out === 0 : p.magazine ? out < p.magazine : true;
   const free = p.auto || (room && (p.spam || !s.salvo));
-  const fire = free && chambers > 0 && d < t.ball.range + 100;
+  const fire = !p.mute && free && chambers > 0 && d < t.ball.range + 100;
 
   const scene: Scene = { s, t, p, m, live, boss, target, closed, planted, out, chambers };
   const goal = goalOf(scene);
@@ -83,9 +54,18 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
     : p.magazine ? out >= p.magazine && planted.length === out : planted.length === s.balls.length;
   const ready = (): boolean => (p.mode === 'stick' && boss
     ? lodged(scene, boss) || s.clock - m.lastShot > 170 : wantsRecall(s, t, p, m, target));
-  const recall = done && !s.salvo && ready();
+  // Un nuage qui tombe sur son plomb chaud n'attend pas que le barillet soit vide.
+  const recall = !s.salvo && ((done && ready()) || cloudComing(s, t, p, m));
   // La ruée suit le déplacement : on ne la demande que prête, pour qu'elle ne parte pas plus tard.
-  const jump = dash !== null && a.dash === 0 && a.dashCooldown <= 1;
-  if (jump) move = dash!;
-  return { moveX: move[0], moveY: move[1], aim, fire, dash: jump, recall: p.auto || recall, preview: false, shovel: false };
+  const free2 = a.dash === 0 && a.dashCooldown <= 1;
+  const slow = stall(s, t, p);
+  let jump = dash !== null && free2;
+  if (slow) [move, jump] = [slow, true];
+  else if (jump) move = dash!;
+  else if (p.dashSpam && free2) jump = true;
+  const swing = swingAim(s, t, p, m, live);
+  return {
+    moveX: move[0], moveY: move[1], aim: swing ?? aim, fire, dash: jump, recall: p.auto || recall, preview: false,
+    shovel: swing !== null,
+  };
 };

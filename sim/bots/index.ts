@@ -18,7 +18,7 @@ export const createBot = (p: Profile, seed: number, t: Tuning): Bot => {
     act(s, events) {
       observe(m, p, events, s.clock);
       // Pendant le gel, rien ne bouge : on garde la main en place, sans nouveau front.
-      if (s.freeze > 0) return { ...m.last, dash: false, recall: p.auto };
+      if (s.freeze > 0) return { ...m.last, dash: false, recall: p.auto, shovel: false };
       const live = s.enemies.filter((e) => e.hp > 0);
       if (p.panic) m.last = flail(s, m, live);
       else m.last = live.length ? play(s, t, p, m, live) : { ...NO_INPUT, recall: p.auto };

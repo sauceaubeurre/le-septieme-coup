@@ -2,17 +2,20 @@
 import { addFairness, emptyFairness } from './fairness/check.ts';
 import type { Fairness } from './fairness/check.ts';
 import type { Outcome } from './fight.ts';
+import { summarizeM2 } from './summary-m2.ts';
+import type { M2Stats } from './summary-m2.ts';
 import type { Row } from './rows.ts';
 
 export interface Stats {
   row: Row; fights: number; wins: number; medianWin: number | null; medianAll: number;
   sevens: number; hitsPerMinute: number; red: number; bossDps: number; timeouts: number;
+  m2: M2Stats;
   fairness?: Fairness;
 }
 
-const median = (values: number[]): number | null =>
+export const median = (values: number[]): number | null =>
   values.length ? values.slice().sort((a, b) => a - b)[values.length >> 1]! : null;
-const mean = (values: number[]): number => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
+export const mean = (values: number[]): number => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
 
 export const summarize = (row: Row, list: readonly Outcome[]): Stats => {
   const stats: Stats = {
@@ -27,6 +30,7 @@ export const summarize = (row: Row, list: readonly Outcome[]): Stats => {
     // Comme au calcul jetable : seulement les combats où le Prélat a vécu plus de 2 s.
     bossDps: mean(list.filter((r) => r.bossSeconds > 2).map((r) => r.bossDamage / r.bossSeconds)),
     timeouts: 100 * mean(list.map((r) => +r.timeout)),
+    m2: summarizeM2(list),
   };
   const checked = list.flatMap((r) => (r.fairness ? [r.fairness] : []));
   if (checked.length) {

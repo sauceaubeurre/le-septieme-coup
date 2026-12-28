@@ -12,7 +12,7 @@ export const threatens = (e: Enemy, x: number, y: number, margin: number, t: Tun
     const spec = t.minions[e.kind === 'shield' ? 'shield' : 'penitent'];
     return d <= spec.reach + r && off <= spec.halfArc + margin / 60;
   }
-  if (e.attack === 'sweep') return d <= t.boss.sweepRange + r && off <= t.boss.sweepHalf + margin / 100;
+  if (e.attack === 'sweep' || e.attack === 'burst') return d <= t.boss.sweepRange + r && off <= t.boss.sweepHalf + margin / 100;
   if (e.attack === 'spin') return d <= t.boss.spinRange + r;
   if (e.attack === 'charge') return segDist(x, y, e.x, e.y, e.x + Math.cos(e.facing) * t.boss.charge.max,
     e.y + Math.sin(e.facing) * t.boss.charge.max) <= t.boss.charge.hit + margin;

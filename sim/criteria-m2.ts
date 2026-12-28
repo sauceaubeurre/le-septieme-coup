@@ -1,0 +1,107 @@
+// Les critères du Milestone 2 (CLAUDE.md, ROADMAP.md), sur les lignes présentes.
+import type { Criterion } from './criteria.ts';
+import { n } from './format.ts';
+import { find } from './summary.ts';
+import type { Stats } from './summary.ts';
+
+/** Sorte retirée : le nom, puis la variante qui la retire. */
+const ENEMIES: [string, string][] = [['pénitent', 'noPenitent'], ['blindé', 'noShield'], ['duelliste', 'noDuelist'],
+  ['Sonneur', 'noRinger'], ['Thuriféraire', 'noThurifer']];
+/** Un écart moindre, sur 2 000 combats, ne dit rien : deux fois l'erreur type, à peu près. */
+const NOISE = 3;
+
+const ladder = (all: readonly Stats[]): Criterion[] => {
+  const rows = ['idle', 'panic', 'novice', 'average', 'expert'].map((b) => find(all, b));
+  const [idle, panic, novice, average, expert] = rows;
+  if (!idle || !panic || !novice || !average || !expert) return [];
+  const ratio = panic.medianAll / idle.medianAll;
+  const steps = [novice.wins - panic.wins, average.wins - novice.wins, expert.wins - average.wins];
+  return [
+    {
+      name: '« Panique » survit 1,5 fois plus longtemps qu’« immobile »', threshold: '1,5',
+      result: `${n(panic.medianAll, 0)} contre ${n(idle.medianAll, 0)} s : ${n(ratio, 2)}`, met: ratio >= 1.5,
+    },
+    {
+      name: 'Puis 20 points de victoires à chaque marche', threshold: 'panique, débutant, correct, expert',
+      result: `${[panic, novice, average, expert].map((s) => n(s.wins)).join(' / ')} %`, met: steps.every((v) => v >= 20),
+    },
+  ];
+};
+
+const lazy = (all: readonly Stats[]): Criterion[] => {
+  const average = find(all, 'average');
+  const rows = all.filter((s) => s.row.group === 'lazy' && s.row.bot !== 'distant' && s.row.bot !== 'through')
+    .sort((a, b) => b.wins - a.wins);
+  const best = rows[0];
+  if (!average || !best) return [];
+  return [{
+    name: 'Aucune façon paresseuse n’atteint « correct »', threshold: `au plus la moitié : ${n(average.wins / 2)} %`,
+    result: `au mieux ${n(best.wins)} % (${best.row.bot}), puis ${n(rows[1]?.wins)} % (${rows[1]?.row.bot})`,
+    met: best.wins <= average.wins / 2,
+  }];
+};
+
+const enemies = (all: readonly Stats[]): Criterion[] => ENEMIES.flatMap(([name, id]) => {
+  const swings = all.filter((s) => s.row.variant === id).flatMap((s) => {
+    const base = find(all, s.row.bot);
+    return base ? [{ bot: s.row.bot, from: base.wins, to: s.wins }] : [];
+  }).sort((p, q) => Math.abs(q.to - q.from) - Math.abs(p.to - p.from));
+  const top = swings[0];
+  if (!top) return [];
+  return [{
+    name: `Le ${name} change un résultat`, threshold: `plus de ${NOISE} points`,
+    result: `${top.bot} ${n(top.from)} puis ${n(top.to)} % sans lui`, met: Math.abs(top.to - top.from) > NOISE,
+  }];
+});
+
+const fairness = (all: readonly Stats[]): Criterion[] => {
+  const checked = all.flatMap((s) => (s.fairness && s.row.group === 'ladder' ? [s.fairness] : []));
+  if (!checked.length) return [];
+  const hits = checked.reduce((a, f) => a + f.hits, 0);
+  const bad = checked.reduce((a, f) => a + f.hits - f.levels.reactive, 0);
+  return [{
+    name: 'Aucun coup inévitable', threshold: '0, en réagissant à 300 ms', result: `${bad} sur ${hits} coups (${n((100 * bad) / hits, 3)} %)`,
+    met: bad === 0,
+  }];
+};
+
+/** Règles du GDD vérifiées pas par pas : entrée à 200 px, quatre attaquants, 28 à l'écran. */
+const rules = (all: readonly Stats[]): Criterion[] => {
+  const rows = all.filter((s) => s.row.group === 'ladder' || s.row.group === 'lazy');
+  if (!rows.length) return [];
+  const total = (k: 'nearSpawns' | 'outSpawns'): number => Math.round(rows.reduce((a, s) => a + s.m2.counts[k] * s.fights, 0));
+  const max = (k: 'maxAttackers' | 'maxCrowd' | 'calmCrowd'): number => Math.max(...rows.map((s) => s.m2[k]));
+  const fought = rows.reduce((a, s) => a + s.fights, 0);
+  return [
+    {
+      name: 'Rien à moins de 200 px, quatre attaquants au plus', threshold: '0 / 4',
+      result: `${total('nearSpawns')} / ${max('maxAttackers')}`, met: total('nearSpawns') === 0 && max('maxAttackers') <= 4,
+    },
+    {
+      name: 'La foule : 14 au plus, 28 après le sifflet', threshold: '14 / 28',
+      result: `${max('calmCrowd')} / ${max('maxCrowd')}`, met: max('calmCrowd') <= 14 && max('maxCrowd') <= 28,
+    },
+    {
+      name: 'Aucune apparition hors de l’écran', threshold: '0',
+      result: `${total('outSpawns')} en ${fought} combats`, met: total('outSpawns') === 0,
+    },
+  ];
+};
+
+/** Se cacher sous le Prélat ou le faire attendre ne doit pas payer : +5 points au plus, à adresse égale. */
+const shelter = (all: readonly Stats[]): Criterion[] => {
+  const over = all.filter((s) => s.row.group === 'exploit').flatMap((s) => {
+    const level = s.row.bot.endsWith('Novice') ? 'novice' : s.row.bot.endsWith('Expert') ? 'expert' : 'average';
+    const base = find(all, level);
+    return base ? [{ bot: s.row.bot, wins: s.wins, gain: s.wins - base.wins }] : [];
+  }).sort((a, b) => b.gain - a.gain);
+  const best = over[0];
+  if (!best) return [];
+  return [{
+    name: 'Aucune faille ne bat le jeu normal', threshold: '+5 points au plus, à adresse égale',
+    result: `au mieux ${best.bot} : ${n(best.wins)} %, soit ${best.gain > 0 ? '+' : ''}${n(best.gain)}`, met: best.gain <= 5,
+  }];
+};
+
+export const criteriaM2 = (all: readonly Stats[]): Criterion[] =>
+  [...ladder(all), ...lazy(all), ...shelter(all), ...enemies(all), ...fairness(all), ...rules(all)];

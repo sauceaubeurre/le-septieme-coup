@@ -5,8 +5,7 @@ import { angleDiff, clamp, dist } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState } from '../types.ts';
 import { updateStage } from './phases.ts';
-import { announce } from './cycle.ts';
-import { announcePrelate, chargeAgain, spinWindup, spit } from './prelate-attacks.ts';
+import { announcePrelate, chargeAgain, spinWindup, spit, sweepWindup } from './prelate-attacks.ts';
 import { threatens } from './threat.ts';
 
 /** Vrai si la charge va dans un mur ; en le longeant, elle continue. */
@@ -35,19 +34,14 @@ const charge = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
     return;
   }
   e.chain = 0;
-  // Au dernier tiers, chaque série finie fait cracher la corolle : annoncé, et il reste planté là.
-  if (e.stage === 3 && p.burst > 0) return announce(e, 'burst', wall ? p.charge.stunned : p.burstTele, ev);
   rest(e, wall ? p.charge.stunned : p.recover);
 };
 
 const act = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   if (e.attack === 'charge') return charge(s, e, t, ev);
-  if (e.attack === 'burst') {
-    spit(s, e, t);
-    Object.assign(e, { phase: 'walk', time: 0, rest: t.boss.rest });
-    return;
-  }
-  if (e.attack === 'sweep' || e.attack === 'spin') blow(s, t, ev, (x, y) => threatens(e, x, y, 0, t));
+  // La couronne part avec le balayage, au premier pas du coup.
+  if (e.attack === 'burst' && e.time === 1) spit(s, e, t);
+  if (e.attack === 'sweep' || e.attack === 'burst' || e.attack === 'spin') blow(s, t, ev, (x, y) => threatens(e, x, y, 0, t));
   if (e.time >= t.boss.strike) rest(e, t.boss.recover);
 };
 
@@ -77,8 +71,11 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
     e.rest -= d > p.farFrom ? p.rest / p.restFar : 1;
     if (e.behind > p.behindSteps || e.rest <= 0) announcePrelate(s, e, d, t, ev);
   } else if (e.phase === 'tele') {
-    // Une ruée partie avant d'avoir vu l'annonce ne condamne pas : la volte se recale une fois, à la réaction.
-    if (e.attack === 'spin' && e.time === p.spinReaction) e.duration = Math.max(e.duration, spinWindup(s, e, t));
+    // Une ruée partie avant d'avoir vu l'annonce ne condamne pas : le coup se recale une fois, à la réaction.
+    if (e.time === p.recheck) {
+      if (e.attack === 'spin') e.duration = Math.max(e.duration, spinWindup(s, e, t));
+      else if (e.attack === 'sweep' || e.attack === 'burst') e.duration = Math.max(e.duration, sweepWindup(s, e, t));
+    }
     if (e.time < e.duration) return;
     e.phase = 'act';
     e.time = 0;

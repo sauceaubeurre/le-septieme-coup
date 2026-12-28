@@ -8,27 +8,43 @@ import { burstAngles } from './burst.ts';
 import { announce } from './cycle.ts';
 import { exitDistance } from './exit.ts';
 import { ahead } from './predict.ts';
+import { threatens } from './threat.ts';
 
 const pick = (s: GameState, e: Enemy, d: number, t: Tuning): Attack => {
   const p = t.boss;
   const roll = rand(s);
   if (e.behind > p.behindSteps) return 'spin';
   if (e.forced) return 'charge';
-  const main: Attack = d > p.nearRange ? 'charge' : 'sweep';
+  // Au dernier tiers, le balayage est couronné de braises.
+  const close: Attack = e.stage === 3 && p.burst > 0 ? 'burst' : 'sweep';
+  const main: Attack = d > p.nearRange ? 'charge' : close;
   const attack: Attack = roll < p.meleeChance ? main : 'wave';
   return d > p.censerFrom && rand(s) < p.censerChance ? 'censer' : attack;
 };
 
-/** L'élan de la volte : le temps de réagir, puis de sortir à pied de là où sa ruée la pose, murs compris. */
-export const spinWindup = (s: GameState, e: Enemy, t: Tuning): number => {
+/** Où la ruée en cours la pose, murs compris. */
+const landing = (s: GameState, t: Tuning): { x: number; y: number } => {
   const a = s.alma;
   const left = (t.alma.dashLength / t.alma.dashSteps) * a.dash;
   const m = t.alma.margin;
-  const x = clamp(a.x + a.dashX * left, m, t.arena.width - m);
-  const y = clamp(a.y + a.dashY * left, m, t.arena.height - m);
-  const out = exitDistance(x, y, e.x, e.y, t.boss.spinRange + t.alma.radius, t);
+  return { x: clamp(a.x + a.dashX * left, m, t.arena.width - m), y: clamp(a.y + a.dashY * left, m, t.arena.height - m) };
+};
+
+/** L'élan de la volte : le temps de réagir, puis de sortir à pied de là où sa ruée la pose. */
+export const spinWindup = (s: GameState, e: Enemy, t: Tuning): number => {
+  const at = landing(s, t);
+  const out = exitDistance(at.x, at.y, e.x, e.y, t.boss.spinRange + t.alma.radius, t);
   const walk = Math.ceil(out / t.alma.speed);
-  return Math.max(t.boss.tele.spin, Math.max(t.boss.spinReaction, e.time + a.dash) + walk);
+  return Math.max(t.boss.tele.spin, Math.max(t.boss.recheck, e.time + s.alma.dash) + walk);
+};
+
+/** Sa ruée déjà partie, le balayage attend qu'on ait pu en sortir à pied. */
+export const sweepWindup = (s: GameState, e: Enemy, t: Tuning): number => {
+  const a = s.alma;
+  const at = landing(s, t);
+  if ((a.dash === 0 && a.dashCooldown === 0) || !threatens(e, at.x, at.y, 0, t)) return 0;
+  const out = exitDistance(at.x, at.y, e.x, e.y, t.boss.sweepRange + t.alma.radius, t);
+  return e.time + a.dash + Math.ceil(out / t.alma.speed);
 };
 
 /** La charge vise là où l'on va. */
@@ -44,7 +60,7 @@ export const spit = (s: GameState, e: Enemy, t: Tuning): void => {
     const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
     s.embers.push({
       id: s.nextId++, x: e.x + ux * e.radius, y: e.y + uy * e.radius,
-      vx: ux * t.thurifer.speed, vy: uy * t.thurifer.speed, time: 0, returned: false,
+      vx: ux * t.boss.burstSpeed, vy: uy * t.boss.burstSpeed, time: 0, returned: false,
     });
   }
 };
@@ -58,7 +74,8 @@ export const chargeAgain = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]):
 export const announcePrelate = (s: GameState, e: Enemy, d: number, t: Tuning, ev: GameEvent[]): void => {
   const p = t.boss;
   const attack = pick(s, e, d, t);
-  let steps = attack === 'sweep' || attack === 'charge' || attack === 'wave' || attack === 'censer' ? p.tele[attack] : p.tele.spin;
+  let steps = attack === 'burst' ? p.tele.sweep
+    : attack === 'sweep' || attack === 'charge' || attack === 'wave' || attack === 'censer' ? p.tele[attack] : p.tele.spin;
   e.time = 0;
   e.run = 0;
   if (attack === 'spin') steps = spinWindup(s, e, t);

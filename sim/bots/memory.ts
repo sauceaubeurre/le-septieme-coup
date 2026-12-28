@@ -10,13 +10,20 @@ export interface Memory {
   orbit: number; side: number; lastShot: number;
   /** Ennemis dont l'attaque en cours a échappé au robot. */
   missed: Set<number>; censerMissed: boolean;
+  /** Braises déjà jugées, et celles qu'il n'a pas vues venir. */
+  embersSeen: Set<number>; embersBlind: Set<number>;
+  /** Depuis quel pas chaque ennemi est à portée de pelle. */
+  inReach: Map<number, number>;
+  /** Pas du dernier crachat de la corolle, et les nuages qu'il n'a pas vus tomber. */
+  burstAt: number; cloudBlind: Set<string>;
   wander: [number, number];
   last: Input;
 }
 
 export const createMemory = (rng: Random): Memory => ({
   rng, orbit: rng.next() < 0.5 ? 1 : -1, side: 1, lastShot: 0,
-  missed: new Set(), censerMissed: false, wander: [0, 0], last: NO_INPUT,
+  missed: new Set(), censerMissed: false, embersSeen: new Set(), embersBlind: new Set(), inReach: new Map(),
+  burstAt: -1e9, cloudBlind: new Set(), wander: [0, 0], last: NO_INPUT,
 });
 
 export const observe = (m: Memory, p: Profile, events: readonly GameEvent[], clock: number): void => {
@@ -31,6 +38,10 @@ export const observe = (m: Memory, p: Profile, events: readonly GameEvent[], clo
       if (miss) m.missed.add(e.enemy);
       else m.missed.delete(e.enemy);
       if (e.attack === 'censer') m.censerMissed = miss;
+    } else if (e.type === 'strike' && e.attack === 'burst' && !m.missed.has(e.enemy)) {
+      m.burstAt = clock;
+    } else if (e.type === 'cloud') {
+      if (m.rng.next() < p.miss) m.cloudBlind.add(`${e.x} ${e.y}`);
     }
   }
 };

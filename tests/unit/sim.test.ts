@@ -54,6 +54,8 @@ describe('le simulateur', () => {
   it('annoncé 600 ms, sans ruée et à 90 px, il n’y en a pas : le contrôle le voit', () => {
     const short = structuredClone(T);
     short.boss.tele.sweep = ms(600);
+    // Le recalage du moteur l'éviterait : on le retire pour éprouver le contrôle.
+    short.boss.recheck = 1e9;
     const r = judge(sweeping(600, short), 90, short);
     expect(r.hits).toBe(1);
     expect(r.levels.reactive).toBe(0);

@@ -1,13 +1,14 @@
-// S'écarter des coups annoncés : ce que le robot voit, puis la sortie qu'il choisit.
+// S'écarter des coups annoncés et des braises : ce que le robot voit, puis la sortie qu'il choisit.
 import { angleDiff, dist, TAU, threatens } from '../../src/core/index.ts';
 import type { GameState, Tuning } from '../../src/core/index.ts';
+import { sidestep } from './burst.ts';
+import { emberThreats } from './embers.ts';
+import type { Threat } from './embers.ts';
 import type { Memory } from './memory.ts';
 import type { Profile } from './profiles.ts';
 
-interface Threat { steps: number; covers: (x: number, y: number, margin: number) => boolean }
-
 const perceive = (s: GameState, t: Tuning, p: Profile, m: Memory): Threat[] => {
-  const seen: Threat[] = [];
+  const seen: Threat[] = emberThreats(s, t, p, m);
   for (const e of s.enemies) {
     if (e.hp <= 0 || m.missed.has(e.id)) continue;
     if (e.phase !== 'act' && !(e.phase === 'tele' && e.time >= p.reaction)) continue;
@@ -23,8 +24,10 @@ const perceive = (s: GameState, t: Tuning, p: Profile, m: Memory): Threat[] => {
 
 export interface Escape { move: [number, number]; dash: [number, number] | null }
 
-export const dodge = (s: GameState, t: Tuning, p: Profile, m: Memory, move: [number, number]): Escape => {
+export const dodge = (s: GameState, t: Tuning, p: Profile, m: Memory, wanted: [number, number]): Escape => {
   const a = s.alma;
+  // Sous la gerbe, la place voulue cède à un pas de côté ; les menaces gardent le dernier mot.
+  const move = sidestep(s, t, p, m) ?? wanted;
   const { width, height } = t.arena;
   const out: Escape = { move, dash: null };
   const seen = perceive(s, t, p, m);
@@ -52,9 +55,10 @@ export const dodge = (s: GameState, t: Tuning, p: Profile, m: Memory, move: [num
       const score = liking - (free(dx, dy) ? 0 : 5);
       if (score > jumpScore) { jumpScore = score; jump = dir; }
     }
-    // Marcher quand cela suffit ; la ruée seulement au dernier moment.
+    // Marcher quand cela suffit ; la ruée seulement au dernier moment. Le frôleur, lui, rue dès qu'il le peut.
     if (walk) out.move = walk;
     else if (steps <= 10 && jump) out.dash = jump;
+    if (p.grazer && steps <= 8 && jump) out.dash = jump;
   }
   // L'onde de cloche se traverse d'une ruée, vers son centre.
   for (const g of s.rings) {
