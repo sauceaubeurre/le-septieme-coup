@@ -51,13 +51,9 @@ describe('le rappel', () => {
     const r = run(loaded(6), 90, (i) => ({ recall: i === 0 || i === 5 }));
     expect(count(r.events, 'recall')).toBe(1);
   });
-  it('vise l’endroit où Alma est à chaque instant ; la variante garde le point de départ', () => {
-    const t = structuredClone(T);
-    t.rules.returnsFollow = false;
-    const y = (tuning: Tuning): number =>
-      run(loaded(1), 20, (i) => ({ recall: i === 0, moveY: 1 }), tuning).state.balls[0]!.y;
-    expect(y(T)).toBeGreaterThan(375);
-    expect(y(t)).toBeLessThan(366);
+  it('vise l’endroit où Alma est à chaque instant', () => {
+    const y = run(loaded(1), 20, (i) => ({ recall: i === 0, moveY: 1 })).state.balls[0]!.y;
+    expect(y).toBeGreaterThan(375);
   });
   it('touche à 24 px du corps, pas au-delà', () => {
     const taken = (gap: number): number => {
@@ -76,11 +72,9 @@ describe('le rappel', () => {
     const r = run(s, 90, (i) => ({ recall: i === 0 }));
     expect(count(r.events, 'hit')).toBe(3);
   });
-  it('le rappel automatique attend que les six balles soient plantées', () => {
-    const t = structuredClone(T);
-    t.rules.emptyAutoRecall = true;
-    expect(count(run(loaded(5), 10, undefined, t).events, 'recall')).toBe(0);
-    expect(count(run(loaded(6), 10, undefined, t).events, 'recall')).toBe(1);
+  it('barillet vide, rien ne rentre sans qu’on le demande, et le tir fait un clic sec', () => {
+    const r = run(loaded(6), 120, (i) => ({ fire: i === 5 }));
+    expect([count(r.events, 'recall'), count(r.events, 'dryFire')]).toEqual([0, 1]);
   });
   it('l’aperçu tenu ne change rien à la partie, et ne ralentit rien', () => {
     const s = loaded(6);

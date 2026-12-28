@@ -8,7 +8,7 @@ import type { Ball, GameState } from './types.ts';
 
 export interface PreviewHit extends HitInfo { enemy: number }
 export interface Thread { ball: number; x: number; y: number; cold: boolean; heat: Heat; hits: PreviewHit[] }
-export interface Preview { threads: Thread[]; notches: Record<number, number>; targetX: number; targetY: number }
+export interface Preview { threads: Thread[]; notches: Record<number, number> }
 
 const trace = (s: GameState, b: Ball, t: Tuning): PreviewHit[] => {
   const seen = new Set<number>();
@@ -39,5 +39,5 @@ export const previewRecall = (s: GameState, t: Tuning): Preview => {
     const heat: Heat = !b.red ? 'cold' : hits.some((h) => h.heat === 'white') ? 'white' : 'red';
     threads.push({ ball: b.id, x: b.x, y: b.y, cold: !b.red, heat, hits });
   }
-  return { threads, notches, targetX: s.alma.x, targetY: s.alma.y };
+  return { threads, notches };
 };

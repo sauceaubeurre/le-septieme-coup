@@ -40,8 +40,6 @@ export const en: Strings = {
   damage: 'Base damage',
   ballSpeed: 'Bullet speed (px/s)',
   dashCooldown: 'Dash cooldown (ms)',
-  returnsFollow: 'Returns follow Alma',
-  emptyAutoRecall: 'Automatic recall on empty',
   openBarrel: 'Open barrel (no shooting during return)',
   coldLead: 'Cold lead when standing',
   whistle: 'Train whistle',

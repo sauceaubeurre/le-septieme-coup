@@ -32,7 +32,6 @@ export interface Enemy extends Point {
 
 export interface Salvo {
   time: number; balls: number[]; left: number; first: boolean; froze: boolean; best: number;
-  targetX: number; targetY: number;
 }
 
 export interface Zone extends Point { r: number; time: number; delay: number }

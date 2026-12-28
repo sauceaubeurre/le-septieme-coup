@@ -50,7 +50,7 @@ export const step = (previous: GameState, input: Input, t: Tuning): StepResult =
   fire(s, input, t, ev);
   flyOut(s, t, ev);
   updateHeat(s, t);
-  startRecall(s, t, ev);
+  startRecall(s, ev);
   resolveReturns(s, flyBack(s, t, ev), t, ev);
   tickSevens(s, t, ev);
   updateEnemies(s, t, ev);

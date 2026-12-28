@@ -38,8 +38,6 @@ export const fr = {
   damage: 'Dégâts de base',
   ballSpeed: 'Vitesse des balles (px/s)',
   dashCooldown: 'Recharge de la ruée (ms)',
-  returnsFollow: 'Les retours suivent Alma',
-  emptyAutoRecall: 'Rappel automatique, barillet vide',
   openBarrel: 'Barillet ouvert (pas de tir au retour)',
   coldLead: 'Plomb froid sur place',
   whistle: 'Sifflet du train',
