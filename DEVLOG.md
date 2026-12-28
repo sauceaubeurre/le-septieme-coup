@@ -4,6 +4,21 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 28 décembre 2026 — Le PDG valide le Milestone 1 et lance le Milestone 2
+
+**Décision du PDG,** inscrite avant toute ligne de code. Il a joué au Milestone 1 et le valide. Il lance le Milestone 2, « Le combat », avec ces arbitrages :
+
+1. **Les retours suivent Alma** en temps réel. La variante est fermée.
+2. **Barillet vide : rappel à la main,** jamais automatique. Un simple clic sec. La variante est fermée, y compris comme option pour débuter (§ 13 du GDD).
+3. **Protocole :** « panique » doit survivre au moins 1,5 fois plus longtemps qu'« immobile ».
+4. **Son du rappel trop strident :** refaire les six notes, plus graves et lourdes. Les tirs et la voix « Maman ? » ne changent pas.
+5. **Dos du Prélat :** le compte redescend peu à peu au lieu de repartir de zéro.
+6. **Tout le Milestone 2 de `ROADMAP.md`.**
+
+Les critères humains du lot 5 ne sont pas chiffrés : le PDG valide sur sa propre partie.
+
+---
+
 ## 28 décembre 2026 — Milestone 1 « Le geste » : lots 0 à 4 livrés
 
 **Feu vert du PDG**, reçu le 28 décembre : « Feu vert total du PDG ! Nous sommes passés sur Sonnet. Exécute le Milestone 1 complet (« Le geste » — Lots 0 à 4) en autonomie complète. » Il aurait dû être inscrit ici avant la première ligne de code, comme le demande `CLAUDE.md`. Il l'est après coup.
