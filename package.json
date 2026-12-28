@@ -4,15 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "play": "vite --open",
-    "build": "vite build",
+    "dev": "node scripts/tool.ts vite",
+    "play": "node scripts/tool.ts vite --open",
+    "build": "node scripts/tool.ts vite build",
     "types": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "node scripts/tool.ts vitest run",
     "files": "node scripts/check-files.ts",
     "check": "npm run types && npm run test && npm run files",
     "sim": "node sim/run.ts",
-    "test:visual": "playwright test"
+    "test:visual": "node scripts/tool.ts playwright test"
   },
   "engines": {
     "node": ">=24"
