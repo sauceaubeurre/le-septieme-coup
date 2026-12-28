@@ -1,10 +1,11 @@
 // Le Prélat de fer : il pivote lentement, ne s'étourdit jamais, et vise là où l'on va.
-import { hurtAlma } from '../damage.ts';
+import { blow } from '../blow.ts';
 import type { GameEvent } from '../events.ts';
 import { angleDiff, clamp, dist } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState } from '../types.ts';
-import { announcePrelate, spinWindup } from './prelate-attacks.ts';
+import { updateStage } from './phases.ts';
+import { announcePrelate, chargeAgain, spinWindup } from './prelate-attacks.ts';
 import { threatens } from './threat.ts';
 
 /** Vrai si la charge va dans un mur ; en le longeant, elle continue. */
@@ -17,31 +18,46 @@ const rest = (e: Enemy, duration: number): void => {
   e.duration = duration;
 };
 
-const act = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+const charge = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   const p = t.boss;
-  if (e.attack === 'charge') {
-    e.x += Math.cos(e.facing) * p.charge.speed;
-    e.y += Math.sin(e.facing) * p.charge.speed;
-    e.run += p.charge.speed;
-    if (dist(e.x, e.y, s.alma.x, s.alma.y) < p.charge.hit) hurtAlma(s, t, ev);
-    const m = p.charge.wall;
-    const wall = into(e.x, Math.cos(e.facing), t.arena.width, m) || into(e.y, Math.sin(e.facing), t.arena.height, m);
-    if (wall || e.run > p.charge.max) rest(e, wall ? p.charge.stunned : p.recover);
+  e.x += Math.cos(e.facing) * p.charge.speed;
+  e.y += Math.sin(e.facing) * p.charge.speed;
+  e.run += p.charge.speed;
+  blow(s, t, ev, (x, y) => dist(e.x, e.y, x, y) < p.charge.hit);
+  const m = p.charge.wall;
+  const wall = into(e.x, Math.cos(e.facing), t.arena.width, m) || into(e.y, Math.sin(e.facing), t.arena.height, m);
+  if (!wall && e.run <= p.charge.max) return;
+  // Un mur assomme et rompt la série ; sinon, la suivante s'annonce aussitôt.
+  if (!wall && e.chain > 0) {
+    e.chain--;
+    chargeAgain(s, e, t, ev);
     return;
   }
-  if ((e.attack === 'sweep' || e.attack === 'spin') && threatens(e, s.alma.x, s.alma.y, 0, t)) hurtAlma(s, t, ev);
-  if (e.time >= p.strike) rest(e, p.recover);
+  e.chain = 0;
+  rest(e, wall ? p.charge.stunned : p.recover);
+};
+
+const act = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  if (e.attack === 'charge') return charge(s, e, t, ev);
+  if (e.attack === 'sweep' || e.attack === 'spin') blow(s, t, ev, (x, y) => threatens(e, x, y, 0, t));
+  if (e.time >= t.boss.strike) rest(e, t.boss.recover);
+};
+
+/** Dans son dos, ou sous son armure : un pas de côté, collé à lui, ne remet pas le compte à zéro. */
+const count = (e: Enemy, d: number, to: number, t: Tuning): void => {
+  const p = t.boss;
+  const clinging = d < p.radius || (Math.abs(angleDiff(to, e.facing)) >= p.behindArc && d < p.behindRange);
+  // En sortir ne l'efface pas : le compte redescend peu à peu (arbitrage du PDG).
+  e.behind = clinging ? e.behind + 1 : Math.max(0, e.behind - p.behindDecay);
 };
 
 export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   const p = t.boss;
+  updateStage(s, e, t, ev);
   const d = dist(e.x, e.y, s.alma.x, s.alma.y);
   const to = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
   e.time++;
-  // Dans son dos, ou sous son armure : un pas de côté, collé à lui, ne remet pas le compte à zéro.
-  const clinging = d < p.radius || (Math.abs(angleDiff(to, e.facing)) >= p.behindArc && d < p.behindRange);
-  // En sortir ne l'efface pas : le compte redescend peu à peu (arbitrage du PDG).
-  e.behind = clinging ? e.behind + 1 : Math.max(0, e.behind - p.behindDecay);
+  count(e, d, to, t);
 
   if (e.phase === 'walk') {
     e.facing += clamp(angleDiff(to, e.facing), -p.turn, p.turn);
@@ -58,6 +74,7 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
     e.phase = 'act';
     e.time = 0;
     if (e.attack === 'wave') s.rings.push({ x: e.x, y: e.y, r: p.radius });
+    // La volte vide le compte.
     if (e.attack === 'spin') e.behind = 0;
     ev.push({ type: 'strike', enemy: e.id, attack: e.attack, x: e.x, y: e.y });
   } else if (e.phase === 'act') act(s, e, t, ev);

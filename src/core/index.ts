@@ -1,5 +1,7 @@
 // La porte d'entrée du moteur.
 export { createGame } from './create.ts';
+export { BASE_CARDS } from './effects/cards.ts';
+export type { Card, Effect, Trigger } from './effects/cards.ts';
 export type { GameEvent, Heat, Side } from './events.ts';
 export { NO_INPUT } from './input.ts';
 export type { Input } from './input.ts';

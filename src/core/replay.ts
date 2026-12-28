@@ -8,14 +8,16 @@ import type { GameState } from './types.ts';
 
 export type Frame = [moveX: number, moveY: number, aim: number, flags: number];
 export interface Recording {
-  version: 1; seed: number; tuning: Tuning; changes: { step: number; tuning: Tuning }[]; frames: Frame[];
+  version: 2; seed: number; tuning: Tuning; changes: { step: number; tuning: Tuning }[]; frames: Frame[];
 }
 
 export const encodeInput = (i: Input): Frame =>
-  [i.moveX, i.moveY, i.aim, (i.fire ? 1 : 0) | (i.dash ? 2 : 0) | (i.recall ? 4 : 0) | (i.preview ? 8 : 0)];
+  [i.moveX, i.moveY, i.aim,
+    (i.fire ? 1 : 0) | (i.dash ? 2 : 0) | (i.recall ? 4 : 0) | (i.preview ? 8 : 0) | (i.shovel ? 16 : 0)];
 
 export const decodeInput = ([moveX, moveY, aim, flags]: Frame): Input => ({
   moveX, moveY, aim, fire: (flags & 1) > 0, dash: (flags & 2) > 0, recall: (flags & 4) > 0, preview: (flags & 8) > 0,
+  shovel: (flags & 16) > 0,
 });
 
 export const replay = (rec: Recording, onStep?: (s: GameState, ev: GameEvent[], i: Input) => void): GameState => {

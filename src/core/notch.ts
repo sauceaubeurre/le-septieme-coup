@@ -55,7 +55,8 @@ const release = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   e.notches = 0;
   e.notchDamage = 0;
   e.sevenDone = true;
-  if (e.shielded) e.open = t.seven.openSteps;
+  // Une armure déjà ouverte pour de bon le reste.
+  if (e.shielded) e.open = Math.max(e.open, t.seven.openSteps);
   if (e.kind === 'prelate') e.sevenCooldown = t.seven.bossCooldown;
   ev.push({ type: 'seventh', enemy: e.id, damage: total, angle: e.facing + Math.PI, x: e.x, y: e.y });
   const half = Math.max(1, Math.round(total * t.seven.splashFactor));

@@ -4,16 +4,17 @@ import { DEFAULT_TUNING as T, NO_INPUT, previewRecall, step } from '../../src/co
 import type { GameState } from '../../src/core/index.ts';
 import { emptyGame, plant, statue } from './helpers.ts';
 
-/** 28 ennemis vivants et éveillés (un Prélat, neuf de chaque autre), six balles plantées. */
+/** 28 ennemis vivants et éveillés (un Prélat et les cinq autres à parts égales), six balles plantées, douze braises. */
 const crowded = (): GameState => {
   const s = emptyGame();
   statue(s, 'prelate', 900, 360).stun = 0;
   for (let i = 0; i < 27; i++) {
-    const kind = (['penitent', 'shield', 'duelist'] as const)[i % 3]!;
+    const kind = (['penitent', 'shield', 'duelist', 'ringer', 'thurifer'] as const)[i % 5]!;
     statue(s, kind, 420 + (i % 9) * 80, 120 + Math.floor(i / 9) * 220).stun = 0;
   }
   for (const e of s.enemies) e.hp = 1e9;
   for (let i = 0; i < 6; i++) plant(s, i, 1200, 100 + i * 100, { x: 60, y: 360 });
+  for (let i = 0; i < 12; i++) s.embers.push({ id: 900 + i, x: 100 + i * 90, y: 60, vx: 0, vy: 0.5, time: 0, returned: i % 2 === 0 });
   return s;
 };
 

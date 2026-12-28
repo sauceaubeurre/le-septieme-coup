@@ -8,7 +8,7 @@ const script = (n: number): Input[] => {
   const r = (): number => ((a = (Math.imul(a, 48271) >>> 0) % 2147483647) / 2147483647);
   return Array.from({ length: n }, (_, i) => ({
     moveX: r() * 2 - 1, moveY: r() * 2 - 1, aim: r() * 6.28, fire: i % 40 < 30, dash: i % 70 === 0,
-    recall: i % 90 === 89, preview: i % 90 > 60,
+    recall: i % 90 === 89, preview: i % 90 > 60, shovel: i % 100 === 50,
   }));
 };
 
@@ -18,7 +18,7 @@ describe('déterminisme', () => {
     const hashes: string[] = [];
     let s = createGame(42, DEFAULT_TUNING);
     for (const i of inputs) hashes.push(JSON.stringify((s = step(s, i, DEFAULT_TUNING).state)));
-    const rec: Recording = { version: 1, seed: 42, tuning: DEFAULT_TUNING, changes: [], frames: inputs.map(encodeInput) };
+    const rec: Recording = { version: 2, seed: 42, tuning: DEFAULT_TUNING, changes: [], frames: inputs.map(encodeInput) };
     let index = 0;
     replay(JSON.parse(JSON.stringify(rec)) as Recording, (state) => expect(JSON.stringify(state)).toBe(hashes[index++]));
     expect(index).toBeGreaterThan(100);

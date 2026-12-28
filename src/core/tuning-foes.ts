@@ -1,4 +1,4 @@
-// Le combat de référence du Milestone 1 (GDD § 9).
+// Les ennemis de Croix-Basse (GDD § 9).
 import { deg, ms, perSecond } from './units.ts';
 
 export interface MinionSpec {
@@ -7,49 +7,43 @@ export interface MinionSpec {
   tele: number; strike: number; recover: number; rest: number; restJitter: number;
 }
 export interface Rush { speed: number; hit: number; lead: number; leadPerPx: number }
+/** Le Sonneur : il garde ses distances et relève les morts à la cloche. */
+export interface Ringer { near: number; far: number; first: number; every: number; retry: number; raises: number;
+  rising: number; ring: number }
+/** Le Thuriféraire : il rôde près du plomb, le refroidit, et jette une braise lente. */
+export interface Thurifer { chill: number; keep: number; hold: number; range: number; first: number; every: number; retry: number;
+  speed: number; radius: number; life: number; back: number; backDamage: number }
 
-export interface BossSpec {
-  radius: number; hp: number; speed: number; turn: number; stopAt: number;
-  behindArc: number; behindRange: number; behindSteps: number;
-  /** Hors de son dos, le compte redescend d'autant par pas au lieu de repartir de zéro. */
-  behindDecay: number;
-  nearRange: number; censerFrom: number; censerChance: number; meleeChance: number;
-  farFrom: number; rest: number; restFar: number; recover: number; strike: number;
-  tele: { sweep: number; charge: number; wave: number; censer: number; spin: number };
-  sweepRange: number; sweepHalf: number; spinRange: number; spinReaction: number;
-  charge: { speed: number; max: number; hit: number; wall: number; stunned: number; lead: number; leadPerPx: number };
-  ring: { speed: number; max: number; half: number };
-  censer: { radius: number; leads: readonly number[] };
-}
+const BASE = { turn: 9, shielded: false, halfArc: deg(35) };
 
-export const MINIONS: { penitent: MinionSpec; shield: MinionSpec; duelist: MinionSpec } = {
+export const MINIONS: Record<'penitent' | 'shield' | 'duelist' | 'ringer' | 'thurifer', MinionSpec> = {
   penitent: {
-    radius: 16, hp: 40, speed: perSecond(70), turn: 9, shielded: false,
-    reach: 58, halfArc: deg(35), stopAt: 48, attackFrom: 58,
+    ...BASE, radius: 16, hp: 40, speed: perSecond(70), reach: 58, stopAt: 48, attackFrom: 58,
     tele: ms(500), strike: ms(83), recover: ms(600), rest: ms(833), restJitter: ms(667),
   },
   shield: {
-    radius: 18, hp: 60, speed: perSecond(55), turn: perSecond(deg(120)), shielded: true,
-    reach: 62, halfArc: deg(35), stopAt: 52, attackFrom: 62,
-    tele: ms(600), strike: ms(83), recover: ms(700), rest: ms(1000), restJitter: ms(667),
+    ...BASE, radius: 18, hp: 60, speed: perSecond(55), turn: perSecond(deg(120)), shielded: true,
+    reach: 62, stopAt: 52, attackFrom: 62, tele: ms(600), strike: ms(83), recover: ms(700), rest: ms(1000), restJitter: ms(667),
   },
   duelist: {
-    radius: 15, hp: 60, speed: perSecond(190), turn: 9, shielded: false,
-    reach: 320, halfArc: deg(29), stopAt: 230, attackFrom: 300,
+    ...BASE, radius: 15, hp: 60, speed: perSecond(190), reach: 320, halfArc: deg(29), stopAt: 230, attackFrom: 300,
     tele: ms(450), strike: ms(533), recover: ms(700), rest: ms(1500), restJitter: ms(667),
+  },
+  ringer: {
+    ...BASE, radius: 16, hp: 50, speed: perSecond(60), reach: 0, stopAt: 0, attackFrom: 0,
+    tele: ms(800), strike: ms(83), recover: ms(600), rest: ms(500), restJitter: 0,
+  },
+  thurifer: {
+    ...BASE, radius: 15, hp: 50, speed: perSecond(65), reach: 0, stopAt: 0, attackFrom: 0,
+    tele: ms(500), strike: ms(83), recover: ms(700), rest: ms(500), restJitter: 0,
   },
 };
 
-export const RUSH: Rush = { speed: perSecond(600), hit: 25, lead: 27, leadPerPx: 1 / 10 };
-
-export const PRELATE: BossSpec = {
-  radius: 44, hp: 4200, speed: perSecond(80), turn: perSecond(deg(70)), stopAt: 120,
-  behindArc: deg(120), behindRange: 260, behindSteps: ms(1200), behindDecay: 0.25,
-  nearRange: 230, censerFrom: 170, censerChance: 1 / 3, meleeChance: 0.7,
-  farFrom: 200, rest: ms(1000), restFar: ms(300), recover: ms(500), strike: ms(83),
-  tele: { sweep: ms(700), charge: ms(700), wave: ms(800), censer: ms(700), spin: ms(600) },
-  sweepRange: 170, sweepHalf: deg(120), spinRange: 170, spinReaction: ms(300),
-  charge: { speed: perSecond(520), max: 500, hit: 54, wall: 50, stunned: ms(1200), lead: 42, leadPerPx: 1 / 8.7 },
-  ring: { speed: perSecond(300), max: 420, half: 14 },
-  censer: { radius: 62, leads: [26, 42, 58] },
+export const RINGER: Ringer = {
+  near: 260, far: 430, first: ms(3000), every: ms(6000), retry: ms(4000), raises: 3, rising: ms(600), ring: 52,
 };
+export const THURIFER: Thurifer = {
+  chill: 90, keep: 170, hold: 260, range: 430, first: ms(1500), every: ms(2500), retry: ms(1500),
+  speed: perSecond(200), radius: 9, life: ms(4000), back: perSecond(600), backDamage: 2,
+};
+export const RUSH: Rush = { speed: perSecond(600), hit: 25, lead: 27, leadPerPx: 1 / 10 };

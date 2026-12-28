@@ -14,11 +14,12 @@ export const createGame = (seed: number, t: Tuning): GameState => {
     alma: {
       x: t.alma.startX, y: t.alma.startY, vx: 0, vy: 0, hp: t.alma.hp, aim: 0,
       dash: 0, dashX: 1, dashY: 0, dashCooldown: 0, invuln: 0, hurtInvuln: 0, fireCooldown: 0,
-      fireHeld: false, dashBuffer: 0, fireBuffer: 0, recallBuffer: 0,
+      fireHeld: false, dashBuffer: 0, fireBuffer: 0, recallBuffer: 0, shovelBuffer: 0,
+      ghost: 0, ghostX: 0, ghostY: 0, ghostVx: 0, ghostVy: 0, brushed: false,
     },
     balls: Array.from({ length: t.ball.count }, (_, i) => newBall(i)),
-    enemies: [], salvo: null, zones: [], rings: [],
-    freeze: 0, nextId: 1, shots: 0, wave: 0, bossDown: false,
+    enemies: [], salvo: null, zones: [], rings: [], embers: [], graves: [], cards: {},
+    freeze: 0, nextId: 1, shots: 0, wave: 0, bossDown: false, effects: 0,
   };
   spawnOpening(s, t);
   return s;

@@ -3,6 +3,7 @@ import { fit, toView } from '../../render/projection.ts';
 
 export interface RawInput {
   moveX: number; moveY: number; aim: number | null; fire: boolean; dash: boolean; recall: boolean; preview: boolean;
+  shovel: boolean;
 }
 
 export const createKeyboard = (canvas: HTMLCanvasElement) => {
@@ -10,6 +11,7 @@ export const createKeyboard = (canvas: HTMLCanvasElement) => {
   const mouse = { x: 0, y: 0, left: false, right: false, moved: false };
   let dash = false;
   let recall = false;
+  let shovel = false;
 
   window.addEventListener('keydown', (e) => {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F1'].includes(e.code)) e.preventDefault();
@@ -17,6 +19,7 @@ export const createKeyboard = (canvas: HTMLCanvasElement) => {
     keys.add(e.code);
     if (e.code === 'Space') dash = true;
     if (e.code === 'KeyR') recall = true;
+    if (e.code === 'KeyE') shovel = true;
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => { keys.clear(); mouse.left = false; mouse.right = false; });
@@ -39,7 +42,7 @@ export const createKeyboard = (canvas: HTMLCanvasElement) => {
 
   return {
     /** Le clic ou l'Espace qui lance un combat ne doit ni tirer ni ruer. */
-    flush(): void { dash = false; recall = false; mouse.left = false; mouse.right = false; },
+    flush(): void { dash = false; recall = false; shovel = false; mouse.left = false; mouse.right = false; },
     /** Lit et consomme les fronts. `alma` : position au sol, pour viser depuis son corps. */
     read(alma: { x: number; y: number }): RawInput {
       const box = fit(canvas.clientWidth, canvas.clientHeight);
@@ -51,10 +54,11 @@ export const createKeyboard = (canvas: HTMLCanvasElement) => {
         moveX: axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']),
         moveY: axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']),
         aim: mouse.moved ? Math.atan2(dy, dx) : null,
-        fire: mouse.left, dash, recall, preview: mouse.right,
+        fire: mouse.left, dash, recall, preview: mouse.right, shovel,
       };
       dash = false;
       recall = false;
+      shovel = false;
       return out;
     },
     active(): boolean { return keys.size > 0 || mouse.left || mouse.right; },

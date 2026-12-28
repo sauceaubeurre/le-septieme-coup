@@ -1,4 +1,4 @@
-// Manette (disposition standard) : sticks, RT tire, LT montre puis rappelle, RB ou A : ruée.
+// Manette (disposition standard) : sticks, RT tire, LT montre puis rappelle, RB ou A : ruée, LB ou X : pelle.
 import { angleDiff, clamp } from '../../core/index.ts';
 import type { GameState } from '../../core/index.ts';
 import type { RawInput } from './keyboard.ts';
@@ -25,7 +25,7 @@ const assist = (aim: number, state: GameState): number => {
 };
 
 export const createGamepad = () => {
-  const held = { dash: false, recall: false, start: false, pressed: false };
+  const held = { dash: false, recall: false, start: false, pressed: false, shovel: false };
   let lastAim = 0;
   const pad = (): Gamepad | null => [...navigator.getGamepads()].find((g) => g?.connected) ?? null;
 
@@ -43,14 +43,15 @@ export const createGamepad = () => {
       const recall = down(6, 0.3);
       const start = down(9);
       const fire = down(7, 0.3);
+      const shovel = down(4) || down(2);
       const pressed = down(0) || start;
       const out = {
         moveX: mx, moveY: my, aim: aimAssist ? assist(lastAim, state) : lastAim,
-        fire, preview: recall, dash: dash && !held.dash, recall: !recall && held.recall,
+        fire, preview: recall, dash: dash && !held.dash, recall: !recall && held.recall, shovel: shovel && !held.shovel,
         start: start && !held.start, confirm: pressed && !held.pressed,
-        used: Boolean(mx || my || rx || ry || fire || recall || dash),
+        used: Boolean(mx || my || rx || ry || fire || recall || dash || shovel),
       };
-      Object.assign(held, { dash, recall, start, pressed });
+      Object.assign(held, { dash, recall, start, pressed, shovel });
       return out;
     },
     rumble(strong: number, ms: number): void {

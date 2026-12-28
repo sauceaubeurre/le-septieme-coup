@@ -36,4 +36,4 @@ export const up = (s: Posture, height: number): [number, number] =>
   [s.x + Math.sin(s.tilt) * height, s.y - Math.cos(s.tilt) * height];
 
 /** Hauteur de la lanterne (ou du heaume) au-dessus des pieds. */
-export const HEAD: Record<Enemy['kind'], number> = { penitent: 48, shield: 53, duelist: 49, prelate: 112 };
+export const HEAD: Record<Enemy['kind'], number> = { penitent: 48, shield: 53, duelist: 49, ringer: 48, thurifer: 48, prelate: 112 };

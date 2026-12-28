@@ -13,7 +13,7 @@ export const createSession = (seed: number, initial: Tuning) => {
   let tuning = structuredClone(initial);
   let state = createGame(seed, tuning);
   let previous = state;
-  const recording: Recording = { version: 1, seed, tuning: structuredClone(initial), changes: [], frames: [] };
+  const recording: Recording = { version: 2, seed, tuning: structuredClone(initial), changes: [], frames: [] };
   const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [] };
   let held = 0;
   let lastHold = 0;

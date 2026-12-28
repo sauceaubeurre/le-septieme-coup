@@ -1,6 +1,7 @@
 // Le tir : départ, vol à l'aller, plantage.
 import { damageEnemy } from './damage.ts';
 import type { GameEvent } from './events.ts';
+import { interrupt } from './foes/interrupt.ts';
 import type { Input } from './input.ts';
 import { angleDiff, clamp, dist, segDist } from './math.ts';
 import type { Tuning } from './tuning.ts';
@@ -31,9 +32,7 @@ const graze = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   if (e.kind === 'prelate' || e.immune > 0) return;
   e.stun = t.ball.stun;
   e.immune = t.ball.stunImmunity;
-  // L'étourdissement coupe le coup. Annoncé, il est annulé ; déjà parti, l'ennemi récupère. Une récupération continue.
-  if (e.phase === 'tele') { e.phase = 'walk'; e.time = 0; e.rest = 30; }
-  else if (e.phase === 'act') { e.phase = 'rec'; e.time = 0; e.duration = t.minions[e.kind].recover; }
+  interrupt(e, t);
 };
 
 const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {

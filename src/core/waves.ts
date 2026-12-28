@@ -2,16 +2,28 @@
 import type { GameEvent } from './events.ts';
 import { dist } from './math.ts';
 import { rand } from './rng.ts';
+import { room } from './room.ts';
 import { spawnEnemy } from './spawn.ts';
 import type { Tuning } from './tuning.ts';
-import type { EnemyKind, GameState } from './types.ts';
+import type { MinionKind, GameState } from './types.ts';
 
 export const spawnOpening = (s: GameState, t: Tuning): void => {
   for (let i = 0; i < 8; i++) spawnEnemy(s, t, 'penitent', 1020 + (i % 2) * 60, 150 + (i >> 1) * 140);
 };
 
-const ODD: readonly EnemyKind[] = ['penitent', 'penitent', 'penitent', 'penitent', 'duelist'];
-const EVEN: readonly EnemyKind[] = ['shield', 'penitent', 'penitent', 'shield'];
+/** Quatre vagues qui tournent : duellistes, encensoir, cloche, rangs blindés. */
+const WAVES: readonly (readonly MinionKind[])[] = [
+  ['penitent', 'penitent', 'penitent', 'penitent', 'duelist'],
+  ['shield', 'thurifer', 'penitent', 'shield'],
+  ['penitent', 'penitent', 'penitent', 'ringer', 'duelist'],
+  ['shield', 'penitent', 'penitent', 'shield'],
+];
+
+/** Un seul Sonneur et deux Thuriféraires à la fois : au-delà, un pénitent prend leur place. */
+const allowed = (s: GameState, t: Tuning, kind: MinionKind): MinionKind => {
+  const most = kind === 'ringer' ? t.waves.ringers : kind === 'thurifer' ? t.waves.thurifers : Infinity;
+  return s.enemies.filter((e) => e.hp > 0 && e.kind === kind).length < most ? kind : 'penitent';
+};
 
 export const updateWaves = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   const w = t.waves;
@@ -21,14 +33,10 @@ export const updateWaves = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   const hurried = t.rules.whistle && s.clock >= w.whistleAt;
   if (hurried && s.clock === w.whistleAt) ev.push({ type: 'whistle' });
   if (s.clock % (hurried ? w.whistleInterval : w.interval) !== 0) return;
-  s.wave++;
-  const list = s.wave % 2 === 1 ? ODD : EVEN;
-  // Une place reste au Prélat tant qu'il n'est pas arrivé.
-  const reserved = s.clock < w.bossAt ? 1 : 0;
-  const room = (hurried ? w.whistleCap : w.cap) - reserved - s.enemies.filter((e) => e.hp > 0).length;
-  list.slice(0, Math.max(0, room)).forEach((kind, i) => {
+  const list = WAVES[s.wave++ % WAVES.length]!;
+  list.slice(0, Math.max(0, room(s, t))).forEach((kind, i) => {
     const right = rand(s) < 0.5;
     const y = 110 + i * 125;
-    spawnEnemy(s, t, kind, far(right ? w.rightX : w.leftX, y, right ? w.leftX : w.rightX), y, ev);
+    spawnEnemy(s, t, allowed(s, t, kind), far(right ? w.rightX : w.leftX, y, right ? w.leftX : w.rightX), y, ev);
   });
 };

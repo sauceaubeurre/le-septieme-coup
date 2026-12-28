@@ -9,4 +9,7 @@ export const cloneState = (s: GameState): GameState => ({
   salvo: s.salvo ? { ...s.salvo, balls: s.salvo.balls.slice() } : null,
   zones: s.zones.map((z) => ({ ...z })),
   rings: s.rings.map((r) => ({ ...r })),
+  embers: s.embers.map((m) => ({ ...m })),
+  graves: s.graves.map((g) => ({ ...g })),
+  cards: Object.fromEntries(Object.entries(s.cards).map(([id, c]) => [id, { ...c }])),
 });

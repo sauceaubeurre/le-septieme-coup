@@ -17,13 +17,14 @@ export const createInput = (canvas: HTMLCanvasElement) => {
       const k = keyboard.read(state.alma);
       const g = gamepad.read(state, aimAssist);
       if (g?.used) device = 'gamepad';
-      else if (keyboard.active() || k.dash || k.recall) device = 'keyboard';
+      else if (keyboard.active() || k.dash || k.recall || k.shovel) device = 'keyboard';
       const main = device === 'gamepad' && g ? g : k;
       aim = main.aim ?? aim;
       return {
         input: {
           moveX: main.moveX, moveY: main.moveY, aim, fire: main.fire,
           dash: k.dash || (g?.dash ?? false), recall: k.recall || (g?.recall ?? false), preview: main.preview,
+          shovel: k.shovel || (g?.shovel ?? false),
         },
         start: g?.start ?? false,
         confirm: g?.confirm ?? false,

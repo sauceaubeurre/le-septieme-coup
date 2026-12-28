@@ -1,8 +1,9 @@
 // L'état complet d'un combat. Sérialisable en JSON : une partie se rejoue pas à pas.
 export type Status = 'play' | 'won' | 'lost';
 export type BallState = 'chamber' | 'out' | 'planted' | 'return';
-export type EnemyKind = 'penitent' | 'shield' | 'duelist' | 'prelate';
-export type Attack = 'thrust' | 'rush' | 'sweep' | 'spin' | 'charge' | 'wave' | 'censer';
+export type EnemyKind = 'penitent' | 'shield' | 'duelist' | 'ringer' | 'thurifer' | 'prelate';
+export type MinionKind = Exclude<EnemyKind, 'prelate'>;
+export type Attack = 'thrust' | 'rush' | 'sweep' | 'spin' | 'charge' | 'wave' | 'censer' | 'toll' | 'ember';
 export type Phase = 'walk' | 'tele' | 'act' | 'rec';
 
 export interface Point { x: number; y: number }
@@ -11,7 +12,9 @@ export interface Alma extends Point {
   vx: number; vy: number; hp: number; aim: number;
   dash: number; dashX: number; dashY: number; dashCooldown: number;
   invuln: number; hurtInvuln: number; fireCooldown: number;
-  fireHeld: boolean; dashBuffer: number; fireBuffer: number; recallBuffer: number;
+  fireHeld: boolean; dashBuffer: number; fireBuffer: number; recallBuffer: number; shovelBuffer: number;
+  /** Frôlement : pas restants pendant lesquels on suit son double, qui n'aurait pas rué. */
+  ghost: number; ghostX: number; ghostY: number; ghostVx: number; ghostVy: number; brushed: boolean;
 }
 
 export interface Ball extends Point {
@@ -28,6 +31,16 @@ export interface Enemy extends Point {
   notches: number; notchDamage: number; notchAge: number;
   sevenDone: boolean; sevenIn: number; sevenCooldown: number;
   open: number; behind: number;
+  /** Sonneur et Thuriféraire : pas avant la prochaine cloche ou la prochaine braise. */
+  cooldown: number;
+  /** Pénitent blindé d'escorte : le numéro du Prélat qu'il garde, sinon 0. */
+  guard: number;
+  /** Prélat : sa phase (1 à 3), les charges qui restent à enchaîner, et une charge imposée. */
+  stage: number; chain: number; forced: boolean;
+  /** Repoussé par la pelle : déplacement par pas et pas restants. */
+  pushX: number; pushY: number; pushed: number;
+  /** Relevé par la cloche : pas avant d'être debout. */
+  rising: number;
 }
 
 export interface Salvo {
@@ -36,9 +49,16 @@ export interface Salvo {
 
 export interface Zone extends Point { r: number; time: number; delay: number }
 export interface Ring extends Point { r: number }
+/** La braise du Thuriféraire. Renvoyée par la pelle, elle ne blesse plus qu'eux. */
+export interface Ember extends Point { id: number; vx: number; vy: number; time: number; returned: boolean }
+/** Ce qu'une carte retient : son délai, ses usages dans le combat, et sa jauge. */
+export interface CardState { wait: number; uses: number; charge: number }
 
 export interface GameState {
   step: number; clock: number; rng: number; status: Status;
   alma: Alma; balls: Ball[]; enemies: Enemy[]; salvo: Salvo | null; zones: Zone[]; rings: Ring[];
+  embers: Ember[]; graves: Point[]; cards: Record<string, CardState>;
   freeze: number; nextId: number; shots: number; wave: number; bossDown: boolean;
+  /** Effets de cartes déjà appliqués pendant ce pas : la chaîne est bornée. */
+  effects: number;
 }

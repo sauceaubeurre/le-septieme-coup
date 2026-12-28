@@ -11,7 +11,7 @@ import { HEAD } from './posture.ts';
 import type { Figure } from './posture.ts';
 
 /** Demi-largeur dessinée, plus large que le cercle au sol : boucliers et épaulières compris. */
-const HALF = { penitent: 26, shield: 32, duelist: 28, prelate: 82 } as const;
+const HALF = { penitent: 26, shield: 32, duelist: 28, ringer: 28, thurifer: 26, prelate: 82 } as const;
 
 const hidden = (figures: readonly Figure[], x: number, y: number): boolean =>
   figures.some((f) => f.e.hp > 0 && f.y > y && Math.abs(f.x - x) < HALF[f.e.kind] && f.y - y < HEAD[f.e.kind] + 16);

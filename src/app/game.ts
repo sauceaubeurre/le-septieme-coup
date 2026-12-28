@@ -45,11 +45,13 @@ export const createGameLoop = (p: Parts) => {
   /** Fronts d'entrée en attente du prochain pas : rien ne se perd entre deux images. */
   let dash = false;
   let recall = false;
+  let shovel = false;
 
   const tick = (input: Input): void => {
-    const events = session.advance({ ...input, dash, recall }, p.input.device);
+    const events = session.advance({ ...input, dash, recall, shovel }, p.input.device);
     dash = false;
     recall = false;
+    shovel = false;
     preview = session.preview(input);
     if (events.some((e) => e.type === 'dryFire')) {
       preview = session.preview({ ...input, preview: true });
@@ -72,6 +74,7 @@ export const createGameLoop = (p: Parts) => {
     if (screen === 'play') {
       dash ||= input.dash;
       recall ||= input.recall;
+      shovel ||= input.shovel;
       if (!frozen) accumulator += dt * STEPS_PER_SECOND;
       while (accumulator >= 1) { tick(input); accumulator--; }
       if (pressedStart) show('pause');
@@ -109,8 +112,7 @@ export const createGameLoop = (p: Parts) => {
     load(recording: Recording, steps: number): void {
       start(recording.seed);
       replay({ ...recording, frames: recording.frames.slice(0, steps) }, (_s, _e, input) => {
-        dash = input.dash;
-        recall = input.recall;
+        ({ dash, recall, shovel } = input);
         tick(input);
       });
       pending = [];

@@ -1,9 +1,10 @@
 // Le choix et l'annonce d'une attaque du Prélat.
 import type { GameEvent } from '../events.ts';
-import { clamp } from '../math.ts';
+import { clamp, dist } from '../math.ts';
 import { rand } from '../rng.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Attack, Enemy, GameState } from '../types.ts';
+import { announce } from './cycle.ts';
 import { exitDistance } from './exit.ts';
 import { ahead } from './predict.ts';
 
@@ -11,6 +12,7 @@ const pick = (s: GameState, e: Enemy, d: number, t: Tuning): Attack => {
   const p = t.boss;
   const roll = rand(s);
   if (e.behind > p.behindSteps) return 'spin';
+  if (e.forced) return 'charge';
   const main: Attack = d > p.nearRange ? 'charge' : 'sweep';
   const attack: Attack = roll < p.meleeChance ? main : 'wave';
   return d > p.censerFrom && rand(s) < p.censerChance ? 'censer' : attack;
@@ -28,23 +30,34 @@ export const spinWindup = (s: GameState, e: Enemy, t: Tuning): number => {
   return Math.max(t.boss.tele.spin, Math.max(t.boss.spinReaction, e.time + a.dash) + walk);
 };
 
+/** La charge vise là où l'on va. */
+const aimCharge = (s: GameState, e: Enemy, d: number, t: Tuning): void => {
+  const goal = ahead(s, t, t.boss.charge.lead + d * t.boss.charge.leadPerPx);
+  e.facing = Math.atan2(goal.y - e.y, goal.x - e.x);
+  e.run = 0;
+};
+
+/** Les charges enchaînées revisent, avec leur propre annonce. */
+export const chargeAgain = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  aimCharge(s, e, dist(e.x, e.y, s.alma.x, s.alma.y), t);
+  announce(e, 'charge', t.boss.tele.chain, ev);
+};
+
 export const announcePrelate = (s: GameState, e: Enemy, d: number, t: Tuning, ev: GameEvent[]): void => {
   const p = t.boss;
   const attack = pick(s, e, d, t);
-  e.attack = attack;
-  e.phase = 'tele';
+  let steps = attack === 'sweep' || attack === 'charge' || attack === 'wave' || attack === 'censer' ? p.tele[attack] : p.tele.spin;
   e.time = 0;
   e.run = 0;
-  e.duration = attack === 'rush' || attack === 'thrust' ? p.tele.sweep : p.tele[attack];
-  if (attack === 'spin') e.duration = spinWindup(s, e, t);
+  if (attack === 'spin') steps = spinWindup(s, e, t);
   if (attack === 'charge') {
-    const goal = ahead(s, t, p.charge.lead + d * p.charge.leadPerPx);
-    e.facing = Math.atan2(goal.y - e.y, goal.x - e.x);
+    aimCharge(s, e, d, t);
+    // Deux charges à la deuxième phase, trois à la dernière.
+    e.chain = e.stage - 1;
+    e.forced = false;
   }
   if (attack === 'censer') {
-    for (const steps of p.censer.leads) {
-      s.zones.push({ ...ahead(s, t, steps), r: p.censer.radius, time: 0, delay: p.tele.censer });
-    }
+    for (const lead of p.censer.leads) s.zones.push({ ...ahead(s, t, lead), r: p.censer.radius, time: 0, delay: p.tele.censer });
   }
-  ev.push({ type: 'telegraph', enemy: e.id, attack, steps: e.duration, x: e.x, y: e.y });
+  announce(e, attack, steps, ev);
 };

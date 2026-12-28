@@ -87,5 +87,5 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
   // La ruée suit le déplacement : on ne la demande que prête, pour qu'elle ne parte pas plus tard.
   const jump = dash !== null && a.dash === 0 && a.dashCooldown <= 1;
   if (jump) move = dash!;
-  return { moveX: move[0], moveY: move[1], aim, fire, dash: jump, recall: p.auto || recall, preview: false };
+  return { moveX: move[0], moveY: move[1], aim, fire, dash: jump, recall: p.auto || recall, preview: false, shovel: false };
 };
