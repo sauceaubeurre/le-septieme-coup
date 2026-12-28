@@ -32,11 +32,14 @@ export const createOverlay = (root: HTMLElement) => {
       if (screen === 'pause') box.innerHTML = `${head(s.paused)}${lists(s)}<p><b>${s.resume}</b></p>`;
       if ((screen === 'won' || screen === 'lost') && stats) {
         const rows = [
+          [s.statAttempt, `${stats.attempt}`],
           [s.statTime, `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s`],
           [s.statSalvos, `${stats.salvos}`],
           [s.statNotches, pct(stats.goodSalvos, stats.salvos)],
           [s.statPreview, pct(stats.previewed, stats.salvos)],
           [s.statHold, stats.holds.length ? `${Math.round((median(stats.holds) * 1000) / 60)} ms` : '—'],
+          [s.statNearMiss, `${stats.nearMisses}`],
+          [s.statHeals, `${stats.heals}`],
         ].map(([k, v]) => `<tr><td style="text-align:left;padding:2px 18px">${k}</td><td>${v}</td></tr>`).join('');
         box.innerHTML = `${head(screen === 'won' ? s.won : s.lost)}<b>${s.stats}</b><table>${rows}</table><p><b>${s.again}</b></p>`;
       }

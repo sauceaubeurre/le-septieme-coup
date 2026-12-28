@@ -16,6 +16,7 @@ export interface Parts {
 
 export const createGameLoop = (p: Parts) => {
   let session = createSession(1, p.tuning);
+  let attempts = 0;
   let screen: Screen = 'title';
   let frozen = false;
   let pending: GameEvent[] = [];
@@ -34,7 +35,7 @@ export const createGameLoop = (p: Parts) => {
   };
 
   const start = (seed: number): void => {
-    session = createSession(seed, p.tuning);
+    session = createSession(seed, p.tuning, ++attempts);
     pending = [];
     endTimer = 0;
     p.renderer.reset();

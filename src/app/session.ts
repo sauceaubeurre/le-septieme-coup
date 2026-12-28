@@ -4,17 +4,19 @@ import type { GameEvent, Input, Preview, Recording, Tuning } from '../core/index
 
 export interface Stats {
   salvos: number; previewed: number; holds: number[]; goodSalvos: number; devices: string[];
+  /** Combats lancés depuis l'ouverture de la page, frôlements et clous arrachés. */
+  attempt: number; nearMisses: number; heals: number;
 }
 
 /** En dessous de 150 ms, l'appui est un rappel direct : il ne compte pas comme un aperçu. */
 const TAP_STEPS = 9;
 
-export const createSession = (seed: number, initial: Tuning) => {
+export const createSession = (seed: number, initial: Tuning, attempt = 1) => {
   let tuning = structuredClone(initial);
   let state = createGame(seed, tuning);
   let previous = state;
   const recording: Recording = { version: 2, seed, tuning: structuredClone(initial), changes: [], frames: [] };
-  const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [] };
+  const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [], attempt, nearMisses: 0, heals: 0 };
   let held = 0;
   let lastHold = 0;
   let sinceRelease = 1000;
@@ -52,6 +54,8 @@ export const createSession = (seed: number, initial: Tuning) => {
           if (!stats.devices.includes(device)) stats.devices.push(device);
         }
         if (e.type === 'salvoEnd' && e.best >= 3) stats.goodSalvos++;
+        if (e.type === 'nearMiss') stats.nearMisses++;
+        if (e.type === 'heal') stats.heals++;
       }
       return result.events;
     },
