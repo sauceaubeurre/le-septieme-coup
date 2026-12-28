@@ -40,7 +40,8 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
   e.time++;
   // Dans son dos, ou sous son armure : un pas de côté, collé à lui, ne remet pas le compte à zéro.
   const clinging = d < p.radius || (Math.abs(angleDiff(to, e.facing)) >= p.behindArc && d < p.behindRange);
-  e.behind = clinging ? e.behind + 1 : 0;
+  // En sortir ne l'efface pas : le compte redescend peu à peu (arbitrage du PDG).
+  e.behind = clinging ? e.behind + 1 : Math.max(0, e.behind - p.behindDecay);
 
   if (e.phase === 'walk') {
     e.facing += clamp(angleDiff(to, e.facing), -p.turn, p.turn);
@@ -57,6 +58,7 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
     e.phase = 'act';
     e.time = 0;
     if (e.attack === 'wave') s.rings.push({ x: e.x, y: e.y, r: p.radius });
+    if (e.attack === 'spin') e.behind = 0;
     ev.push({ type: 'strike', enemy: e.id, attack: e.attack, x: e.x, y: e.y });
   } else if (e.phase === 'act') act(s, e, t, ev);
   else if (e.time >= e.duration) {

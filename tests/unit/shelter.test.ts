@@ -80,6 +80,36 @@ describe('collé au Prélat, en sortant de son dos à temps', () => {
   });
 });
 
+// Arbitrage du PDG au Milestone 2 : sortir de son dos n'efface plus le compte, il redescend. La volte, elle, le vide.
+describe('le compte du dos', () => {
+  const behindAfter = (inside: number, outside: number): number => {
+    let s = emptyGame();
+    const boss = statue(s, 'prelate', 640, 360, 0);
+    boss.stun = 0;
+    for (let i = 0; i < inside + outside; i++) {
+      const b = s.enemies[0]!;
+      const a = b.facing + (i < inside ? Math.PI : Math.PI / 4);
+      Object.assign(b, { phase: 'walk', rest: 1e9 });
+      Object.assign(s.alma, { x: b.x + Math.cos(a) * 130, y: b.y + Math.sin(a) * 130 });
+      s = step(s, NO_INPUT, T).state;
+      s.enemies[0]!.facing = 0;
+    }
+    return s.enemies[0]!.behind;
+  };
+  it('monte d’un par pas dans le dos, et redescend quatre fois moins vite dehors', () => {
+    expect(behindAfter(66, 0)).toBe(66);
+    expect(behindAfter(66, 24)).toBe(60);
+  });
+  it('après la volte, on repart de zéro', () => {
+    let s = emptyGame();
+    const boss = statue(s, 'prelate', 640, 360, 0);
+    Object.assign(boss, { stun: 0, phase: 'tele', attack: 'spin', time: 0, duration: 36, behind: 300 });
+    Object.assign(s.alma, { x: 100, y: 100 });
+    s = run(s, 36).state;
+    expect(s.enemies[0]).toMatchObject({ phase: 'act', behind: 0 });
+  });
+});
+
 describe('tenir le flanc du Prélat', () => {
   it('au même endroit dans le dos, la volte finit par tomber', () => {
     expect(held(18, 180, 3600)).toBeGreaterThan(0);

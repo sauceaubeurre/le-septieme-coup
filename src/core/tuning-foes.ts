@@ -11,6 +11,8 @@ export interface Rush { speed: number; hit: number; lead: number; leadPerPx: num
 export interface BossSpec {
   radius: number; hp: number; speed: number; turn: number; stopAt: number;
   behindArc: number; behindRange: number; behindSteps: number;
+  /** Hors de son dos, le compte redescend d'autant par pas au lieu de repartir de zéro. */
+  behindDecay: number;
   nearRange: number; censerFrom: number; censerChance: number; meleeChance: number;
   farFrom: number; rest: number; restFar: number; recover: number; strike: number;
   tele: { sweep: number; charge: number; wave: number; censer: number; spin: number };
@@ -42,7 +44,7 @@ export const RUSH: Rush = { speed: perSecond(600), hit: 25, lead: 27, leadPerPx:
 
 export const PRELATE: BossSpec = {
   radius: 44, hp: 4200, speed: perSecond(80), turn: perSecond(deg(70)), stopAt: 120,
-  behindArc: deg(120), behindRange: 260, behindSteps: ms(1200),
+  behindArc: deg(120), behindRange: 260, behindSteps: ms(1200), behindDecay: 0.25,
   nearRange: 230, censerFrom: 170, censerChance: 1 / 3, meleeChance: 0.7,
   farFrom: 200, rest: ms(1000), restFar: ms(300), recover: ms(500), strike: ms(83),
   tele: { sweep: ms(700), charge: ms(700), wave: ms(800), censer: ms(700), spin: ms(600) },
