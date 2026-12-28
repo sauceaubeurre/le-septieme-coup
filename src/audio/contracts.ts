@@ -8,6 +8,8 @@ export interface AudioEngine {
   /** Corde de l'aperçu : crans attendus sur la meilleure cible, null quand on relâche. */
   tension(notches: number | null): void;
   setMuted(muted: boolean): void;
+  /** La voix « Maman ? », à l'essai au Milestone 1. */
+  setVoice(enabled: boolean): void;
 }
 
 export type CreateAudio = () => AudioEngine;

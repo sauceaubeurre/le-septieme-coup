@@ -44,6 +44,9 @@ export const fr = {
   coldLead: 'Plomb froid sur place',
   whistle: 'Sifflet du train',
   aimAssist: 'Aide à la visée (manette)',
+  voice: 'Voix « Maman ? » (à l’essai)',
+  flashes: 'Éclairs à l’écran',
+  shake: 'Secousses (0 à 1)',
 };
 
 export type Strings = typeof fr;

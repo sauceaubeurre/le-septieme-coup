@@ -54,7 +54,11 @@ export const createPanel = (root: HTMLElement, actions: PanelActions) => {
       for (const rule of ['returnsFollow', 'emptyAutoRecall', 'openBarrel', 'coldLead', 'whistle'] as const) {
         check(s[rule], t.rules[rule], (v) => edit((n) => { n.rules[rule] = v; }));
       }
-      check(s.aimAssist, settings.aimAssist, (v) => actions.settings({ ...settings, aimAssist: v }));
+      const prefs = { ...settings };
+      for (const key of ['aimAssist', 'voice', 'flashes'] as const) {
+        check(s[key], prefs[key], (v) => { prefs[key] = v; actions.settings({ ...prefs }); });
+      }
+      number(s.shake, prefs.shake, 0.25, (v) => { prefs.shake = Math.min(1, Math.max(0, v)); actions.settings({ ...prefs }); });
       button(s.restart, () => actions.restart());
       button(s.save, () => actions.save());
       button(s.close, () => this.close());

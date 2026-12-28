@@ -1,53 +1,54 @@
-// Image provisoire en formes simples (lot 3), en attendant le pochoir.
+// Le pochoir : WebGL2 si possible, Canvas 2D sinon. Lit l'état et le journal, ne décide de rien.
+import { buildAtlas } from './atlas/atlas.ts';
+import { createPainter2d } from './canvas/painter-2d.ts';
 import type { CreateRenderer } from './contracts.ts';
-import { GROUND, INK } from './palette.ts';
-import { fit, toView, VIEW } from './projection.ts';
+import { createGlPainter } from './gl/painter-gl.ts';
+import { fit, VIEW } from './projection.ts';
+import { drawScene } from './scene/draw.ts';
+import type { HudSpot } from './scene/hud.ts';
+import { update } from './world/update.ts';
+import { createWorld } from './world/world.ts';
 
-export const createRenderer: CreateRenderer = (canvas) => {
-  const ctx = canvas.getContext('2d')!;
+export const createRenderer: CreateRenderer = (canvas, options) => {
+  const atlas = buildAtlas();
+  const open = () => canvas.getContext('webgl2', { alpha: false, antialias: false });
+  const gl = open();
+  let painter = gl ? createGlPainter(gl, atlas) : createPainter2d(canvas.getContext('2d')!, atlas);
+  const world = createWorld(options);
   let box = fit(VIEW.width, VIEW.height);
   let ratio = 1;
-  const disc = (x: number, y: number, r: number, color: string): void => {
-    const [vx, vy] = toView(x, y);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(vx, vy, r, r * VIEW.squash, 0, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  const line = (ax: number, ay: number, bx: number, by: number, color: string, width = 2): void => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(...toView(ax, ay));
-    ctx.lineTo(...toView(bx, by));
-    ctx.stroke();
-  };
+  let thick = 1;
+  let hud: HudSpot = { x: 26, y: 686, k: 1, alpha: 1 };
+
+  // Un contexte perdu (pilote relancé) se reconstruit à l'identique.
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => {
+    const restored = open();
+    if (!restored) return;
+    painter = createGlPainter(restored, atlas);
+    painter.resize(canvas.width, canvas.height);
+  });
+
   return {
-    resize: (width, height, r) => {
-      ratio = r;
-      canvas.width = Math.round(width * r);
-      canvas.height = Math.round(height * r);
+    resize(width, height, pixelRatio) {
+      ratio = Math.min(pixelRatio, 2560 / Math.max(1, width));
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
       box = fit(width, height);
+      thick = Math.min(1.7, Math.max(1, 0.62 / box.scale));
+      // En hauteur libre (téléphone), l'interface descend sous le quai et grandit.
+      const free = (height - box.y - VIEW.height * box.scale) / box.scale;
+      const k = free > 120 ? Math.min(2.8, free / 110) : 1;
+      hud = free > 120 ? { x: 40, y: VIEW.height + 40 * k, k, alpha: 1 } : { x: 26, y: 686, k: 1, alpha: 1 };
+      painter.resize(canvas.width, canvas.height);
     },
-    reset: () => {},
-    render: ({ state, preview }) => {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = INK.black;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(box.scale * ratio, 0, 0, box.scale * ratio, box.x * ratio, box.y * ratio);
-      ctx.fillStyle = GROUND.croixBasse;
-      ctx.fillRect(0, VIEW.sky, VIEW.width, VIEW.height - VIEW.sky);
-      for (const z of state.zones) disc(z.x, z.y, z.r, 'rgba(88,214,192,0.45)');
-      for (const g of state.rings) disc(g.x, g.y, g.r, 'rgba(88,214,192,0.2)');
-      for (const e of state.enemies) {
-        disc(e.x, e.y, e.radius, e.phase === 'tele' ? INK.danger : INK.black);
-        line(e.x, e.y, e.x + Math.cos(e.facing) * e.radius * 1.6, e.y + Math.sin(e.facing) * e.radius * 1.6, INK.ivory);
-      }
-      for (const t of preview?.threads ?? []) line(t.x, t.y, preview!.targetX, preview!.targetY, INK.ivory, t.cold ? 1 : 3);
-      for (const b of state.balls) if (b.state !== 'chamber') disc(b.x, b.y, 5, b.red ? INK.vermilion : INK.ivory);
-      disc(state.alma.x, state.alma.y, 10, INK.ivory);
-      ctx.fillStyle = INK.ivory;
-      for (let i = 0; i < state.alma.hp; i++) ctx.fillRect(30 + i * 22, VIEW.height - 34, 14, 22);
+    reset() { world.reset(); },
+    render(frame) {
+      update(world, frame);
+      const [camX, camY] = world.calm() ? [0, 0] : world.camera.offset(options.shake);
+      drawScene(painter, frame, world,
+        { scale: box.scale * ratio, ox: box.x * ratio, oy: box.y * ratio, width: canvas.width, height: canvas.height, camX, camY },
+        hud, thick);
     },
   };
 };

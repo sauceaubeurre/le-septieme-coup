@@ -46,4 +46,7 @@ export const en: Strings = {
   coldLead: 'Cold lead when standing',
   whistle: 'Train whistle',
   aimAssist: 'Aim assist (gamepad)',
+  voice: '“Mom?” voice (trial)',
+  flashes: 'Screen flashes',
+  shake: 'Screen shake (0 to 1)',
 };

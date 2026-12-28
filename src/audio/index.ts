@@ -1,9 +1,51 @@
-// Silence provisoire, en attendant la synthèse.
-import type { CreateAudio } from './contracts.ts';
+// Le son du Septième Coup, synthétisé à l'exécution. Rien ne s'entend avant le premier geste.
+import type { AudioEngine } from './contracts.ts';
+import { createGraph } from './graph.ts';
+import { createScore } from './score.ts';
+import { createTension } from './tension.ts';
+import { createVoices } from './voices.ts';
+import { voiceWanted } from './whisper.ts';
 
-export const createAudio: CreateAudio = () => ({
-  unlock: () => {},
-  handle: () => {},
-  tension: () => {},
-  setMuted: () => {},
-});
+const build = (ctx: BaseAudioContext, speaks: () => boolean) => {
+  const graph = createGraph(ctx);
+  const voices = createVoices(graph);
+  return { graph, voices, score: createScore(graph, voices, speaks), tension: createTension(graph, voices) };
+};
+
+/** `make` n'est là que pour les mesures hors ligne (OfflineAudioContext). */
+export const createAudio = (make: () => BaseAudioContext = () => new AudioContext()): AudioEngine & { voices(): number } => {
+  let rig: ReturnType<typeof build> | null = null;
+  let muted = false;
+  let voice = true;
+  /** Un contexte suspendu empilerait les sons pour les lâcher d'un coup : on les laisse passer. */
+  const awake = (): boolean => !!rig && !muted && !(typeof AudioContext !== 'undefined' && rig.graph.ctx instanceof AudioContext && rig.graph.ctx.state !== 'running');
+
+  return {
+    unlock() {
+      if (!rig) {
+        try {
+          rig = build(make(), () => voice && voiceWanted());
+        } catch {
+          return; // Sans Web Audio, le jeu reste entier : tout se lit à l'écran.
+        }
+        rig.graph.mute(muted);
+      }
+      const { ctx } = rig.graph;
+      if (typeof AudioContext !== 'undefined' && ctx instanceof AudioContext && ctx.state === 'suspended') void ctx.resume();
+    },
+    handle(events) {
+      if (!awake()) return;
+      for (const e of events) rig!.score(e);
+    },
+    tension(notches) {
+      if (rig) rig.tension(awake() ? notches : null);
+    },
+    setVoice(value) { voice = value; },
+    setMuted(value) {
+      muted = value;
+      rig?.graph.mute(value);
+      if (value) rig?.tension(null);
+    },
+    voices: () => rig?.voices.count() ?? 0,
+  };
+};

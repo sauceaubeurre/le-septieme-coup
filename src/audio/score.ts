@@ -1,0 +1,61 @@
+// La partition : chaque ligne du journal trouve son son. Elle ne décide d'aucune règle.
+import type { GameEvent } from '../core/index.ts';
+import type { Graph } from './graph.ts';
+import { createDangerSounds } from './sounds-danger.ts';
+import { createFightSounds } from './sounds-fight.ts';
+import { createMomentSounds } from './sounds-moments.ts';
+import { createRecallSounds } from './sounds-recall.ts';
+import type { Voices } from './voices.ts';
+import { whisper } from './whisper.ts';
+
+/** Le milieu du quai, en px de jeu : sert à placer les sons de gauche à droite. */
+const CENTRE = 640;
+const panOf = (x: number): number => Math.max(-1, Math.min(1, (x - CENTRE) / CENTRE)) * 0.7;
+
+export const createScore = (graph: Graph, voices: Voices, speaks: () => boolean) => {
+  const recall = createRecallSounds(voices);
+  const fight = createFightSounds(voices);
+  const danger = createDangerSounds(voices);
+  const moments = createMomentSounds(voices);
+  /** Le plus haut cran atteint pendant la salve : lui seul fait monter la note. */
+  let best = 0;
+
+  return (e: GameEvent): void => {
+    const pan = 'x' in e ? panOf(e.x) : 0;
+    switch (e.type) {
+      case 'shot': fight.shot(pan); break;
+      case 'dryFire': fight.dry(); break;
+      case 'plant': fight.plant(e.where, pan); break;
+      case 'dash': fight.dash(); break;
+      case 'hurt': fight.hurt(); break;
+      case 'kill': fight.kill(pan); break;
+      case 'splash': fight.splash(pan); break;
+      case 'recall': best = 0; recall.release(); break;
+      case 'launch': recall.launch(pan, e.index); break;
+      case 'back': recall.clac(pan); break;
+      case 'hit': {
+        const armoured = e.kind === 'shield' || e.kind === 'prelate';
+        if (e.notches > best) {
+          best = e.notches;
+          recall.metal(best - 1);
+        } else if (armoured && e.side === 'front') recall.clank(pan);
+        else recall.tick(pan);
+        break;
+      }
+      // La sixième note sonne, puis tout se tait 100 ms avant le grave.
+      case 'sixth': graph.hush(graph.ctx.currentTime + 0.028, 0.096); break;
+      case 'seventh':
+        moments.seventh();
+        if (speaks()) whisper(voices);
+        break;
+      case 'salvoEnd': best = 0; break;
+      case 'telegraph': danger.telegraph(e.attack, e.steps / 60, pan); break;
+      case 'strike': danger.strike(e.attack, pan); break;
+      case 'spawn': if (e.kind === 'prelate') danger.entrance(); break;
+      case 'whistle': moments.whistle(); break;
+      case 'won': moments.won(); break;
+      case 'lost': moments.lost(); break;
+      default: break;
+    }
+  };
+};
