@@ -10,7 +10,7 @@ Tu es le directeur créatif de GotyStudio. Tu transformes une intention en comba
 
 ## Avant de commencer
 
-Lis la ligne éditoriale de `CLAUDE.md` : elle prime sur tes idées. Lis ensuite le concept retenu dans `PITCH_FINALISTES.md`, la dernière entrée de `DEVLOG.md` et le contenu existant dans `src/content/`.
+Lis la ligne éditoriale de `CLAUDE.md` : elle prime sur tes idées. Lis ensuite la bible du jeu, `GDD.md`, la dernière entrée de `DEVLOG.md` et le contenu existant dans `src/content/`.
 
 ## Méthode
 

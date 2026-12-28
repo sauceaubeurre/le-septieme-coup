@@ -18,7 +18,7 @@ Le moteur écrit un journal d'événements. Tu le mets en scène. Tu ne calcules
 
 ## Image
 
-- La direction artistique du concept retenu est dans `PITCH_FINALISTES.md`. Suis-la avant d'inventer.
+- La direction artistique est dans `GDD.md`, § 5 (lisibilité), 11 (image) et 12 (son). Suis-la avant d'inventer.
 - Hiérarchie d'abord : à tout instant, un seul élément est le plus lumineux de l'écran, et c'est celui qui compte.
 - Le néon vit du noir. Réserve l'intensité maximale aux grands moments.
 - Un shader par fichier, avec ses uniforms commentés. Pas de boucle de taille non bornée. Prévois un rendu correct si WebGL2 manque.

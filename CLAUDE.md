@@ -22,9 +22,9 @@ Deux tests avant de présenter une idée :
 
 ## État du projet
 
-Phase 0 (conception) relancée le 28 décembre 2026. Trois finalistes sont décrits dans `PITCH_FINALISTES.md` : RATS DE MUSÉE, THE BOSS IS OPEN et HAUT LA MAIN.
+**Concept choisi par le PDG le 28 décembre 2026 : LE SEPTIÈME COUP.** `GDD.md` décrit les règles et le contenu, `ROADMAP.md` l'ordre de construction et les critères de sortie. `PITCH_FINALISTES.md` est une archive.
 
-**Le PDG n'a pas encore choisi et aucun code de jeu n'existe.** Ne commence pas le Milestone 1 avant que son choix soit inscrit dans `DEVLOG.md`.
+**Aucun code de jeu n'existe.** Le Milestone 1 commence quand le feu vert du PDG est inscrit dans `DEVLOG.md`, pas avant.
 
 ## Qui décide
 
