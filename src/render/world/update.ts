@@ -3,10 +3,16 @@ import { dist } from '../../core/index.ts';
 import type { Frame } from '../contracts.ts';
 import { toView } from '../projection.ts';
 import { almaStance } from './pose.ts';
+import { reactBoss, trackBoss } from './boss.ts';
+import { trackEscort } from './escort.ts';
 import { reactAlma } from './react-alma.ts';
 import { reactFight } from './react-fight.ts';
+import { reactFoes } from './react-foes.ts';
+import { reactGesture } from './react-gesture.ts';
 import { reactLead } from './react-lead.ts';
+import { smoke } from './smoke.ts';
 import { trackFoes, trackGhosts, trackTrails } from './track.ts';
+import { reactTrain, trackTrain } from './train.ts';
 import type { World } from './world.ts';
 
 /** Au rappel, tout le décor penche de 2 px vers Alma. */
@@ -19,12 +25,14 @@ const lean = (world: World, f: Frame): void => {
   world.camera.pull(((f.state.alma.x - x) / d) * 2, ((f.state.alma.y - y) / d) * 2);
 };
 
-const steam = (world: World, steps: number): void => {
-  if (world.hurry === 0 || steps === 0 || world.random() > steps * 0.03) return;
-  world.particles.spray({
-    kind: 'smoke', x: 203, y: 180, z: 84, count: 1, speed: 46, angle: Math.PI, spread: 0.8, lift: 40,
-    life: 1.6, size: 11, color: [0.55, 0.42, 0.4],
-  });
+/** La pelle vient de finir de recharger : un éclat le dit. */
+const shovelReady = (world: World, f: Frame): void => {
+  const wait = f.state.cards['shovel']?.wait ?? 0;
+  if (world.wait > 0 && wait === 0 && f.state.status === 'play') {
+    const [x, y] = toView(f.state.alma.x, f.state.alma.y);
+    world.bursts.push({ kind: 'ready', x, y, angle: 0, age: 0, life: 0.3, size: 1 });
+  }
+  world.wait = wait;
 };
 
 export const update = (world: World, f: Frame): void => {
@@ -35,12 +43,20 @@ export const update = (world: World, f: Frame): void => {
     reactLead(world, e);
     reactFight(world, e, f);
     reactAlma(world, e, f);
+    reactFoes(world, e, f);
+    reactGesture(world, e, f);
+    reactBoss(world, e, f);
+    reactTrain(world, e);
   }
   lean(world, f);
   const steps = world.tick(live);
   trackFoes(world, f);
   trackTrails(world, f);
   trackGhosts(world, f);
+  trackEscort(world, f);
+  trackBoss(world, f, live);
+  trackTrain(world, f, steps);
+  shovelReady(world, f);
 
   const stance = almaStance(f, world.time);
   const a = f.state.alma;
@@ -54,7 +70,7 @@ export const update = (world: World, f: Frame): void => {
   const passes = world.started ? steps : 1;
   for (let i = 0; i < passes; i++) world.scarf.step(x - stance.flip * 3, Math.min(y, stance.y) - 37, wind);
 
-  steam(world, steps);
+  smoke(world, f, steps);
   world.rise = f.state.status === 'won' ? 1 : Math.min(1, f.state.clock / Math.max(1, f.tuning.waves.whistleAt));
   if (f.state.status === 'lost') world.dim = Math.min(1, world.dim + live * 1.1);
   world.started = true;

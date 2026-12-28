@@ -1,4 +1,4 @@
-// La masse et le grand bouclier du Prélat, la locomotive du fond, l'éclair du tir.
+// La masse et le grand bouclier du Prélat, le train du fond, l'éclair du tir.
 import { INK } from '../palette.ts';
 import { cut, dot, fill, rivets, stroke } from './pen.ts';
 import type { PieceDef } from './pen.ts';
@@ -48,6 +48,20 @@ export const GEAR_PIECES = {
         dot(g, x, -r, r);
         cut(g, `M ${x - r * 0.6} ${-r} L ${x + r * 0.6} ${-r} M ${x} ${-r * 1.6} L ${x} ${-r * 0.4}`, 1.6);
       }
+    },
+  },
+  /** Une voiture de voyageurs : fenêtres allumées, lanterneau. Pivot à l'avant des roues, au ras du rail. */
+  coach: {
+    w: 148, h: 80, ax: 140, ay: 74,
+    draw: (g) => {
+      fill(g, 'M -130 -14 L -130 -54 C -122 -62 -104 -62 -96 -62 L -34 -62 C -26 -62 -12 -62 -4 -54 L -4 -14 Z');
+      fill(g, 'M -108 -62 L -102 -70 L -30 -70 L -24 -62 Z');
+      fill(g, 'M -136 -16 L 3 -16 L 3 -10 L -136 -10 Z');
+      for (let x = -120; x < -20; x += 23) {
+        fill(g, `M ${x} -45 L ${x + 13} -45 L ${x + 13} -30 L ${x} -30 Z`, INK.sun);
+        stroke(g, `M ${x + 6.5} -45 L ${x + 6.5} -30`, 1.6);
+      }
+      for (const x of [-114, -94, -40, -20]) dot(g, x, -7, 7);
     },
   },
   /** Éclair de bouche, pointé vers +x. */

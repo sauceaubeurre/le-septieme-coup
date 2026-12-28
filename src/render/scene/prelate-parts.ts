@@ -17,7 +17,7 @@ export const maceAngle = (f: Figure, s: Posture, t: Tuning): number => {
   if (!s.tele && !s.act) return rest + Math.sin(time * 2.2) * 0.05;
   const ahead = screenAngle(e.facing);
   const done = s.act ? Math.min(1, e.time / Math.max(1, t.boss.strike)) : 0;
-  if (e.attack === 'sweep') return ahead - 1.9 + done * 3.8;
+  if (e.attack === 'sweep' || e.attack === 'burst') return ahead - 1.9 + done * 3.8;
   if (e.attack === 'spin') return s.act ? ahead + done * Math.PI * 2 : -1.57 + Math.sin(time * 20) * 0.5 * s.progress;
   if (e.attack === 'charge') return ahead;
   if (e.attack === 'wave') return s.act ? 1.57 : -1.57 + Math.sin(time * 45) * 0.09 * s.progress;

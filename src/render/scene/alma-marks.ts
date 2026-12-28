@@ -9,12 +9,14 @@ import { drawPips } from './cylinder.ts';
 import { cased } from './marks.ts';
 import { HEAD } from './posture.ts';
 import type { Figure } from './posture.ts';
+import { drawShovelHint } from './swing.ts';
 
-/** Demi-largeur dessinée, plus large que le cercle au sol : boucliers et épaulières compris. */
-const HALF = { penitent: 26, shield: 32, duelist: 28, ringer: 28, thurifer: 26, prelate: 82 } as const;
+/** Demi-largeur dessinée, plus large que le cercle au sol : boucliers, cloche, encensoir et épaulières compris. */
+const HALF = { penitent: 26, shield: 32, duelist: 28, ringer: 40, thurifer: 34, prelate: 82 } as const;
 
 const hidden = (figures: readonly Figure[], x: number, y: number): boolean =>
-  figures.some((f) => f.e.hp > 0 && f.y > y && Math.abs(f.x - x) < HALF[f.e.kind] && f.y - y < HEAD[f.e.kind] + 16);
+  figures.some((f) => f.e.hp > 0 && f.y > y && Math.abs(f.x - x) < HALF[f.e.kind]
+    && f.y - y < HEAD[f.e.kind] + (f.e.kind === 'ringer' ? 40 : 16));
 
 export const drawAlmaMarks = (p: Painter, f: Frame, world: World, figures: readonly Figure[]): void => {
   const s = almaStance(f, world.time);
@@ -29,6 +31,7 @@ export const drawAlmaMarks = (p: Painter, f: Frame, world: World, figures: reado
     cased(p, tip[0], tip[1], back[0], back[1], 2.2, TONE.ivory, 0.75, 1.4);
   }
   drawPips(p, f, s.x, s.ground);
+  drawShovelHint(p, f, world, s.x, s.ground);
 
   if (!hidden(figures, s.x, s.ground)) return;
   p.arc(s.x, s.ground, 12, 15.5, TONE.black, 0.9, { squash: VIEW.squash });

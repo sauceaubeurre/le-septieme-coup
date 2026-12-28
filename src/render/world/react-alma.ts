@@ -1,4 +1,4 @@
-// Alma et le train : ruée, coup reçu, clou dans le cercueil, sifflet, fin.
+// Alma : ruée, coup reçu, clou dans le cercueil, sifflet des cent secondes, fin.
 import type { GameEvent } from '../../core/index.ts';
 import type { Frame } from '../contracts.ts';
 import { spring } from '../fx/springs.ts';
@@ -11,6 +11,7 @@ export const reactAlma = (world: World, e: GameEvent, f: Frame): void => {
   switch (e.type) {
     case 'dash': {
       const [x, y] = toView(e.x, e.y);
+      Object.assign(world.dashFrom, { x, y });
       sparks({ kind: 'dust', x, y, count: 7, speed: 120, angle: Math.atan2(-e.dy, -e.dx), spread: 1.2, life: 0.34, size: 8, color: TONE.dust });
       break;
     }
@@ -30,10 +31,12 @@ export const reactAlma = (world: World, e: GameEvent, f: Frame): void => {
     case 'whistle': {
       world.hurry = 1;
       world.camera.shake(0.35);
-      sparks({ kind: 'smoke', x: 222, y: 178, z: 80, count: 26, speed: 120, angle: Math.PI, spread: 1.4, lift: 60, life: 1.5, size: 13, color: TONE.ivory });
+      sparks({ kind: 'steam', x: 222, y: 178, z: 80, count: 26, speed: 120, angle: Math.PI, spread: 1.4, lift: 60, life: 1.5, size: 13, color: TONE.ivory });
       break;
     }
     case 'lost': {
+      // Le train parti sans elle : Alma reste debout, rien ne tombe.
+      if (f.state.alma.hp > 0) break;
       const [x, y] = toView(f.state.alma.x, f.state.alma.y);
       world.camera.shake(0.8);
       sparks({ kind: 'dust', x, y, count: 20, speed: 120, life: 0.9, size: 12, color: TONE.black });

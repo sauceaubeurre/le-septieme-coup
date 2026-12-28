@@ -1,4 +1,4 @@
-// Dessine les éclats. La poussière passe sous les silhouettes, le reste au-dessus des fils.
+// Dessine les éclats. La poussière et la vapeur du train passent dessous, le reste au-dessus des fils.
 import type { Particle, Particles } from '../fx/particles.ts';
 import type { Painter } from '../painter.ts';
 import { TONE } from '../palette.ts';
@@ -8,7 +8,7 @@ const draw = (p: Painter, s: Particle): void => {
   const x = s.x;
   const y = s.y - s.z;
   if (s.kind === 'dust') p.arc(x, y, 0, s.size * (0.5 + k * 1.2), s.color, 0.5 * (1 - k), { squash: 0.66 });
-  else if (s.kind === 'smoke') p.arc(x, y, 0, s.size * (0.6 + k * 1.5), s.color, 0.32 * (1 - k));
+  else if (s.kind === 'smoke' || s.kind === 'steam') p.arc(x, y, 0, s.size * (0.6 + k * 1.5), s.color, 0.32 * (1 - k));
   else if (s.kind === 'spark') {
     const long = 0.026 * (1 - k * 0.6);
     const tx = x - s.vx * long;
@@ -30,5 +30,5 @@ const draw = (p: Painter, s: Particle): void => {
 };
 
 export const drawSpecks = (p: Painter, particles: Particles, under: boolean): void => {
-  for (const s of particles.list) if ((s.kind === 'dust') === under) draw(p, s);
+  for (const s of particles.list) if ((s.kind === 'dust' || s.kind === 'steam') === under) draw(p, s);
 };

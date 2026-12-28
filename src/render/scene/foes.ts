@@ -1,30 +1,26 @@
-// Pénitents, blindés et duellistes : robe, lanterne pour visage, et ce qu'ils tiennent.
+// La foule : robe, lanterne pour visage, et ce qu'elle tient. Le Sonneur et le Thuriféraire ont leur propre fichier.
 import type { Painter } from '../painter.ts';
 import { TONE } from '../palette.ts';
 import type { RGB } from '../palette.ts';
 import { VIEW } from '../projection.ts';
 import { screenAngle } from '../world/pose.ts';
+import { lantern } from './lantern.ts';
 import { HEAD, posture, up } from './posture.ts';
 import type { Figure, Posture } from './posture.ts';
-
-/** La lanterne : verre au soleil au repos, vert-de-gris quand le coup s'annonce, éteinte à la mort. */
-const lantern = (p: Painter, s: Posture, height: number, size: number, alpha: number, tint: RGB | undefined): void => {
-  const [x, y] = up(s, height);
-  const o = { rot: s.tilt, sx: size, sy: size, alpha };
-  if (!s.away && !s.dead) p.sprite('glass', x, y, { ...o, tint: tint ?? (s.tele || s.act ? TONE.danger : TONE.sun) });
-  p.sprite(s.away ? 'lanternBack' : 'lantern', x, y, { ...o, tint });
-};
+import { drawRinger } from './ringer.ts';
+import { drawThurifer } from './thurifer.ts';
 
 const penitent = (p: Painter, f: Figure, s: Posture, tint: RGB | undefined): void => {
   const staff = (): void => {
-    if (s.dead) return;
+    if (s.dead || s.grow < 0.7) return;
     const raise = (s.cx >= 0 ? -1.3 : 1.3) * (s.tele ? s.progress : 0);
     const reach = s.act ? 19 : 11;
     p.sprite('staff', s.x + s.cx * reach, s.y - 20 + s.cy * reach * VIEW.squash, { rot: screenAngle(f.e.facing) + raise, alpha: f.alpha, tint });
   };
   if (s.away) staff();
-  p.sprite('robe', s.x, s.y, { rot: s.tilt, alpha: f.alpha, tint });
-  lantern(p, s, HEAD.penitent, 1, f.alpha, tint);
+  // Un mort relevé sort de terre : la robe monte du sol, la lanterne ne s'allume qu'à la fin.
+  p.sprite('robe', s.x, s.y, { rot: s.tilt, sy: s.grow, alpha: f.alpha, tint });
+  lantern(p, { ...s, dead: s.dead || s.grow < 0.75 }, HEAD.penitent * s.grow, 1, f.alpha, tint);
   if (!s.away) staff();
 };
 
@@ -41,6 +37,11 @@ const bearer = (p: Painter, f: Figure, s: Posture, tint: RGB | undefined): void 
   if (s.cy < 0) plate();
   p.sprite('heavyRobe', s.x, s.y, { rot: s.tilt, alpha: f.alpha, tint });
   lantern(p, s, HEAD.shield, 1.08, f.alpha, tint);
+  // L'escorte du Prélat porte ses cornes : on voit de qui elle est.
+  if (f.e.guard > 0) {
+    const [x, y] = up(s, HEAD.shield + 8);
+    p.sprite('horns', x, y, { rot: s.tilt, sx: 0.46, sy: 0.5, alpha: f.alpha, tint });
+  }
   if (s.cy >= 0) plate();
 };
 
@@ -65,10 +66,8 @@ const duelist = (p: Painter, f: Figure, s: Posture, tint: RGB | undefined): void
   if (!s.away) blade();
 };
 
+const DRAW = { penitent, shield: bearer, duelist, ringer: drawRinger, thurifer: drawThurifer, prelate: penitent } as const;
+
 export const drawMinion = (p: Painter, f: Figure): void => {
-  const s = posture(f);
-  const tint = f.m.flash > 0 ? TONE.ivory : undefined;
-  if (f.e.kind === 'shield') bearer(p, f, s, tint);
-  else if (f.e.kind === 'duelist') duelist(p, f, s, tint);
-  else penitent(p, f, s, tint);
+  DRAW[f.e.kind](p, f, posture(f), f.m.flash > 0 ? TONE.ivory : undefined);
 };

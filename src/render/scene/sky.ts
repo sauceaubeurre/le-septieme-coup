@@ -2,13 +2,16 @@
 import type { Painter } from '../painter.ts';
 import { mix, TONE } from '../palette.ts';
 import type { World } from '../world/world.ts';
+import { drawScenery } from './scenery.ts';
+import { drawTrain } from './train.ts';
 
 const HORIZON = 180;
 /** Une ombre portée sur le ciel, pas un second Prélat : brune, et vite effacée. */
 const SHADE = mix(TONE.black, TONE.ground, 0.3);
 
 export const drawSky = (p: Painter, world: World): void => {
-  p.sprite('loco', 262, HORIZON + 1);
+  drawScenery(p, world);
+  drawTrain(p, world);
   for (const b of world.bursts) {
     if (b.kind !== 'entrance') continue;
     const k = Math.min(1, b.age / 0.55);

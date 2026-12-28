@@ -10,9 +10,9 @@ const squash = VIEW.squash;
 /** L'aplat passe sous les silhouettes, le liseré au-dessus : sinon on se perd dans la menace même. */
 export type Part = 'fill' | 'edge';
 
-/** `progress` : 0 à l'annonce, 1 au coup. `act` : le coup est en cours, la forme est pleine. */
+/** `progress` : 0 à l'annonce, 1 au coup. `act` : le coup est en cours, la forme est pleine. `k` : voir `rim`. */
 export const sector = (
-  p: Painter, at: Point, radius: number, mid: number, half: number, progress: number, act: boolean, part: Part,
+  p: Painter, at: Point, radius: number, mid: number, half: number, progress: number, act: boolean, part: Part, k: number,
 ): void => {
   const [x, y] = toView(at.x, at.y);
   const o = { mid, half, squash };
@@ -21,18 +21,20 @@ export const sector = (
     if (!act) p.arc(x, y, 0, radius * progress, TONE.danger, 0.24, o);
     return;
   }
-  p.arc(x, y, radius - 5, radius + 2, TONE.black, 0.9, o);
-  p.arc(x, y, radius - 3.5, radius + 0.5, TONE.danger, 1, o);
+  p.arc(x, y, radius - 1.5 - 3.5 * k, radius - 1.5 + 3.5 * k, TONE.black, 0.9, o);
+  p.arc(x, y, radius - 1.5 - 2 * k, radius - 1.5 + 2 * k, TONE.danger, 1, o);
   if (half >= Math.PI) return;
   for (const side of [-half, half]) {
     const ex = x + Math.cos(mid + side) * radius;
     const ey = y + Math.sin(mid + side) * radius * squash;
-    p.capsule(x, y, ex, ey, 3.2, TONE.black, 0.9);
-    p.capsule(x, y, ex, ey, 1.6, TONE.danger);
+    p.capsule(x, y, ex, ey, 3.2 * k, TONE.black, 0.9);
+    p.capsule(x, y, ex, ey, 1.6 * k, TONE.danger);
   }
 };
 
-export const lane = (p: Painter, from: Point, to: Point, radius: number, progress: number, act: boolean, part: Part): void => {
+export const lane = (
+  p: Painter, from: Point, to: Point, radius: number, progress: number, act: boolean, part: Part, k: number,
+): void => {
   const [ax, ay] = toView(from.x, from.y);
   const [bx, by] = toView(to.x, to.y);
   if (part === 'fill') {
@@ -40,8 +42,8 @@ export const lane = (p: Painter, from: Point, to: Point, radius: number, progres
     if (!act) p.capsule(ax, ay, ax + (bx - ax) * progress, ay + (by - ay) * progress, radius, TONE.danger, 0.22, squash);
     return;
   }
-  p.capsule(ax, ay, bx, by, radius + 2, TONE.black, 0.9, squash, 7);
-  p.capsule(ax, ay, bx, by, radius + 0.5, TONE.danger, 1, squash, 4);
+  p.capsule(ax, ay, bx, by, radius - 1.5 + 3.5 * k, TONE.black, 0.9, squash, 7 * k);
+  p.capsule(ax, ay, bx, by, radius - 1.5 + 2 * k, TONE.danger, 1, squash, 4 * k);
   // Des pointes avancent dans le sens de la charge.
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   if (length < 30) return;

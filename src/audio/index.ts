@@ -1,15 +1,19 @@
 // Le son du Septième Coup, synthétisé à l'exécution. Rien ne s'entend avant le premier geste.
 import type { AudioEngine } from './contracts.ts';
 import { createGraph } from './graph.ts';
+import { createMusic } from './music.ts';
 import { createScore } from './score.ts';
 import { createTension } from './tension.ts';
 import { createVoices } from './voices.ts';
+import { createWatch } from './watch.ts';
 import { voiceWanted } from './whisper.ts';
 
 const build = (ctx: BaseAudioContext, speaks: () => boolean) => {
   const graph = createGraph(ctx);
   const voices = createVoices(graph);
-  return { graph, voices, score: createScore(graph, voices, speaks), tension: createTension(graph, voices) };
+  return {
+    graph, voices, ...createScore(graph, voices, speaks), tension: createTension(graph, voices), music: createMusic(graph, voices),
+  };
 };
 
 /** `make` n'est là que pour les mesures hors ligne (OfflineAudioContext). */
@@ -17,6 +21,8 @@ export const createAudio = (make: () => BaseAudioContext = () => new AudioContex
   let rig: ReturnType<typeof build> | null = null;
   let muted = false;
   let voice = true;
+  /** La veille suit l'état même son coupé : le départ du train ne se perd pas. */
+  const watch = createWatch();
   /** Un contexte suspendu empilerait les sons pour les lâcher d'un coup : on les laisse passer. */
   const awake = (): boolean => !!rig && !muted && !(typeof AudioContext !== 'undefined' && rig.graph.ctx instanceof AudioContext && rig.graph.ctx.state !== 'running');
 
@@ -33,9 +39,12 @@ export const createAudio = (make: () => BaseAudioContext = () => new AudioContex
       const { ctx } = rig.graph;
       if (typeof AudioContext !== 'undefined' && ctx instanceof AudioContext && ctx.state === 'suspended') void ctx.resume();
     },
-    handle(events) {
+    handle(events, state) {
+      const seen = watch(events, state);
       if (!awake()) return;
       for (const e of events) rig!.score(e);
+      for (const cue of seen.cues) rig!.cue(cue, seen.x);
+      rig!.music(state, seen.going);
     },
     tension(notches) {
       if (rig) rig.tension(awake() ? notches : null);

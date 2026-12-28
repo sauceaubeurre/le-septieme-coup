@@ -1,20 +1,23 @@
-// Les grands moments : le grave du Septième Coup, le sifflet du train, la fin.
+// Les grands moments : le grave du Septième Coup, le sifflet des cent secondes, la fin.
 import { bell } from './sounds-danger.ts';
 import { NOTE } from './scale.ts';
-import { envelope, noise, pluck, tone, white } from './synth.ts';
+import { noise, pluck, tone, white } from './synth.ts';
 import type { Voice, Voices } from './voices.ts';
 
-/** Le sifflet à vapeur : trois tubes en ré mineur, un vibrato, du souffle. */
-const whistle = (v: Voice): AudioScheduledSourceNode[] => {
+export interface Whistle { hold?: number; level?: number; cutoff?: number; fall?: number }
+
+/** Le sifflet à vapeur : trois tubes en ré mineur, un vibrato, du souffle. `fall` : la note qui s'éloigne. */
+export const steamWhistle = (v: Voice, o: Whistle = {}): AudioScheduledSourceNode[] => {
+  const { hold = 1.05, level = 0.2, cutoff = 1900, fall = 1 } = o;
+  const end = v.t + hold + 0.5;
   const horn = v.ctx.createBiquadFilter();
   horn.type = 'lowpass';
-  horn.frequency.value = 1900;
+  horn.frequency.value = cutoff;
   const gain = v.ctx.createGain();
-  envelope(gain.gain, v.t, 0.2, 0.1, 0.001);
-  gain.gain.cancelScheduledValues(v.t + 0.1);
-  gain.gain.setValueAtTime(0.2, v.t + 0.1);
-  gain.gain.setValueAtTime(0.2, v.t + 1.05);
-  gain.gain.exponentialRampToValueAtTime(0.0007, v.t + 1.55);
+  gain.gain.setValueAtTime(0, v.t);
+  gain.gain.linearRampToValueAtTime(level, v.t + 0.1);
+  gain.gain.setValueAtTime(level, v.t + hold);
+  gain.gain.exponentialRampToValueAtTime(0.0007, end);
   horn.connect(gain).connect(v.out);
   const wobble = v.ctx.createOscillator();
   const depth = v.ctx.createGain();
@@ -26,6 +29,8 @@ const whistle = (v: Voice): AudioScheduledSourceNode[] => {
     osc.type = 'sawtooth';
     osc.frequency.setValueAtTime(hz * 0.94, v.t);
     osc.frequency.exponentialRampToValueAtTime(hz, v.t + 0.16);
+    osc.frequency.setValueAtTime(hz, v.t + hold * 0.6);
+    osc.frequency.exponentialRampToValueAtTime(hz * fall, end);
     depth.connect(osc.frequency);
     osc.connect(horn);
     return osc;
@@ -37,7 +42,7 @@ const whistle = (v: Voice): AudioScheduledSourceNode[] => {
   const sources = [wobble, breath, ...pipes];
   for (const source of sources) {
     source.start(v.t);
-    source.stop(v.t + 1.6);
+    source.stop(end + 0.05);
   }
   return sources;
 };
@@ -54,7 +59,7 @@ export const createMomentSounds = (voices: Voices) => ({
     ]);
   },
   whistle(): void {
-    voices.play('whistle', { priority: 2, length: 1.7, pan: -0.55, send: 0.4 }, whistle);
+    voices.play('whistle', { priority: 2, length: 1.7, pan: -0.55, send: 0.4 }, (v) => steamWhistle(v));
   },
   won(): void {
     voices.play('won', { priority: 2, length: 2.4, send: 0.45 }, (v) =>

@@ -1,42 +1,10 @@
 // ROADMAP M1 : moins de 8 ms par image à 28 ennemis. La réponse au bouton est dans latency.spec.ts.
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { CROWD, stage, wake } from './scenes.ts';
 import { GPU, open, start, state, watch } from './support.ts';
+import { addTimer, summary } from './timer.ts';
 
 test.use(GPU);
-
-declare global {
-  interface Window { frameTimes: number[]; spikes: string[]; renderer: string }
-}
-
-/** Chronomètre la boucle du jeu (`loop`), puis attend que la carte ait fini en relisant un pixel. */
-const addTimer = (page: Page): Promise<unknown> => page.addInitScript(() => {
-  window.frameTimes = [];
-  window.spikes = [];
-  let gl: WebGL2RenderingContext | null = null;
-  const getContext = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
-    const context = (getContext as (...a: unknown[]) => unknown).apply(this, args);
-    if (args[0] === 'webgl2' && context) {
-      gl = context as WebGL2RenderingContext;
-      const info = gl.getExtension('WEBGL_debug_renderer_info');
-      window.renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'inconnu');
-    }
-    return context;
-  } as typeof getContext;
-  const raf = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (callback) => raf((now) => {
-    if (callback.name !== 'loop') { callback(now); return; }
-    const before = performance.now();
-    callback(now);
-    gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    const spent = performance.now() - before;
-    window.frameTimes.push(spent);
-    const s = window.septieme?.state() as { step: number; salvo: unknown } | undefined;
-    if (spent > 8) window.spikes.push(`image ${window.frameTimes.length}, pas ${s?.step}${s?.salvo ? ', en salve' : ''} : ${spent.toFixed(1)} ms`);
-  });
-});
 
 test('28 ennemis, aperçu tenu et salves : temps par image', async ({ page }) => {
   const seen = watch(page);
@@ -84,11 +52,10 @@ test('28 ennemis, aperçu tenu et salves : temps par image', async ({ page }) =>
     sevens += Number((await state(page)).enemies.some((e) => e.open > 0));
   }
   console.log(`Septièmes Coups joués dans la foule : ${sevens} sur 3`);
-  const { times, renderer } = await page.evaluate(() => ({ times: [...window.frameTimes].sort((a, b) => a - b), renderer: window.renderer }));
-  const at = (p: number): number => times[Math.floor((times.length - 1) * p)]!;
-  console.log(`${renderer} : ${times.length} images, médiane ${at(0.5).toFixed(2)} ms, 95 % ${at(0.95).toFixed(2)} ms, 99 % ${at(0.99).toFixed(2)} ms, pire ${at(1).toFixed(2)} ms, ${times.filter((v) => v > 8).length} au-delà de 8 ms ; ${(await state(page)).enemies.length} ennemis`);
+  const { p95, text } = await summary(page);
+  console.log(`${text} ; ${(await state(page)).enemies.length} ennemis`);
   console.log('pics :', (await page.evaluate(() => window.spikes)).join(' | ') || 'aucun');
   expect((await state(page)).enemies.length).toBeGreaterThanOrEqual(28);
-  expect(at(0.95)).toBeLessThan(8);
+  expect(p95).toBeLessThan(8);
   expect(seen.errors).toEqual([]);
 });

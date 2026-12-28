@@ -4,8 +4,9 @@ import type { Frame } from '../contracts.ts';
 import type { Painter } from '../painter.ts';
 import { TONE } from '../palette.ts';
 import type { World } from '../world/world.ts';
+import { SMOKE } from './incense.ts';
 
-/** Chambrée : balle pleine. Partie : vide. Plantée : pointe de cuivre. Au retour : à moitié. */
+/** Chambrée : balle pleine. Partie : vide. Plantée : pointe de cuivre, ou trois bouffées si éteinte. Au retour : à moitié. */
 const chamber = (p: Painter, x: number, y: number, r: number, ball: Ball, alpha: number): void => {
   p.arc(x, y, 0, r + 1.5, TONE.ivory, 0.5 * alpha);
   p.arc(x, y, 0, r, TONE.black, alpha);
@@ -14,6 +15,8 @@ const chamber = (p: Painter, x: number, y: number, r: number, ball: Ball, alpha:
     p.arc(x, y, 0, r * 0.3, TONE.black, alpha);
   } else if (ball.state === 'return') {
     p.arc(x, y, r - 3.6, r - 1.2, TONE.ivory, alpha);
+  } else if (ball.state === 'planted' && ball.doused) {
+    for (const [dx, dy] of [[-0.34, 0.18], [0.34, 0.18], [0, -0.3]] as const) p.arc(x + dx * r, y + dy * r, 0, 0.36 * r, SMOKE, alpha);
   } else if (ball.state === 'planted') {
     const k = r * 0.52;
     p.poly([x, y - k, x + k, y, x, y + k, x - k, y], ball.red ? TONE.sun : TONE.dim, alpha);

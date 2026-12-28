@@ -49,7 +49,7 @@ const reload = async (page: Page): Promise<void> => {
   await page.waitForTimeout(1500);
 };
 
-test('du bouton à l’image : tir, ruée, rappel, manette', async ({ page }) => {
+test('du bouton à l’image : tir, ruée, rappel, pelle, manette', async ({ page }) => {
   test.setTimeout(120_000);
   await addPad(page);
   await open(page, 'desk', false);
@@ -62,7 +62,7 @@ test('du bouton à l’image : tir, ruée, rappel, manette', async ({ page }) =>
   // Le tout premier geste d'une session ouvre le son. En jeu, l'écran titre l'a déjà payé.
   const cold = await latency(page, 'mousedown', `${balls}0`, () => page.mouse.down());
   await page.mouse.up();
-  const times: Record<'tir' | 'gachette' | 'rappel' | 'ruee', number[]> = { tir: [], gachette: [], rappel: [], ruee: [] };
+  const times: Record<'tir' | 'gachette' | 'rappel' | 'ruee' | 'pelle', number[]> = { tir: [], gachette: [], rappel: [], ruee: [], pelle: [] };
   for (let i = 0; i < 5; i++) {
     await reload(page);
     times.tir.push(await latency(page, 'mousedown', `${balls}${await out(page)}`, () => page.mouse.down()));
@@ -71,13 +71,17 @@ test('du bouton à l’image : tir, ruée, rappel, manette', async ({ page }) =>
     await page.waitForTimeout(1300);
     await page.mouse.down({ button: 'right' });
     await page.waitForTimeout(200);
-    times.rappel.push(await latency(page, 'mouseup', 's.salvo !== null', () => page.mouse.up({ button: 'right' })));
+    // Une balle au pied d'Alma rentre dans le pas même du rappel : la salve ne se voit alors jamais ouverte.
+    const home = 's.salvo !== null || s.balls.every((b) => b.state === "chamber")';
+    times.rappel.push(await latency(page, 'mouseup', home, () => page.mouse.up({ button: 'right' })));
     await page.waitForTimeout(1500);
     times.gachette.push(await latency(page, 'padpress', `${balls}${await out(page)}`, () => trigger(page, 1)));
     await trigger(page, 0);
     await page.waitForTimeout(800);
     times.ruee.push(await latency(page, 'keydown', 's.alma.dash > 0', () => page.keyboard.press('Space')));
     await page.waitForTimeout(800);
+    times.pelle.push(await latency(page, 'keydown', '(s.cards.shovel?.wait ?? 0) > 0', () => page.keyboard.press('KeyE')));
+    await page.waitForTimeout(1600);
   }
   const summary = Object.entries(times).map(([name, list]) => {
     const sorted = [...list].sort((a, b) => a - b);

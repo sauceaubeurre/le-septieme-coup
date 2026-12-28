@@ -4,6 +4,8 @@ import { createCamera } from '../fx/camera.ts';
 import { createCalm, createFlashGate } from '../fx/flash.ts';
 import { createParticles } from '../fx/particles.ts';
 import { advance, createRandom, createStepper, spring, STEP } from '../fx/springs.ts';
+import { createBar } from './boss.ts';
+import type { Tether } from './escort.ts';
 import { createScarf } from './scarf.ts';
 import type { Burst, FoeMemory, Ghost, TrailPoint } from './types.ts';
 
@@ -28,6 +30,20 @@ export const createWorld = (options: ViewOptions) => {
     barrel: spring(),
     /** Alma encaisse le recul d'une balle rentrée. */
     knock: spring(),
+    /** Le clou ébranlé qui tremble dans le cercueil. */
+    loose: spring(),
+    /** La pelle pressée trop tôt : sa jauge tressaute. */
+    jolt: spring(),
+    /** Le départ du train (0 à quai, 1 sorti) et le soubresaut de son démarrage. */
+    departure: 0,
+    lurch: spring(),
+    /** La barre du Prélat, les chaînes de son escorte, et la secousse qu'un coup leur donne. */
+    bar: createBar(),
+    tethers: new Map<number, Tether>(),
+    tug: spring(),
+    /** D'où est partie la dernière ruée (le double d'un frôlement), et le délai de la pelle au pas précédent. */
+    dashFrom: { x: 0, y: 0 },
+    wait: 0,
     barrelShake: 0, flashSun: 0, negative: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0,
     started: false,
 
@@ -39,11 +55,17 @@ export const createWorld = (options: ViewOptions) => {
         world.camera.step();
         advance(world.barrel, 420, 24);
         advance(world.knock, 700, 24);
+        advance(world.loose, 900, 14);
+        advance(world.jolt, 900, 18);
+        advance(world.lurch, 180, 9);
+        advance(world.tug, 520, 20);
+        advance(world.bar.fill, 140, 22);
         // `forEach` saute les trous : deux vies perdues d'un coup ne laissent qu'un clou animé.
         world.nails.forEach((n) => advance(n, 520, 22));
         for (const foe of world.foes.values()) {
           advance(foe.pop, 620, 20);
           advance(foe.open, 300, 17);
+          advance(foe.sway, 260, 9);
         }
         if (i % 4 === 0) world.particles.step(STEP * 4);
       }
@@ -78,7 +100,13 @@ export const createWorld = (options: ViewOptions) => {
       world.bursts.length = 0;
       world.ghosts.length = 0;
       world.nails.length = 0;
-      Object.assign(world, { barrelShake: 0, flashSun: 0, negative: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0, started: false });
+      Object.assign(world.loose, spring());
+      Object.assign(world.jolt, spring());
+      Object.assign(world.lurch, spring());
+      Object.assign(world.tug, spring());
+      Object.assign(world.bar, createBar());
+      world.tethers.clear();
+      Object.assign(world, { wait: 0, departure: 0, barrelShake: 0, flashSun: 0, negative: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0, started: false });
     },
   };
   return world;

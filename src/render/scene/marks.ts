@@ -16,6 +16,10 @@ export const star = (
   p.poly(out, color, alpha);
 };
 
+/** Grossissement des bords (annonces, encens) : sous 2 px d'écran à l'endroit le plus écrasé, un trait ne tient
+ * plus son contraste de 3:1 (GDD § 5). `thick` vaut 1 au bureau, 1,7 sur un téléphone. */
+export const rim = (thick: number): number => 1 + (thick - 1) * 1.75;
+
 /** Trait cerné de noir : tout ce qui informe doit tenir sur la brique. */
 export const cased = (
   p: Painter, ax: number, ay: number, bx: number, by: number, width: number,

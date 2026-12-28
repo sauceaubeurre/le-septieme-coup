@@ -1,8 +1,8 @@
-// Les voix : 24 au plus. Le danger passe d'abord, puis le rappel, puis le reste.
+// Les voix : 24 au plus. Le danger passe d'abord, puis le rappel, puis le reste, et la musique en dernier.
 import type { Graph } from './graph.ts';
 
-/** 3 : le danger ; 2 : le rappel ; 1 : le reste. */
-export type Priority = 1 | 2 | 3;
+/** 3 : le danger ; 2 : le rappel ; 1 : le reste ; 0 : les roues du train. */
+export type Priority = 0 | 1 | 2 | 3;
 
 export interface Voice { ctx: BaseAudioContext; t: number; out: AudioNode }
 export type Build = (v: Voice) => AudioScheduledSourceNode[];

@@ -1,7 +1,8 @@
 // Éclats décoratifs : étincelles, échardes, poussière, verre, vapeur. Aucun ne décide d'une collision.
 import type { RGB } from '../palette.ts';
 
-export type Kind = 'spark' | 'splinter' | 'dust' | 'shard' | 'smoke';
+/** 'steam' : la vapeur du train, dessinée sous l'interface (elle passe sous la barre du Prélat). */
+export type Kind = 'spark' | 'splinter' | 'dust' | 'shard' | 'smoke' | 'steam';
 
 /** x, y : au sol, en px de vue ; z : hauteur au-dessus du sol. */
 export interface Particle {
@@ -16,8 +17,8 @@ export interface Spray {
 }
 
 const CAP = 420;
-const WEIGHT: Record<Kind, number> = { spark: 420, splinter: 620, shard: 720, dust: 0, smoke: -26 };
-const DRAG: Record<Kind, number> = { spark: 3.4, splinter: 2.2, shard: 1.8, dust: 5, smoke: 1.2 };
+const WEIGHT: Record<Kind, number> = { spark: 420, splinter: 620, shard: 720, dust: 0, smoke: -26, steam: -26 };
+const DRAG: Record<Kind, number> = { spark: 3.4, splinter: 2.2, shard: 1.8, dust: 5, smoke: 1.2, steam: 1.2 };
 
 export const createParticles = (random: () => number) => {
   const list: Particle[] = [];

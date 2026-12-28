@@ -74,6 +74,8 @@ export const reactFight = (world: World, e: GameEvent, f: Frame): void => {
       break;
     }
     case 'telegraph': {
+      // La cloche du Sonneur n'est pas un danger : elle a sa propre réponse (react-foes.ts).
+      if (e.attack === 'toll') break;
       const [x, y] = toView(e.x, e.y);
       const high = world.foes.get(e.enemy)?.kind === 'prelate' ? 112 : 42;
       world.bursts.push({ kind: 'ping', x, y: y - high, angle: 0, age: 0, life: 0.24, size: high > 80 ? 46 : 26, color: TONE.danger });
