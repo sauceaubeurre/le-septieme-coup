@@ -24,7 +24,7 @@ Deux tests avant de présenter une idée :
 
 **Concept choisi par le PDG le 28 décembre 2026 : LE SEPTIÈME COUP.** `GDD.md` décrit les règles et le contenu, `ROADMAP.md` l'ordre de construction et les critères de sortie. `PITCH_FINALISTES.md` est une archive.
 
-**Aucun code de jeu n'existe.** Le Milestone 1 commence quand le feu vert du PDG est inscrit dans `DEVLOG.md`, pas avant.
+**Milestone 1 en cours** (feu vert du PDG du 28 décembre 2026). Les lots 0 à 4 sont codés et le combat se joue. Le lot 5, l'épreuve par des joueurs, reste à faire. Mesures et limites dans `DEVLOG.md`.
 
 ## Qui décide
 
@@ -40,7 +40,7 @@ Deux tests avant de présenter une idée :
 4. **Moteur déterministe à pas fixe**, 60 pas par seconde : même graine et mêmes entrées, pas par pas, donnent la même partie. Ni `Math.random`, ni `Date`, ni `performance.now`, ni DOM dans `src/core/`.
 5. **Compréhensible en 5 secondes de vidéo, sans son et sans texte.** C'est un critère de rejet.
 
-## Architecture cible (à créer au Milestone 1)
+## Architecture
 
 | Dossier | Contenu | Règle |
 |---|---|---|
@@ -54,7 +54,7 @@ Deux tests avant de présenter une idée :
 
 Le **journal d'événements** est la pièce centrale : le moteur y écrit chaque coup, esquive et mort, le rendu et le son y réagissent, le simulateur le compte.
 
-Commandes à créer au Milestone 1 (aucune n'existe aujourd'hui) : `npm run dev`, `npm run check` (types, tests unitaires, longueur des fichiers), `npm run sim`, `npm run test:visual`.
+Commandes : `npm run play` (lance le jeu et ouvre le navigateur), `npm run dev`, `npm run check` (types, tests unitaires, règles des fichiers), `npm run sim` (2 000 combats par ligne), `npm run test:visual` (Playwright).
 
 ## Protocole d'équilibrage
 

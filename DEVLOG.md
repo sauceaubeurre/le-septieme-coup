@@ -4,6 +4,114 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 28 décembre 2026 — Milestone 1 « Le geste » : lots 0 à 4 livrés
+
+**Feu vert du PDG**, reçu le 28 décembre : « Feu vert total du PDG ! Nous sommes passés sur Sonnet. Exécute le Milestone 1 complet (« Le geste » — Lots 0 à 4) en autonomie complète. » Il aurait dû être inscrit ici avant la première ligne de code, comme le demande `CLAUDE.md`. Il l'est après coup.
+
+**État.** Le combat se joue sur cette machine, au clavier, à la souris et à la manette. Rien n'est mis en ligne. Le Milestone 1 n'est pas terminé : le lot 5, les humains, reste à faire.
+
+**Verdict du critique sur les lots 0 à 4 : garder**, moteur et image, après avoir renvoyé le travail trois fois. Il maintient des réserves, écrites aux §§ 2, 4 et 5.
+
+**Lancer le jeu.** `npm run play` (ouvre le navigateur), ou `npm run dev` puis http://127.0.0.1:5173.
+
+### 1. Ce qui est livré
+
+| Lot | Commits | Contenu |
+|---|---|---|
+| 0. L'atelier | `437fd1b`, `56b3ca6` | TypeScript strict, `check` (types, tests, moins de 150 lignes, ni `any` ni `@ts-ignore`, cœur sans hasard ni horloge) |
+| 1. Le moteur | `171356f`, `cb6805c`, `2859017` | Fonction pure à 60 pas par seconde, journal d'événements, parties rejouables. Totaux 90, 360 et 720 testés à l'unité |
+| 2. Les robots | `737c1d2`, `864bf9e`, `09802c4` | Quatorze façons de jouer, quatorze robots tricheurs, cinq règles retirées, recharge automatique contre rappel, chaque coup reçu rejoué |
+| 3. La prise en main | `daca326`, `f9a5f1e` | Clavier, souris, manette, panneau F1 (dont les trois variantes à départager), enregistrement, chiffres de fin de partie |
+| 4. L'image et le son | `eab73ef`, `6eb884f`, `ca6d5f9` | Encrage au pochoir en WebGL2 (repli Canvas 2D), fils, barillet sur les cibles, musique et bruitages synthétisés |
+
+### 2. Ce que les robots mesurent (2 000 combats par ligne, graines 1 à 2 000)
+
+| Critère de la feuille de route | Seuil | Mesuré | Tenu |
+|---|---|---|---|
+| Correct bat débutant, expert bat correct | 20 points à chaque marche | 2,4 / 70,6 / 99,5 % | oui |
+| Aucune façon paresseuse ne paie | au plus 35,3 % | au mieux 28,9 % (ronde) | oui |
+| Rester loin ne bat pas le contact | +5 points au plus, combats plus longs | 74,6 contre 70,6 %, 89 contre 74 s | oui |
+| Le Septième Coup arrive sans calcul | 2 par combat | 4,2 | oui |
+| Immobile et au hasard perdent | 0 % | 0 et 0 % | oui |
+| Aucun abri ne bat le jeu normal | +5 points (+10 au débutant sur le flanc, seuil assoupli par le critique) | collé 39,1 contre 70,6 % ; flanc, débutant 8,5 contre 2,4 % | oui, **sauf un** (§ 5) |
+| Chaque règle sert | la retirer change un résultat de 15 points | oui pour les cinq | oui |
+| Tout coup reçu était évitable | 100 %, en réagissant à 300 ms | 99,916 % de 119 663 coups | **non** |
+
+La dernière ligne est un écart à la règle d'équité de `CLAUDE.md`, accepté par le critique pour ce jalon seulement.
+
+Le calcul jetable annonçait 4,5 / 80 / 100 %. Le vrai jeu est plus dur pour « correct », surtout à cause du balayage élargi.
+
+Recharge automatique contre rappel, à graines égales : « correct » gagne 70,6 % avec le rappel et 0,1 % avec la recharge automatique ; « expert », 99,5 et 46,9 %. Le rappel à la main est bien le jeu.
+
+### 3. Ce qui change par rapport au GDD, et pourquoi
+
+| GDD | Jeu | Pourquoi |
+|---|---|---|
+| Balayage de 180°, annoncé 600 ms | 240°, 700 ms | Un flanc hors d'atteinte ; des coups sans sortie à 300 ms de réaction |
+| Volte annoncée 600 ms | Même cercle, 600 ms à 1 s selon la distance | De près, on n'avait pas le temps d'en sortir |
+| Le Prélat souffle 600 ms face à une Alma lointaine | 300 ms | Rester loin gagnait plus que le contact |
+| — | Sa charge continue si elle longe un mur | Elle l'assommait pour un simple frôlement |
+| — | Il ne s'approche pas à moins de 50 px des côtés | À 20 px, il sortait à moitié de l'écran |
+| Volte après 1,2 s dans son dos | Ou après 1,2 s collée à lui | Un pas de côté par seconde donnait un abri |
+| — | Contre un mur, l'élan de la volte compte le chemin le long du bord | Dans un coin, aucune sortie |
+| Le danger toujours au-dessus | Son liseré au-dessus, son aplat sous les personnages | Alma disparaissait sous la volte |
+
+**Trois abris, trouvés par le critique, tous fermés.**
+
+1. **Le centre.** Une volte en anneau, essayée pendant le jalon, l'épargnait : collé au Prélat, un robot gagnait 99,7 % des combats. Elle est redevenue un disque plein.
+2. **Le flanc.** Entre le balayage (jusqu'à 90° de son regard) et la volte (au-delà de 120°), rien ne portait : le robot débutant passait de 3,5 à 65 % de victoires en s'y tenant. Le balayage va maintenant jusqu'à 120°.
+3. **Le pas de côté.** Collé dans son dos, un pas de côté par seconde remettait le compte de la volte à zéro : débutant 39 % au lieu de 3. Sous l'armure, le compte ne repart plus.
+
+### 4. Image, son et vitesse
+
+Mesuré sur la RTX 4080, à 28 ennemis : image médiane en 2,0 ms, 99 % sous 4,0 ms ; 6 images sur 2 514 dépassent 8 ms (pire : 11,9 ms). Le seuil de 8 ms est donc tenu par 99,7 % des images, pas par toutes.
+
+Chez le critique : 99 % sous 3,1 ms et 3 images sur 3 515 au-delà de 8 ms, dont une à 40 ms, de cause inconnue.
+
+Du bouton à l'image : 4 à 10 ms en médiane, 18 au pire. Le tout premier geste, qui ouvre le son, a pris 45 ms ici et jusqu'à 125 ms chez le critique.
+
+Contrastes en niveaux de gris : fils 5,5:1 (seuil 4,5), silhouettes 3,2:1 et danger 3,5:1 (seuil 3), Alma sous la volte 4,6:1 (2,8 avant correction). Au plus 3 éclairs par seconde, plafonnés par le code.
+
+Captures regardées en couleur et en gris, à 1 280×720 et 390×844.
+
+### 5. Ce qui n'est ni vérifié ni tenu
+
+- **Personne n'a joué.** Ni le plaisir, ni la nervosité, ni la difficulté ne sont connus. Le robot débutant gagne 2,4 % des combats : c'est le point le plus fragile.
+- **Le son n'a jamais été entendu.** Seuls ses niveaux ont été calculés. La voix « Maman ? » peut faire rire.
+- **Aucune manette n'a été branchée.** Les épreuves utilisent une manette simulée.
+- **Chromium seulement, sur une RTX 4080.** Ni carte intégrée, ni Firefox, ni Safari.
+- **La foule autour du Prélat forme une masse sombre**, et sa silhouette dépasse encore un peu de l'écran contre un mur latéral.
+- **Sans WebGL2, c'est trop lent :** environ 20 ms par image en Canvas 2D, 42 sans carte graphique (mesure du lot 4, non refaite).
+- **À 390×844, le terrain ne fait que 219 px de haut.** Le jeu n'est pas prévu pour le doigt.
+- **Coups sans sortie :** 101 sur 119 663 (0,08 %) ne s'évitent qu'en réagissant plus vite que 300 ms, ruée indisponible : surtout des balayages (44) et des encensoirs (31). « Correct » en subit 2 sur 6 413.
+- **Un abri reste ouvert.** Sortir de son dos juste avant 1,2 s, puis y revenir : le robot gagne 81 % contre 71, et 41 contre 2 en débutant. Un humain y arrivera sans doute, ce n'est pas mesuré. Le correctif essayé (un compte qui redescend) rendait le jeu normal trop dur. À régler avant tout équilibrage.
+
+### 6. Lot 5 : l'épreuve, côté PDG
+
+Une manette et quatre personnes qui n'ont jamais vu le jeu. Dix minutes chacune, sans explication.
+
+- **Une seconde.** Sur une image vue une seconde, dire si le Prélat va prendre les six balles : juste huit fois sur dix.
+- **Sans explication.** À la huitième minute, pour trois joueurs sur cinq, la moitié des salves allument trois crans sur une même cible.
+- **D'instinct.** L'aperçu sert dans au moins 30 % des rappels, tenu moins de 600 ms en médiane. L'écran de fin donne ces chiffres.
+- **Encore.** A-t-on envie de relancer ?
+- **Cinq secondes sans son**, montrées à quelqu'un qui ne connaît pas le jeu : dit-il que les balles reviennent ? Aucune capture fixe ne le prouve.
+- **Le pas de côté.** Dix combats à mi-distance dans son dos avec un pas de côté par seconde, puis dix en jouant normalement : comparer.
+- **Perdre.** Le robot débutant gagne 2 fois sur 100. Perdre souvent au début reste-t-il plaisant ?
+- **Trois variantes** à essayer dans le panneau F1 : rappel automatique barillet vide, rayon du plomb blanc (100, 120, 150), retours qui suivent Alma ou non.
+- **La difficulté** : noter qui bat le Prélat, en combien d'essais, et ce qui les tue.
+
+### 7. À trancher par le PDG
+
+- **Le protocole d'équilibrage.** `CLAUDE.md` demande 20 points de victoires entre « immobile » et « panique ». Les deux perdent toujours. Proposition du critique : « panique » survit au moins 1,5 fois plus longtemps (mesuré : 30 s contre 54 s, soit 1,8 fois).
+- **La difficulté, après le lot 5.** Si le Prélat est trop dur à la manette, sa vie se règle dans le panneau F1 (4 200 par défaut). On ne change rien avant d'avoir vu jouer.
+
+### 8. Ce qu'on a appris
+
+- **Chaque correctif d'un boss ouvre un abri ailleurs.** Trois de suite ici : le centre, le flanc, le pas de côté. Les robots prévus ne les voyaient pas. Il a fallu que le critique en écrive de nouveaux, faits pour tricher.
+- **« Évitable à 100 % » coûte cher sur la fin.** Les derniers cas demandent d'allonger des annonces, donc d'adoucir le combat pour tout le monde.
+
+---
+
 ## 28 décembre 2026 — Le PDG choisit LE SEPTIÈME COUP
 
 **Décision du PDG.** Le jeu unique du studio, candidat au GOTY 2027, est **LE SEPTIÈME COUP**. Source : `dossier_selection.pdf`, pages 1, 2, 3 et 8.
