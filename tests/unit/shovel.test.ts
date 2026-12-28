@@ -34,6 +34,11 @@ describe('le coup de pelle', () => {
     const r = run(emptyGame(), ms(1500) + 2, (i) => ({ shovel: i % 10 === 0 }));
     expect(count(r.events, 'swing')).toBe(2);
   });
+  it('pressée pendant sa recharge, répond aussitôt ; juste avant la fin, l’appui attend et part', () => {
+    const r = run(emptyGame(), ms(1500), (i) => ({ shovel: i === 0 || i === 20 || i === ms(1500) - 3 }));
+    expect([count(r.events, 'gestureDry'), count(r.events, 'swing')]).toEqual([1, 1]);
+    expect(count(run(r.state, 6).events, 'swing')).toBe(1);
+  });
   it('renvoie une braise dans la direction visée, qui brûle pour 2 B', () => {
     const s = emptyGame();
     const e = statue(s, 'thurifer', 700, 360);

@@ -27,6 +27,10 @@ const remember = (s: GameState, input: Input, t: Tuning, ev: GameEvent[]): void 
   a.recallBuffer = input.recall ? keep : Math.max(0, a.recallBuffer - fade);
   // Barillet vide : le clic sec répond à l'appui, sans attendre la cadence de tir.
   if (input.fire && !a.fireHeld && !s.balls.some((b) => b.state === 'chamber')) ev.push({ type: 'dryFire', x: a.x, y: a.y });
+  // Geste encore en recharge quand la mémoire de l'appui s'éteindra : il répond quand même.
+  if (input.shovel && !t.cards.some((c) => c.trigger === 'press' && (s.cards[c.id]?.wait ?? 0) <= keep)) {
+    ev.push({ type: 'gestureDry', x: a.x, y: a.y });
+  }
   a.fireBuffer = input.fire && !a.fireHeld ? keep : Math.max(0, a.fireBuffer - fade);
   a.fireHeld = input.fire;
 };

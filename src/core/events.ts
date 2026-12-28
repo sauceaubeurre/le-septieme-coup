@@ -23,6 +23,8 @@ export type GameEvent =
   | ({ type: 'strike'; enemy: number; attack: Attack } & At)
   | ({ type: 'dash'; dx: number; dy: number } & At)
   | ({ type: 'hurt'; hp: number } & At)
+  /** Le geste demandé pendant sa recharge. */
+  | ({ type: 'gestureDry' } & At)
   /** Le coup de pelle, ce qu'il repousse et ce qu'il renvoie. */
   | ({ type: 'swing'; angle: number } & At)
   | ({ type: 'shove'; enemy: number; damage: number } & At)
