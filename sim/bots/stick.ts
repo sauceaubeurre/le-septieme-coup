@@ -21,13 +21,14 @@ const spot = ({ t }: Scene, boss: Enemy, r: number, off: number): Goal => {
   };
 };
 
-/** Angle depuis le regard : dans le dos, sorti devant dès 30 pas comptés, jamais quand le balayage tombe. */
+/**
+ * Angle depuis le regard : dans le dos, plus loin derrière dès qu'il voit le balayage, couronné ou non. Il ne
+ * lit rien que l'écran ne montre : la volte, il en sort quand il la voit s'annoncer (dodge.ts).
+ */
 const dance = ({ p }: Scene, boss: Enemy): number => {
-  const tele = boss.attack === 'sweep' && boss.phase === 'tele';
-  const act = boss.attack === 'sweep' && boss.phase === 'act';
-  const striking = act || (tele && boss.time > boss.duration - 14);
-  const deg = boss.behind > 30 && !striking ? 75 : act || (tele && boss.time >= p.reaction) ? 150 : 135;
-  return (deg * Math.PI) / 180;
+  const sweeping = boss.attack === 'sweep' || boss.attack === 'burst';
+  const seen = sweeping && (boss.phase === 'act' || (boss.phase === 'tele' && boss.time >= p.reaction));
+  return ((seen ? 150 : 135) * Math.PI) / 180;
 };
 
 /** Une onde que le robot a vue venir : il se loge au centre. */

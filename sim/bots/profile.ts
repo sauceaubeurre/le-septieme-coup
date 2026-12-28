@@ -18,7 +18,7 @@ export interface Profile {
   flank: boolean;
   /** Le joueur ordinaire, qui garde en plus le Prélat entre 100 et 115 degrés de son regard. */
   band: boolean;
-  /** Il compte ses pas dans le dos et en sort avant que la volte s'arme ; il y retourne pour le balayage. */
+  /** Il cherche son dos et ne le quitte que sur une annonce : la volte, le balayage. */
   dance: boolean;
   // Milestone 2.
   /** Se sert de la pelle : braise qui arrive, coup qui s'annonce, ennemi qui traîne à portée. */

@@ -8,12 +8,12 @@ import { variantOf } from './rows.ts';
 import { find } from './summary.ts';
 import type { Stats } from './summary.ts';
 
-const HEAD = ['Robot', 'Victoires %', 'Durée (victoire) s', 'Durée (tous) s', '7e', 'Coups/min', 'Dégâts/s Prélat',
+const HEAD = ['Robot', 'Victoires %', 'Sans dégât %', 'Durée (victoire) s', 'Durée (tous) s', '7e', 'Coups/min', 'Dégâts/s Prélat',
   'Pelles', 'Braises renvoyées', 'Frôlements', 'Clous', 'Cloches', 'Relevés', 'Soins', 'Nuages', 'Plomb refroidi', 'Gerbes',
   'Gardes tués', 'Train parti %', 'Phase 2 %', 'Phase 3 %'];
 const cells = (s: Stats): string[] => {
   const c = s.m2.counts;
-  return [label(s), n(s.wins), n(s.medianWin, 0), n(s.medianAll, 0), n(s.sevens), n(s.hitsPerMinute), n(s.bossDps, 0),
+  return [label(s), n(s.wins), n(s.clean), n(s.medianWin, 0), n(s.medianAll, 0), n(s.sevens), n(s.hitsPerMinute), n(s.bossDps, 0),
     n(c.swings), n(c.reflects, 2), n(c.grazes), n(c.heals, 2), n(c.tolls), n(c.raised), n(c.mends, 2), n(c.clouds), n(c.chills),
     n(c.bursts), n(c.guardKills), n(100 * c.departed), n(s.m2.stage2, 0), n(s.m2.stage3, 0)];
 };

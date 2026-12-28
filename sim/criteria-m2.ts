@@ -7,6 +7,8 @@ import type { Stats } from './summary.ts';
 /** Sorte retirée : le nom, puis la variante qui la retire. */
 const ENEMIES: [string, string][] = [['pénitent', 'noPenitent'], ['blindé', 'noShield'], ['duelliste', 'noDuelist'],
   ['Sonneur', 'noRinger'], ['Thuriféraire', 'noThurifer']];
+/** Les points que chaque marche de l'échelle doit gagner (CLAUDE.md, protocole 1). */
+const STEP = 20;
 /** Un écart moindre, sur 2 000 combats, ne dit rien : deux fois l'erreur type, à peu près. */
 const NOISE = 3;
 
@@ -16,6 +18,8 @@ const ladder = (all: readonly Stats[]): Criterion[] => {
   if (!idle || !panic || !novice || !average || !expert) return [];
   const ratio = panic.medianAll / idle.medianAll;
   const steps = [novice.wins - panic.wins, average.wins - novice.wins, expert.wins - average.wins];
+  // Au plafond (« correct » au-dessus de 80 %), la dernière marche se juge sur les victoires sans dégât.
+  const capped = average.wins > 100 - STEP;
   return [
     {
       name: '« Panique » survit 1,5 fois plus longtemps qu’« immobile »', threshold: '1,5',
@@ -23,8 +27,13 @@ const ladder = (all: readonly Stats[]): Criterion[] => {
     },
     {
       name: 'Puis 20 points de victoires à chaque marche', threshold: 'panique, débutant, correct, expert',
-      result: `${[panic, novice, average, expert].map((s) => n(s.wins)).join(' / ')} %`, met: steps.every((v) => v >= 20),
+      result: `${[panic, novice, average, expert].map((s) => n(s.wins)).join(' / ')} %`,
+      met: steps.slice(0, capped ? 2 : 3).every((v) => v >= STEP),
     },
+    ...(capped ? [{
+      name: 'Au plafond : 20 points de victoires sans dégât', threshold: 'de « correct » à « expert »',
+      result: `${n(average.clean)} puis ${n(expert.clean)} %`, met: expert.clean - average.clean >= STEP,
+    }] : []),
   ];
 };
 

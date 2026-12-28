@@ -8,6 +8,8 @@ import type { Row } from './rows.ts';
 
 export interface Stats {
   row: Row; fights: number; wins: number; medianWin: number | null; medianAll: number;
+  /** Combats gagnés sans un seul coup reçu, en %. */
+  clean: number;
   sevens: number; hitsPerMinute: number; red: number; bossDps: number; timeouts: number;
   m2: M2Stats;
   fairness?: Fairness;
@@ -22,6 +24,7 @@ export const summarize = (row: Row, list: readonly Outcome[]): Stats => {
     row,
     fights: list.length,
     wins: 100 * mean(list.map((r) => +r.won)),
+    clean: 100 * mean(list.map((r) => +(r.won && r.hits === 0))),
     medianWin: median(list.filter((r) => r.won).map((r) => r.seconds)),
     medianAll: median(list.map((r) => r.seconds)) ?? 0,
     sevens: mean(list.map((r) => r.sevens)),

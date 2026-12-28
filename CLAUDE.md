@@ -60,7 +60,7 @@ Commandes : `npm run play` (lance le jeu et ouvre le navigateur), `npm run dev`,
 
 Chaque arme, mutation, talent ou ennemi passe ces cinq tests avant d'entrer dans le jeu. Mesures sur 2 000 combats par ligne, à graines fixes.
 
-1. **Échelle de bots** : immobile, panique (gestes au hasard), correct (réagit en 300 ms), expert (réagit en 150 ms). « Panique » survit au moins 1,5 fois plus longtemps qu'« immobile » ; au-delà, chaque marche gagne au moins 20 points de victoires sur la précédente. Sinon, l'adresse du joueur ne compte pas.
+1. **Échelle de bots** : immobile, panique (gestes au hasard), correct (réagit en 300 ms), expert (réagit en 150 ms). « Panique » survit au moins 1,5 fois plus longtemps qu'« immobile » ; au-delà, chaque marche gagne au moins 20 points de victoires sur la précédente. Sinon, l'adresse du joueur ne compte pas. **Au plafond** (quand « correct » dépasse 80 % de victoires, 20 points de plus sont impossibles), la marche « correct » → « expert » se juge sur les **victoires sans dégât**, au même seuil de 20 points. Au Milestone 2 : 115 combats sur 2 000 pour « correct » (5,8 %), 1 027 pour « expert » (51,4 %).
 2. **Témoin** : on refait la mesure sans l'élément. Si rien ne bouge, il est décoratif et on le retire.
 3. **Diversité** : aucun talent ni objet dans plus de 60 % des victoires, ni dans moins de 5 %. Au moins huit builds différents battent le dernier boss.
 4. **Montée en puissance** : en fin de partie, on inflige au moins vingt fois plus de dégâts par seconde qu'au début, sans que le meilleur build dépasse trois fois le build médian.
