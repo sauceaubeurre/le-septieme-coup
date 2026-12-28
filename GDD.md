@@ -256,6 +256,7 @@ Les fiches (§ 8) s'appliquent au geste et au frôlement, dans l'ordre où Alma 
 | Pendant le gel de 100 ms | Toute la simulation s'arrête 6 pas. Les entrées restent en mémoire. Un seul gel par salve |
 | Deux cibles atteignent six crans dans la même salve | Un gel, puis deux Septièmes Coups à 100 ms d'écart |
 | Alma et le boss meurent au même pas | Victoire |
+| Le train repart à 150 s | Il prévient 20 s avant et se met en branle au fond. À 150 s, le combat est perdu, sauf si le Prélat est déjà tombé |
 | Pelle sur une braise | Elle repart dans la direction visée à 600 px/s et brûle pour 2 B le premier qu'elle touche. Un bouclier de face l'arrête |
 | Ennemi que la cloche relève | Il ne bouge pas pendant 600 ms. Tout peut le toucher |
 
@@ -661,15 +662,15 @@ Les cinq premiers vivent à Croix-Basse. Limier, Contrôleur et Pleureuse arrive
 
 **Le mélange de base** vient du dossier : des rangs blindés, qui obligent à se placer, et des duellistes, qui empêchent d'attendre.
 
-**Le Sonneur** (16 px de rayon) reste entre 260 et 430 px d'Alma. Sa première cloche sonne à 3 s, puis toutes les 6 s, et relève jusqu'à trois pénitents : sur les tombes les plus récentes à plus de 200 px d'Alma, sinon autour de lui. Jamais au-delà du plafond de la foule. Une balle ou la pelle qui coupe sa cloche la reporte de 4 s. Un seul à la fois. Il ne compte pas parmi les quatre attaquants.
+**Le Sonneur** (16 px de rayon) reste entre 260 et 430 px d'Alma. Sa première cloche sonne à 3 s, puis toutes les 6 s, et relève jusqu'à trois pénitents : sur les tombes les plus récentes à plus de 200 px d'Alma, sinon autour de lui. Jamais au-delà du plafond de la foule. **Menée au bout, la cloche rend 150 PV au Prélat.** Une balle ou la pelle qui la coupe la reporte de 4 s. Un seul à la fois. Il ne compte pas parmi les quatre attaquants.
 
-**Le Thuriféraire** (15 px) va vers le milieu du plomb planté, sans jamais approcher Alma à moins de 170 px ; sans plomb, il rôde à 260 px. Il jette sa braise toutes les 2,5 s, à 430 px au plus : 200 px/s (plus lente qu'Alma), 9 px de rayon, visée là où elle va, éteinte après 4 s. Deux au plus.
+**Le Thuriféraire** (15 px) va vers le milieu du plomb planté, sans jamais approcher Alma à moins de 170 px ; sans plomb, il rôde à 260 px. Il jette sa braise toutes les 2,5 s, à 430 px au plus : 200 px/s (plus lente qu'Alma), 9 px de rayon, visée là où elle va, éteinte après 4 s. **Toutes les 2,5 s aussi, il jette un nuage d'encens au milieu du plomb planté,** de n'importe où : le nuage tombe après 500 ms, fume 3 s et refroidit comme lui, à 90 px. Deux au plus.
 
 ### Le Prélat de fer — Croix-Basse
 
 L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'il avait béni.
 
-**4 200 points de vie au Milestone 1**, contre une Alma sans talent. Environ 8 000 dans une vraie partie, où elle arrive avec six améliorations.
+**4 200 points de vie au Milestone 1, 3 500 au Milestone 2** (phases, escorte et cloche comprises), contre une Alma sans talent. Environ 8 000 dans une vraie partie, où elle arrive avec six améliorations.
 
 | Attaque | Quand | Annonce | Effet | L'ouverture |
 |---|---|---|---|---|
@@ -683,7 +684,7 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 - **Pendant une attaque et 500 ms après, il ne pivote plus.** C'est l'ouverture normale.
 - **Il souffle** 1 s entre deux attaques, 300 ms seulement si Alma est à plus de 200 px. Sans cela, rester loin gagne plus que le contact.
 - **Il n'est jamais étourdi** par l'aller.
-- **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite. Chaque charge suivante revise et s'annonce 600 ms ; un mur rompt la série et le sonne. Les deux blindés entrent à ses côtés, une seule fois, et restent près de lui tant qu'Alma est à plus de 120 px d'eux. Chaque phase neuve appelle aussitôt une charge.
+- **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite. Chaque charge suivante revise et s'annonce 600 ms ; un mur rompt la série et le sonne. Les deux blindés entrent à ses côtés, une seule fois, et restent près de lui tant qu'Alma est à plus de 120 px d'eux ; **tant que l'un d'eux vit, le Prélat n'encaisse que la moitié.** Si la foule est au plafond, ce sont deux pénitents proches de lui qui revêtent l'armure. **Au dernier tiers, chaque série finie fait cracher la corolle :** annoncées 500 ms, huit braises partent en rond, la première droit sur Alma. La pelle peut les lui renvoyer. Chaque phase neuve appelle aussitôt une charge.
 
 **Le geste des vidéos.** Tire-lui dessus de face : les six balles se plantent dans son bouclier. Traverse-le d'une ruée et rappelle. Elles lui passent toutes au travers. Dans notre calcul, ne jouer que cela gagne au mieux 46 % des combats, contre 80 % en le contournant, mais déclenche presque deux fois plus de Septièmes Coups. C'est spectaculaire et risqué, sans être obligatoire.
 

@@ -8,6 +8,7 @@ export const en: Strings = {
   resume: 'Esc or Start to resume',
   won: 'The Prelate has fallen',
   lost: 'The lid closes',
+  missed: 'The train leaves without you',
   again: 'Click, press Space or A to play again',
   howTitle: 'How it works',
   how: [
@@ -17,6 +18,7 @@ export const en: Strings = {
     'Six returns into one target: the Seventh Shot.',
     'The shovel throws the crowd back and returns embers.',
     'Dash at the last moment to graze: three grazes pull out a nail.',
+    'The Prelate must fall before the train leaves: 2 min 30.',
   ],
   controlsTitle: 'Controls',
   controls: [

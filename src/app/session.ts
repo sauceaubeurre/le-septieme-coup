@@ -6,6 +6,8 @@ export interface Stats {
   salvos: number; previewed: number; holds: number[]; goodSalvos: number; devices: string[];
   /** Combats lancés depuis l'ouverture de la page, frôlements et clous arrachés. */
   attempt: number; nearMisses: number; heals: number;
+  /** Le train est parti avant la chute du Prélat. */
+  missed: boolean;
 }
 
 /** En dessous de 150 ms, l'appui est un rappel direct : il ne compte pas comme un aperçu. */
@@ -16,7 +18,7 @@ export const createSession = (seed: number, initial: Tuning, attempt = 1) => {
   let state = createGame(seed, tuning);
   let previous = state;
   const recording: Recording = { version: 2, seed, tuning: structuredClone(initial), changes: [], frames: [] };
-  const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [], attempt, nearMisses: 0, heals: 0 };
+  const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [], attempt, nearMisses: 0, heals: 0, missed: false };
   let held = 0;
   let lastHold = 0;
   let sinceRelease = 1000;
@@ -56,6 +58,7 @@ export const createSession = (seed: number, initial: Tuning, attempt = 1) => {
         if (e.type === 'salvoEnd' && e.best >= 3) stats.goodSalvos++;
         if (e.type === 'nearMiss') stats.nearMisses++;
         if (e.type === 'heal') stats.heals++;
+        if (e.type === 'departed') stats.missed = true;
       }
       return result.events;
     },

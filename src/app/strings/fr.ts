@@ -6,6 +6,7 @@ export const fr = {
   resume: 'Échap ou Start pour reprendre',
   won: 'Le Prélat est tombé',
   lost: 'Le couvercle se ferme',
+  missed: 'Le train repart sans toi',
   again: 'Clique, appuie sur Espace ou sur A pour rejouer',
   howTitle: 'La règle du jeu',
   how: [
@@ -15,6 +16,7 @@ export const fr = {
     'Six retours sur la même cible : le Septième Coup.',
     'La pelle repousse la foule et renvoie les braises.',
     'Rue au dernier moment pour frôler : trois frôlements arrachent un clou.',
+    'Le Prélat doit tomber avant que le train reparte : 2 min 30.',
   ],
   controlsTitle: 'Commandes',
   controls: [
