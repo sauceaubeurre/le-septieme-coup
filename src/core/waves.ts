@@ -7,17 +7,10 @@ import { spawnEnemy } from './spawn.ts';
 import type { Tuning } from './tuning.ts';
 import type { MinionKind, GameState } from './types.ts';
 
+/** Les premiers, déjà en rangs à l'entrée. */
 export const spawnOpening = (s: GameState, t: Tuning): void => {
-  for (let i = 0; i < 8; i++) spawnEnemy(s, t, 'penitent', 1020 + (i % 2) * 60, 150 + (i >> 1) * 140);
+  t.waves.opening.forEach((kind, i) => spawnEnemy(s, t, kind, 1020 + (i % 2) * 60, 150 + (i >> 1) * 140));
 };
-
-/** Quatre vagues qui tournent : duellistes, encensoir, cloche, rangs blindés. */
-const WAVES: readonly (readonly MinionKind[])[] = [
-  ['penitent', 'penitent', 'penitent', 'penitent', 'duelist'],
-  ['shield', 'thurifer', 'penitent', 'shield'],
-  ['penitent', 'penitent', 'penitent', 'ringer', 'duelist'],
-  ['shield', 'penitent', 'penitent', 'shield'],
-];
 
 /** Un seul Sonneur et deux Thuriféraires à la fois : au-delà, un pénitent prend leur place. */
 const allowed = (s: GameState, t: Tuning, kind: MinionKind): MinionKind => {
@@ -33,7 +26,7 @@ export const updateWaves = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   const hurried = t.rules.whistle && s.clock >= w.whistleAt;
   if (hurried && s.clock === w.whistleAt) ev.push({ type: 'whistle' });
   if (s.clock % (hurried ? w.whistleInterval : w.interval) !== 0) return;
-  const list = WAVES[s.wave++ % WAVES.length]!;
+  const list = w.list[s.wave++ % w.list.length]!;
   list.slice(0, Math.max(0, room(s, t))).forEach((kind, i) => {
     const right = rand(s) < 0.5;
     const y = 110 + i * 125;

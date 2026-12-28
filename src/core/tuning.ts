@@ -32,7 +32,9 @@ export interface Tuning {
   /** L'équipement porté : des fiches à cinq champs que le moteur d'effets applique. */
   cards: readonly Card[];
   waves: { interval: number; cap: number; bossAt: number; bossX: number; bossY: number; ringers: number; thurifers: number;
-    whistleAt: number; whistleInterval: number; whistleCap: number; leftX: number; rightX: number; clear: number };
+    whistleAt: number; whistleInterval: number; whistleCap: number; leftX: number; rightX: number; clear: number;
+    /** Qui attend à l'entrée, puis les vagues qui se relaient. */
+    opening: readonly MinionKind[]; list: readonly (readonly MinionKind[])[] };
 }
 
 export const DEFAULT_TUNING: Tuning = {
@@ -55,5 +57,13 @@ export const DEFAULT_TUNING: Tuning = {
   boss: PRELATE,
   cards: BASE_CARDS,
   waves: { interval: ms(9000), cap: 14, bossAt: ms(30000), bossX: 1200, bossY: 360, ringers: 1, thurifers: 2,
-    whistleAt: ms(100000), whistleInterval: ms(3000), whistleCap: 28, leftX: 30, rightX: 1250, clear: 200 },
+    whistleAt: ms(100000), whistleInterval: ms(3000), whistleCap: 28, leftX: 30, rightX: 1250, clear: 200,
+    opening: Array<MinionKind>(8).fill('penitent'),
+    // Duellistes, encensoir, cloche, rangs blindés.
+    list: [
+      ['penitent', 'penitent', 'penitent', 'penitent', 'duelist'],
+      ['shield', 'thurifer', 'penitent', 'shield'],
+      ['penitent', 'penitent', 'penitent', 'ringer', 'duelist'],
+      ['shield', 'penitent', 'penitent', 'shield'],
+    ] },
 };
