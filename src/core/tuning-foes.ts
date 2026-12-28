@@ -9,10 +9,14 @@ export interface MinionSpec {
 export interface Rush { speed: number; hit: number; lead: number; leadPerPx: number }
 /** Le Sonneur : il garde ses distances et relève les morts à la cloche. */
 export interface Ringer { near: number; far: number; first: number; every: number; retry: number; raises: number;
-  rising: number; ring: number }
+  rising: number; ring: number;
+  /** Vie rendue au Prélat par une cloche menée au bout (0 : rien). */
+  heal: number }
 /** Le Thuriféraire : il rôde près du plomb, le refroidit, et jette une braise lente. */
 export interface Thurifer { chill: number; keep: number; hold: number; range: number; first: number; every: number; retry: number;
-  speed: number; radius: number; life: number; back: number; backDamage: number }
+  speed: number; radius: number; life: number; back: number; backDamage: number;
+  /** Le nuage jeté sur le plomb planté (every à 0 : pas de nuage). */
+  cloud: { first: number; every: number; delay: number; life: number } }
 
 const BASE = { turn: 9, shielded: false, halfArc: deg(35) };
 
@@ -40,10 +44,11 @@ export const MINIONS: Record<'penitent' | 'shield' | 'duelist' | 'ringer' | 'thu
 };
 
 export const RINGER: Ringer = {
-  near: 260, far: 430, first: ms(3000), every: ms(6000), retry: ms(4000), raises: 3, rising: ms(600), ring: 52,
+  near: 260, far: 430, first: ms(3000), every: ms(6000), retry: ms(4000), raises: 3, rising: ms(600), ring: 52, heal: 150,
 };
 export const THURIFER: Thurifer = {
   chill: 90, keep: 170, hold: 260, range: 430, first: ms(1500), every: ms(2500), retry: ms(1500),
   speed: perSecond(200), radius: 9, life: ms(4000), back: perSecond(600), backDamage: 2,
+  cloud: { first: ms(1500), every: ms(2500), delay: ms(500), life: ms(3000) },
 };
 export const RUSH: Rush = { speed: perSecond(600), hit: 25, lead: 27, leadPerPx: 1 / 10 };

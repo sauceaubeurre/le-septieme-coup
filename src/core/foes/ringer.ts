@@ -7,6 +7,14 @@ import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState, Point } from '../types.ts';
 import { announce, attackCycle } from './cycle.ts';
 
+/** Une cloche menée au bout rend aussi de la vie au Prélat : la couper compte. */
+const mend = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  const boss = s.enemies.find((f) => f.kind === 'prelate' && f.hp > 0);
+  if (!boss || !t.ringer.heal || boss.hp >= boss.maxHp) return;
+  boss.hp = Math.min(boss.maxHp, boss.hp + t.ringer.heal);
+  ev.push({ type: 'mend', enemy: boss.id, by: e.id, hp: boss.hp, x: boss.x, y: boss.y });
+};
+
 /** Les morts les plus récents se relèvent d'abord ; s'il en manque, d'autres sortent autour de lui. */
 export const raise = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   const count = Math.min(t.ringer.raises, Math.max(0, room(s, t)));
@@ -37,11 +45,13 @@ export const updateRinger = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[])
   e.time++;
   if (e.cooldown > 0) e.cooldown--;
   if (e.phase !== 'walk') {
-    attackCycle(e, spec, ev, { strike: () => raise(s, e, t, ev), rest: () => spec.rest });
+    attackCycle(e, spec, ev, { strike: () => { raise(s, e, t, ev); mend(s, e, t, ev); }, rest: () => spec.rest });
     return;
   }
   keepAway(s, e, t);
-  if (e.cooldown > 0 || room(s, t) <= 0) return;
+  // Sans place pour relever ni Prélat à soigner, la cloche attend.
+  const wounded = s.enemies.some((f) => f.kind === 'prelate' && f.hp > 0 && f.hp < f.maxHp);
+  if (e.cooldown > 0 || (room(s, t) <= 0 && !(wounded && t.ringer.heal > 0))) return;
   e.cooldown = t.ringer.every;
   announce(e, 'toll', spec.tele, ev);
 };

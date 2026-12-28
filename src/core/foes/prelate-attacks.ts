@@ -37,6 +37,20 @@ const aimCharge = (s: GameState, e: Enemy, d: number, t: Tuning): void => {
   e.run = 0;
 };
 
+/** Des braises partent du bord de l'armure, en rond, la première droit sur Alma : la pelle peut les lui renvoyer. */
+export const spit = (s: GameState, e: Enemy, t: Tuning): void => {
+  const count = t.boss.burst;
+  const toAlma = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
+  for (let i = 0; i < count; i++) {
+    const angle = toAlma + (i / count) * Math.PI * 2;
+    const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
+    s.embers.push({
+      id: s.nextId++, x: e.x + ux * e.radius, y: e.y + uy * e.radius,
+      vx: ux * t.thurifer.speed, vy: uy * t.thurifer.speed, time: 0, returned: false,
+    });
+  }
+};
+
 /** Les charges enchaînées revisent, avec leur propre annonce. */
 export const chargeAgain = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   aimCharge(s, e, dist(e.x, e.y, s.alma.x, s.alma.y), t);

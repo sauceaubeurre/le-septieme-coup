@@ -7,7 +7,8 @@ const GRAVES = 9;
 
 export const damageEnemy = (s: GameState, e: Enemy, amount: number, ev: GameEvent[]): void => {
   const alive = e.hp > 0;
-  e.hp -= amount;
+  // Gardé par son escorte, le Prélat n'encaisse qu'une part.
+  e.hp -= e.share < 1 ? Math.max(1, Math.round(amount * e.share)) : amount;
   if (!alive || e.hp > 0) return;
   if (e.kind === 'prelate') s.bossDown = true;
   if (e.kind === 'penitent') s.graves = [...s.graves, { x: e.x, y: e.y }].slice(-GRAVES);

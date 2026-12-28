@@ -40,5 +40,12 @@ export type GameEvent =
   | { type: 'overflow' }
   | { type: 'salvoEnd'; balls: number; best: number }
   | { type: 'whistle' }
+  /** Le train prévient qu'il va repartir, puis part : le combat est perdu. */
+  | { type: 'departing'; steps: number }
+  | { type: 'departed' }
+  /** La cloche menée au bout rend de la vie au Prélat. */
+  | ({ type: 'mend'; enemy: number; by: number; hp: number } & At)
+  /** Un encensoir jette son nuage : il tombera là. */
+  | ({ type: 'cloud'; enemy: number; steps: number } & At)
   | { type: 'won' }
   | { type: 'lost' };

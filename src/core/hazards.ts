@@ -17,4 +17,7 @@ export const updateHazards = (s: GameState, t: Tuning, ev: GameEvent[]): void =>
     blow(s, t, ev, (x, y) => Math.abs(dist(x, y, g.x, g.y) - g.r) <= half);
   }
   s.rings = s.rings.filter((g) => g.r <= t.boss.ring.max);
+  // Les nuages d'encens ne blessent pas : ils vieillissent ici.
+  for (const c of s.clouds) c.time++;
+  s.clouds = s.clouds.filter((c) => c.time < c.delay + c.life);
 };

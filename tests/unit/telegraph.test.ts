@@ -10,7 +10,7 @@ const short: string[] = [];
 const early: string[] = [];
 let zones = 0;
 
-/** Huit combats du robot « correct » : assez pour voir les neuf attaques. */
+/** Huit combats du robot « correct » : assez pour voir les dix attaques. */
 const watch = (seed: number): void => {
   let state = createGame(seed, T);
   const bot = createBot(profile('average'), seed, T);
@@ -43,7 +43,7 @@ const watch = (seed: number): void => {
 describe('les annonces', () => {
   it('au moins 400 ms avant chaque coup, et jamais un coup plus tôt qu’annoncé', () => {
     for (let seed = 1; seed <= 8; seed++) watch(seed);
-    expect([...seen].sort()).toEqual(['censer', 'charge', 'ember', 'rush', 'spin', 'sweep', 'thrust', 'toll', 'wave']);
+    expect([...seen].sort()).toEqual(['burst', 'censer', 'charge', 'ember', 'rush', 'spin', 'sweep', 'thrust', 'toll', 'wave']);
     expect(zones).toBeGreaterThan(0);
     expect(short).toEqual([]);
     expect(early).toEqual([]);

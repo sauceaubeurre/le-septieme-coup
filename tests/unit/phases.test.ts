@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TUNING as T, ms, NO_INPUT, step } from '../../src/core/index.ts';
 import type { GameEvent, GameState } from '../../src/core/index.ts';
-import { emptyGame, statue } from './helpers.ts';
+import { damageEnemy } from '../../src/core/damage.ts';
+import { count, emptyGame, statue } from './helpers.ts';
 
 /** Le Prélat libre, à 400 px d'Alma invulnérable, avec la part de vie donnée. */
 const boss = (part: number): GameState => {
@@ -48,10 +49,28 @@ describe('les phases du Prélat', () => {
     const strikes = r.events.slice(first).filter((e) => e.type === 'strike' && e.attack === 'charge');
     expect(strikes.length).toBeGreaterThanOrEqual(3);
   });
-  it('contre un mur, la série s’arrête et il reste sonné', () => {
+  it('contre un mur, la série s’arrête et il reste sonné, puis la corolle crache', () => {
     const s = boss(0.3);
     Object.assign(s.enemies[0]!, { x: 120, stage: 3, open: 1e9, phase: 'tele', attack: 'charge', time: 0, duration: 2, chain: 2, facing: Math.PI });
     const r = live(s, 30);
-    expect(r.s.enemies[0]).toMatchObject({ chain: 0, phase: 'rec', duration: T.boss.charge.stunned });
+    expect(r.s.enemies[0]).toMatchObject({ chain: 0, phase: 'tele', attack: 'burst', duration: T.boss.charge.stunned });
+    expect(count(live(r.s, T.boss.charge.stunned).events, 'strike')).toBeGreaterThan(0);
+  });
+  it('la gerbe part en rond, huit braises du bord de l’armure', () => {
+    const s = boss(0.3);
+    Object.assign(s.enemies[0]!, { stage: 3, open: 1e9, phase: 'tele', attack: 'burst', time: 0, duration: 1 });
+    const r = live(s, 3);
+    expect(r.s.embers).toHaveLength(T.boss.burst);
+  });
+  it('tant qu’un blindé d’escorte vit, le Prélat n’encaisse que la moitié', () => {
+    const r = live(boss(0.6), 5);
+    const [prelate, first, second] = r.s.enemies;
+    expect(prelate!.share).toBe(T.boss.guardShare);
+    const before = prelate!.hp;
+    damageEnemy(r.s, prelate!, 100, []);
+    expect(prelate!.hp).toBe(before - 50);
+    first!.hp = 0;
+    second!.hp = 0;
+    expect(live(r.s, 1).s.enemies.find((e) => e.kind === 'prelate')!.share).toBe(1);
   });
 });

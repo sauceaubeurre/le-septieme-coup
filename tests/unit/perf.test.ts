@@ -5,8 +5,11 @@ import type { GameState } from '../../src/core/index.ts';
 import { emptyGame, plant, statue } from './helpers.ts';
 
 /** 28 ennemis vivants et éveillés (un Prélat et les cinq autres à parts égales), six balles plantées, douze braises. */
+/** La scène a déjà son Prélat : les vagues n'en font pas entrer un second. */
+const T1 = { ...T, waves: { ...T.waves, bossAt: 1e9 } };
+
 const crowded = (): GameState => {
-  const s = emptyGame();
+  const s = emptyGame(T1);
   statue(s, 'prelate', 900, 360).stun = 0;
   for (let i = 0; i < 27; i++) {
     const kind = (['penitent', 'shield', 'duelist', 'ringer', 'thurifer'] as const)[i % 5]!;
@@ -36,12 +39,12 @@ describe('temps de calcul dans la scène la plus chargée', () => {
     let salvos = 0;
     const steps = time(3000, (i) => {
       s.alma.hurtInvuln = 1e9;
-      const r = step(s, { ...NO_INPUT, moveY: i % 120 < 60 ? 1 : -1, fire: true, recall: i % 60 === 0, aim: i / 20 }, T);
+      const r = step(s, { ...NO_INPUT, moveY: i % 120 < 60 ? 1 : -1, fire: true, recall: i % 60 === 0, aim: i / 20 }, T1);
       s = r.state;
       salvos += r.events.filter((e) => e.type === 'recall').length;
     });
     const loaded = crowded();
-    const previews = time(3000, () => void previewRecall(loaded, T));
+    const previews = time(3000, () => void previewRecall(loaded, T1));
     console.log(`pas : médiane ${percentile(steps, 0.5).toFixed(3)} ms, 99 % ${percentile(steps, 0.99).toFixed(3)} ms, ` +
       `pire ${steps.at(-1)!.toFixed(2)} ms ; aperçu : médiane ${percentile(previews, 0.5).toFixed(3)} ms, ` +
       `99 % ${percentile(previews, 0.99).toFixed(3)} ms ; ${s.enemies.length} ennemis, ${salvos} salves`);

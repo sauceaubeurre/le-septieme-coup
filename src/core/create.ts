@@ -18,7 +18,7 @@ export const createGame = (seed: number, t: Tuning): GameState => {
       ghost: 0, ghostX: 0, ghostY: 0, ghostVx: 0, ghostVy: 0, brushed: false,
     },
     balls: Array.from({ length: t.ball.count }, (_, i) => newBall(i)),
-    enemies: [], salvo: null, zones: [], rings: [], embers: [], graves: [], cards: {},
+    enemies: [], salvo: null, zones: [], rings: [], embers: [], clouds: [], graves: [], cards: {},
     freeze: 0, nextId: 1, shots: 0, wave: 0, bossDown: false, effects: 0,
   };
   spawnOpening(s, t);

@@ -5,7 +5,8 @@ import { angleDiff, clamp, dist } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState } from '../types.ts';
 import { updateStage } from './phases.ts';
-import { announcePrelate, chargeAgain, spinWindup } from './prelate-attacks.ts';
+import { announce } from './cycle.ts';
+import { announcePrelate, chargeAgain, spinWindup, spit } from './prelate-attacks.ts';
 import { threatens } from './threat.ts';
 
 /** Vrai si la charge va dans un mur ; en le longeant, elle continue. */
@@ -34,11 +35,18 @@ const charge = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
     return;
   }
   e.chain = 0;
+  // Au dernier tiers, chaque série finie fait cracher la corolle : annoncé, et il reste planté là.
+  if (e.stage === 3 && p.burst > 0) return announce(e, 'burst', wall ? p.charge.stunned : p.burstTele, ev);
   rest(e, wall ? p.charge.stunned : p.recover);
 };
 
 const act = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   if (e.attack === 'charge') return charge(s, e, t, ev);
+  if (e.attack === 'burst') {
+    spit(s, e, t);
+    Object.assign(e, { phase: 'walk', time: 0, rest: t.boss.rest });
+    return;
+  }
   if (e.attack === 'sweep' || e.attack === 'spin') blow(s, t, ev, (x, y) => threatens(e, x, y, 0, t));
   if (e.time >= t.boss.strike) rest(e, t.boss.recover);
 };
@@ -54,6 +62,7 @@ const count = (e: Enemy, d: number, to: number, t: Tuning): void => {
 export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   const p = t.boss;
   updateStage(s, e, t, ev);
+  e.share = s.enemies.some((f) => f.guard === e.id && f.hp > 0) ? p.guardShare : 1;
   const d = dist(e.x, e.y, s.alma.x, s.alma.y);
   const to = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
   e.time++;

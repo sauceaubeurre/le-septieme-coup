@@ -30,10 +30,23 @@ const toss = (s: GameState, e: Enemy, t: Tuning): void => {
   });
 };
 
+/** Toutes les 2,5 s, un nuage tombe au milieu du plomb planté, à distance. */
+const cense = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  const cloud = t.thurifer.cloud;
+  if (e.censing > 0) e.censing--;
+  const lead = s.balls.filter((b) => b.state === 'planted');
+  if (!cloud.every || e.censing > 0 || !lead.length) return;
+  e.censing = cloud.every;
+  const [x, y] = [mean(lead.map((b) => b.x)), mean(lead.map((b) => b.y))];
+  s.clouds.push({ x, y, time: 0, delay: cloud.delay, life: cloud.life });
+  ev.push({ type: 'cloud', enemy: e.id, steps: cloud.delay, x, y });
+};
+
 export const updateThurifer = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   const spec = t.minions.thurifer;
   e.time++;
   if (e.cooldown > 0) e.cooldown--;
+  cense(s, e, t, ev);
   if (e.phase !== 'walk') {
     attackCycle(e, spec, ev, { strike: () => toss(s, e, t), rest: () => spec.rest });
     return;

@@ -12,8 +12,10 @@ export const room = (s: GameState, t: Tuning): number => {
   return (hurried ? w.whistleCap : w.cap) - reserved - s.enemies.filter((e) => e.hp > 0).length;
 };
 
-/** Le point demandé, repoussé à 200 px d'Alma s'il en est trop près. */
-export const away = (s: GameState, t: Tuning, x: number, y: number): Point => {
+/** Le point demandé, gardé dans l'arène et repoussé à 200 px d'Alma s'il en est trop près. */
+export const away = (s: GameState, t: Tuning, wantX: number, wantY: number): Point => {
+  const x = clamp(wantX, 30, t.arena.width - 30);
+  const y = clamp(wantY, 30, t.arena.height - 30);
   const d = dist(s.alma.x, s.alma.y, x, y);
   const min = t.waves.clear;
   if (d >= min) return { x, y };

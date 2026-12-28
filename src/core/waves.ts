@@ -18,8 +18,19 @@ const allowed = (s: GameState, t: Tuning, kind: MinionKind): MinionKind => {
   return s.enemies.filter((e) => e.hp > 0 && e.kind === kind).length < most ? kind : 'penitent';
 };
 
+/** À 150 s, le train repart sans Alma, sauf si le Prélat est déjà tombé. */
+const departure = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
+  const { leaves, warning } = t.waves;
+  if (!leaves || s.bossDown) return;
+  if (s.clock === leaves - warning) ev.push({ type: 'departing', steps: warning });
+  if (s.clock !== leaves) return;
+  s.status = 'lost';
+  ev.push({ type: 'departed' }, { type: 'lost' });
+};
+
 export const updateWaves = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   const w = t.waves;
+  departure(s, t, ev);
   // Rien n'apparaît à moins de 200 px d'Alma : on passe alors de l'autre côté.
   const far = (x: number, y: number, other: number): number => (dist(s.alma.x, s.alma.y, x, y) < w.clear ? other : x);
   if (s.clock === w.bossAt) spawnEnemy(s, t, 'prelate', far(w.bossX, w.bossY, t.arena.width - w.bossX), w.bossY, ev);

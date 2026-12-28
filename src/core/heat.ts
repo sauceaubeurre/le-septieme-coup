@@ -4,9 +4,11 @@ import { dist } from './math.ts';
 import type { Tuning } from './tuning.ts';
 import type { Ball, GameState } from './types.ts';
 
-/** L'encens d'un Thuriféraire refroidit le plomb planté près de lui : il faudra s'en écarter de nouveau. */
-const chilled = (s: GameState, b: Ball, t: Tuning): boolean => b.state === 'planted' && s.enemies.some((e) =>
-  e.kind === 'thurifer' && e.hp > 0 && dist(e.x, e.y, b.x, b.y) <= t.thurifer.chill);
+/** L'encens, autour d'un Thuriféraire ou dans un nuage tombé, refroidit le plomb planté : il faudra s'en
+ * écarter de nouveau. */
+const chilled = (s: GameState, b: Ball, t: Tuning): boolean => b.state === 'planted' && (
+  s.enemies.some((e) => e.kind === 'thurifer' && e.hp > 0 && dist(e.x, e.y, b.x, b.y) <= t.thurifer.chill)
+  || s.clouds.some((c) => c.time >= c.delay && dist(c.x, c.y, b.x, b.y) <= t.thurifer.chill));
 
 export const updateHeat = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   for (const b of s.balls) {

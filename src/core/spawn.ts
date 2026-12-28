@@ -6,6 +6,7 @@ import type { Enemy, EnemyKind, GameState } from './types.ts';
 
 const firstCooldown = (kind: EnemyKind, t: Tuning): number =>
   kind === 'ringer' ? t.ringer.first : kind === 'thurifer' ? t.thurifer.first : 0;
+const firstCloud = (kind: EnemyKind, t: Tuning): number => (kind === 'thurifer' ? t.thurifer.cloud.first : 0);
 
 export const spawnEnemy = (s: GameState, t: Tuning, kind: EnemyKind, x: number, y: number, ev?: GameEvent[],
   raised = false): Enemy => {
@@ -17,7 +18,7 @@ export const spawnEnemy = (s: GameState, t: Tuning, kind: EnemyKind, x: number, 
     phase: 'walk', time: 0, duration: 0, rest: 30 + rand(s) * 60, attack: 'thrust', run: 0,
     stun: 0, immune: 0, notches: 0, notchDamage: 0, notchAge: 0,
     sevenDone: false, sevenIn: 0, sevenCooldown: 0, open: 0, behind: 0,
-    cooldown: firstCooldown(kind, t), guard: 0, stage: 1, chain: 0, forced: false,
+    cooldown: firstCooldown(kind, t), censing: firstCloud(kind, t), guard: 0, stage: 1, chain: 0, forced: false, share: 1,
     pushX: 0, pushY: 0, pushed: 0, rising: raised ? t.ringer.rising : 0,
   };
   s.enemies.push(enemy);

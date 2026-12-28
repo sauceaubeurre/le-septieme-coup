@@ -3,7 +3,7 @@ export type Status = 'play' | 'won' | 'lost';
 export type BallState = 'chamber' | 'out' | 'planted' | 'return';
 export type EnemyKind = 'penitent' | 'shield' | 'duelist' | 'ringer' | 'thurifer' | 'prelate';
 export type MinionKind = Exclude<EnemyKind, 'prelate'>;
-export type Attack = 'thrust' | 'rush' | 'sweep' | 'spin' | 'charge' | 'wave' | 'censer' | 'toll' | 'ember';
+export type Attack = 'thrust' | 'rush' | 'sweep' | 'spin' | 'charge' | 'wave' | 'censer' | 'toll' | 'ember' | 'burst';
 export type Phase = 'walk' | 'tele' | 'act' | 'rec';
 
 export interface Point { x: number; y: number }
@@ -33,10 +33,14 @@ export interface Enemy extends Point {
   open: number; behind: number;
   /** Sonneur et Thuriféraire : pas avant la prochaine cloche ou la prochaine braise. */
   cooldown: number;
+  /** Thuriféraire : pas avant le prochain nuage jeté sur le plomb. */
+  censing: number;
   /** Pénitent blindé d'escorte : le numéro du Prélat qu'il garde, sinon 0. */
   guard: number;
   /** Prélat : sa phase (1 à 3), les charges qui restent à enchaîner, et une charge imposée. */
   stage: number; chain: number; forced: boolean;
+  /** Part des dégâts encaissée : le Prélat n'en prend que la moitié tant qu'un blindé le garde. */
+  share: number;
   /** Repoussé par la pelle : déplacement par pas et pas restants. */
   pushX: number; pushY: number; pushed: number;
   /** Relevé par la cloche : pas avant d'être debout. */
@@ -49,6 +53,8 @@ export interface Salvo {
 
 export interface Zone extends Point { r: number; time: number; delay: number }
 export interface Ring extends Point { r: number }
+/** Un nuage d'encens jeté sur le plomb : il tombe après `delay` pas et fume `life` pas. */
+export interface Cloud extends Point { time: number; delay: number; life: number }
 /** La braise du Thuriféraire. Renvoyée par la pelle, elle ne blesse plus qu'eux. */
 export interface Ember extends Point { id: number; vx: number; vy: number; time: number; returned: boolean }
 /** Ce qu'une carte retient : son délai, ses usages dans le combat, et sa jauge. */
@@ -57,7 +63,7 @@ export interface CardState { wait: number; uses: number; charge: number }
 export interface GameState {
   step: number; clock: number; rng: number; status: Status;
   alma: Alma; balls: Ball[]; enemies: Enemy[]; salvo: Salvo | null; zones: Zone[]; rings: Ring[];
-  embers: Ember[]; graves: Point[]; cards: Record<string, CardState>;
+  embers: Ember[]; clouds: Cloud[]; graves: Point[]; cards: Record<string, CardState>;
   freeze: number; nextId: number; shots: number; wave: number; bossDown: boolean;
   /** Effets de cartes déjà appliqués pendant ce pas : la chaîne est bornée. */
   effects: number;

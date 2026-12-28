@@ -13,7 +13,7 @@ export const bell = (v: Voice, root: number, peak: number, decay: number) =>
 const GAS: Record<Attack, [from: number, to: number, q: number]> = {
   thrust: [2600, 4200, 7], sweep: [1100, 2500, 5], spin: [900, 2900, 5],
   charge: [700, 1900, 4], rush: [2000, 6500, 8], wave: [1500, 3000, 9], censer: [1300, 3600, 5],
-  toll: [800, 1600, 6], ember: [1200, 2400, 6],
+  toll: [800, 1600, 6], ember: [1200, 2400, 6], burst: [1200, 2400, 6],
 };
 
 export const createDangerSounds = (voices: Voices) => ({
