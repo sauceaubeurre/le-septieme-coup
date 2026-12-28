@@ -10,7 +10,7 @@ const draw = (graph: Graph): Bow => {
   const { ctx } = graph;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.Q.value = 4;
+  filter.Q.value = 2.5;
   const gain = ctx.createGain();
   gain.gain.value = 0;
   filter.connect(gain).connect(graph.dry);
@@ -56,7 +56,7 @@ export const createTension = (graph: Graph, voices: Voices) => {
     held = n;
     const note = STRING[n]!;
     bow.sources.forEach((osc, i) => osc.frequency.setTargetAtTime(note * [1, 1.006, 2][i]!, t, 0.03));
-    bow.filter.frequency.setTargetAtTime(420 + n * 260, t, 0.03);
+    bow.filter.frequency.setTargetAtTime(360 + n * 160, t, 0.03);
     bow.top.gain.setTargetAtTime(n === 6 ? 0.45 : 0, t, 0.02);
     voices.play('string', { priority: 2, length: 0.4, gap: 0.02 }, (v) => [pluck(v, note * 2, n === 6 ? 0.34 : 0.2, 0.35)]);
   };

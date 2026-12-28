@@ -21,6 +21,16 @@ const play = (v: Voice, source: AudioScheduledSourceNode, head: AudioNode, s: Sh
   return source;
 };
 
+/** La même voix, mais tout ce qu'on y branche passe par un passe-bas. */
+export const lowpass = (v: Voice, hz: number): Voice => {
+  const filter = v.ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = hz;
+  filter.Q.value = 0.6;
+  filter.connect(v.out);
+  return { ...v, out: filter };
+};
+
 export const tone = (v: Voice, s: Shape & { type?: OscillatorType }): AudioScheduledSourceNode => {
   const t = v.t + (s.delay ?? 0);
   const osc = v.ctx.createOscillator();
