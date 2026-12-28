@@ -33,7 +33,7 @@ const panel = createPanel(ui, {
   restart: () => game.next(),
   save,
   changed: (tuning) => game.setTuning(tuning),
-  settings: (next) => { Object.assign(settings, next); audio.setVoice(settings.voice); saveSettings(settings); },
+  settings: (next) => { Object.assign(settings, next); audio.setVoice(settings.voice); audio.setCues(settings.cues); saveSettings(settings); },
 });
 
 const apply = (): void => {
@@ -41,6 +41,7 @@ const apply = (): void => {
   document.title = STRINGS[settings.language].title;
   audio.setMuted(settings.muted);
   audio.setVoice(settings.voice);
+  audio.setCues(settings.cues);
   saveSettings(settings);
   game.refresh();
 };

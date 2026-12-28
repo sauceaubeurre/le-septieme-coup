@@ -54,4 +54,7 @@ export const en: Strings = {
   voice: '“Mom?” voice (trial)',
   flashes: 'Screen flashes',
   shake: 'Screen shake (0 to 1)',
+  cues: 'Penitent and duelist warnings',
+  cuesA: 'A · whistles',
+  cuesB: 'B · steam and iron',
 };

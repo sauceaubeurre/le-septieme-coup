@@ -29,6 +29,15 @@ export const createPanel = (root: HTMLElement, actions: PanelActions) => {
     input.onchange = () => { apply(input.checked); };
     row.append(` ${label}`);
   };
+  const choice = <V extends string>(label: string, value: V, options: readonly (readonly [V, string])[], apply: (v: V) => void): void => {
+    const row = box.appendChild(document.createElement('label'));
+    row.style.display = 'block';
+    row.textContent = `${label} `;
+    const input = row.appendChild(document.createElement('select'));
+    for (const [key, text] of options) input.add(new Option(text, key, false, key === value));
+    // Rendre la main au jeu : sinon les flèches changeraient le choix.
+    input.onchange = () => { apply(input.value as V); input.blur(); };
+  };
   const button = (label: string, act: () => void): void => {
     const b = box.appendChild(document.createElement('button'));
     b.textContent = label;
@@ -59,6 +68,7 @@ export const createPanel = (root: HTMLElement, actions: PanelActions) => {
         check(s[key], prefs[key], (v) => { prefs[key] = v; actions.settings({ ...prefs }); });
       }
       number(s.shake, prefs.shake, 0.25, (v) => { prefs.shake = Math.min(1, Math.max(0, v)); actions.settings({ ...prefs }); });
+      choice(s.cues, prefs.cues, [['whistle', s.cuesA], ['steam', s.cuesB]], (v) => { prefs.cues = v; actions.settings({ ...prefs }); });
       button(s.restart, () => actions.restart());
       button(s.save, () => actions.save());
       button(s.close, () => this.close());

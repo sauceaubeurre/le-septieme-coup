@@ -1,5 +1,6 @@
 // La partition : chaque ligne du journal trouve son son. Elle ne décide d'aucune règle.
 import type { GameEvent } from '../core/index.ts';
+import type { Cues } from './contracts.ts';
 import type { Graph } from './graph.ts';
 import { createDangerSounds } from './sounds-danger.ts';
 import { createFightSounds } from './sounds-fight.ts';
@@ -17,10 +18,10 @@ import { whisper } from './whisper.ts';
 const CENTRE = 640;
 const panOf = (x: number): number => Math.max(-1, Math.min(1, (x - CENTRE) / CENTRE)) * 0.7;
 
-export const createScore = (graph: Graph, voices: Voices, speaks: () => boolean) => {
+export const createScore = (graph: Graph, voices: Voices, speaks: () => boolean, cues: () => Cues) => {
   const recall = createRecallSounds(voices);
   const fight = createFightSounds(voices);
-  const danger = createDangerSounds(voices);
+  const danger = createDangerSounds(voices, cues);
   const moments = createMomentSounds(voices);
   const foes = createFoeSounds(voices);
   const gesture = createGestureSounds(voices);

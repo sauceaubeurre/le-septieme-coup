@@ -1,6 +1,9 @@
-// Le danger : le gaz qui siffle quand une lanterne change d'encre, puis le coup lui-même.
+// Le danger : le gaz qui siffle quand une lanterne change d'encre, puis le coup lui-même. Le pénitent et le
+// duelliste ont deux voix au choix (F1) : le sifflet d'origine, ou la vapeur et le fer (sounds-steam.ts).
 import type { Attack } from '../core/index.ts';
+import type { Cues } from './contracts.ts';
 import { NOTE } from './scale.ts';
+import { steamStrike, steamWarning } from './sounds-steam.ts';
 import { lowpass, noise, tone } from './synth.ts';
 import type { Voice, Voices } from './voices.ts';
 
@@ -19,11 +22,12 @@ const GAS: Record<Threat, [from: number, to: number, q: number]> = {
   ember: [380, 1100, 3], burst: [170, 1000, 1.2],
 };
 
-export const createDangerSounds = (voices: Voices) => ({
+export const createDangerSounds = (voices: Voices, cues: () => Cues) => ({
   telegraph(attack: Threat, seconds: number, pan: number): void {
     const [from, to, q] = GAS[attack];
     const rise = Math.max(0.05, seconds * 0.82);
     voices.play(`gas-${attack}`, { priority: 3, length: rise + 0.15, pan, gap: 0.09 }, (v) => {
+      if ((attack === 'thrust' || attack === 'rush') && cues() === 'steam') return steamWarning(v, attack, rise);
       // Le balayage couronné siffle comme le balayage, avec dessous un souffle de forge qui monte, et trois coups
       // de métal de plus en plus serrés : la couronne.
       if (attack === 'burst') {
@@ -55,6 +59,7 @@ export const createDangerSounds = (voices: Voices) => ({
   strike(attack: Threat, pan: number): void {
     voices.play(`strike-${attack}`, { priority: 3, length: attack === 'wave' ? 2.2 : 0.5, pan, gap: 0.07, send: 0.2 }, (v) => {
       if (attack === 'wave') return bell(v, NOTE.d3, 0.22, 1.7);
+      if ((attack === 'thrust' || attack === 'rush') && cues() === 'steam') return steamStrike(v, attack);
       const swoosh = () => noise(v, { filter: 'bandpass', from: 320, to: 1500, q: 1.4, peak: 0.55, attack: 0.05, decay: 0.22 });
       // Balayage couronné : le souffle de la masse, un « vouf » grave et cinq craquements quand les braises partent.
       if (attack === 'burst') {

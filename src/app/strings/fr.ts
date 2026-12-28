@@ -52,6 +52,9 @@ export const fr = {
   voice: 'Voix « Maman ? » (à l’essai)',
   flashes: 'Éclairs à l’écran',
   shake: 'Secousses (0 à 1)',
+  cues: 'Annonces du pénitent et du duelliste',
+  cuesA: 'A · sifflets',
+  cuesB: 'B · vapeur et fer',
 };
 
 export type Strings = typeof fr;

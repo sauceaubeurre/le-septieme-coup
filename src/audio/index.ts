@@ -1,5 +1,5 @@
 // Le son du Septième Coup, synthétisé à l'exécution. Rien ne s'entend avant le premier geste.
-import type { AudioEngine } from './contracts.ts';
+import type { AudioEngine, Cues } from './contracts.ts';
 import { createGraph } from './graph.ts';
 import { createMusic } from './music.ts';
 import { createScore } from './score.ts';
@@ -8,11 +8,11 @@ import { createVoices } from './voices.ts';
 import { createWatch } from './watch.ts';
 import { voiceWanted } from './whisper.ts';
 
-const build = (ctx: BaseAudioContext, speaks: () => boolean) => {
+const build = (ctx: BaseAudioContext, speaks: () => boolean, cues: () => Cues) => {
   const graph = createGraph(ctx);
   const voices = createVoices(graph);
   return {
-    graph, voices, ...createScore(graph, voices, speaks), tension: createTension(graph, voices), music: createMusic(graph, voices),
+    graph, voices, ...createScore(graph, voices, speaks, cues), tension: createTension(graph, voices), music: createMusic(graph, voices),
   };
 };
 
@@ -21,6 +21,7 @@ export const createAudio = (make: () => BaseAudioContext = () => new AudioContex
   let rig: ReturnType<typeof build> | null = null;
   let muted = false;
   let voice = true;
+  let cues: Cues = 'steam';
   /** La veille suit l'état même son coupé : le départ du train ne se perd pas. */
   const watch = createWatch();
   /** Un contexte suspendu empilerait les sons pour les lâcher d'un coup : on les laisse passer. */
@@ -30,7 +31,7 @@ export const createAudio = (make: () => BaseAudioContext = () => new AudioContex
     unlock() {
       if (!rig) {
         try {
-          rig = build(make(), () => voice && voiceWanted());
+          rig = build(make(), () => voice && voiceWanted(), () => cues);
         } catch {
           return; // Sans Web Audio, le jeu reste entier : tout se lit à l'écran.
         }
@@ -50,6 +51,7 @@ export const createAudio = (make: () => BaseAudioContext = () => new AudioContex
       if (rig) rig.tension(awake() ? notches : null);
     },
     setVoice(value) { voice = value; },
+    setCues(value) { cues = value; },
     setMuted(value) {
       muted = value;
       rig?.graph.mute(value);
