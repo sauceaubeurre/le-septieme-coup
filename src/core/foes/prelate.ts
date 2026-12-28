@@ -1,0 +1,59 @@
+// Le Prélat de fer : il pivote lentement, ne s'étourdit jamais, et vise là où l'on va.
+import { hurtAlma } from '../damage.ts';
+import type { GameEvent } from '../events.ts';
+import { angleDiff, clamp, dist } from '../math.ts';
+import type { Tuning } from '../tuning.ts';
+import type { Enemy, GameState } from '../types.ts';
+import { announcePrelate } from './prelate-attacks.ts';
+import { threatens } from './threat.ts';
+
+const rest = (e: Enemy, duration: number): void => {
+  e.phase = 'rec';
+  e.time = 0;
+  e.duration = duration;
+};
+
+const act = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  const p = t.boss;
+  if (e.attack === 'charge') {
+    e.x += Math.cos(e.facing) * p.charge.speed;
+    e.y += Math.sin(e.facing) * p.charge.speed;
+    e.run += p.charge.speed;
+    if (dist(e.x, e.y, s.alma.x, s.alma.y) < p.charge.hit) hurtAlma(s, t, ev);
+    const m = p.charge.wall;
+    const wall = e.x < m || e.x > t.arena.width - m || e.y < m || e.y > t.arena.height - m;
+    if (wall || e.run > p.charge.max) rest(e, wall ? p.charge.stunned : p.recover);
+    return;
+  }
+  if ((e.attack === 'sweep' || e.attack === 'spin') && threatens(e, s.alma.x, s.alma.y, 0, t)) hurtAlma(s, t, ev);
+  if (e.time >= p.strike) rest(e, p.recover);
+};
+
+export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  const p = t.boss;
+  const d = dist(e.x, e.y, s.alma.x, s.alma.y);
+  const to = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
+  e.time++;
+  e.behind = Math.abs(angleDiff(to, e.facing)) >= p.behindArc && d < p.behindRange ? e.behind + 1 : 0;
+
+  if (e.phase === 'walk') {
+    e.facing += clamp(angleDiff(to, e.facing), -p.turn, p.turn);
+    if (d > p.stopAt) {
+      e.x += ((s.alma.x - e.x) / d) * p.speed;
+      e.y += ((s.alma.y - e.y) / d) * p.speed;
+    }
+    e.rest -= d > p.farFrom ? p.rest / p.restFar : 1;
+    if (e.behind > p.behindSteps || e.rest <= 0) announcePrelate(s, e, d, t, ev);
+  } else if (e.phase === 'tele') {
+    if (e.time < e.duration) return;
+    e.phase = 'act';
+    e.time = 0;
+    if (e.attack === 'wave') s.rings.push({ x: e.x, y: e.y, r: p.radius });
+    ev.push({ type: 'strike', enemy: e.id, attack: e.attack, x: e.x, y: e.y });
+  } else if (e.phase === 'act') act(s, e, t, ev);
+  else if (e.time >= e.duration) {
+    e.phase = 'walk';
+    e.time = 0;
+    e.rest = p.rest;
+  }
+};
