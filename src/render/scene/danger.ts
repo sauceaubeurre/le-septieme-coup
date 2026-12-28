@@ -24,7 +24,7 @@ const attack = (p: Painter, e: Enemy, at: Point, f: Frame, progress: number, act
     const spec = t.minions[e.kind === 'shield' ? 'shield' : 'penitent'];
     sector(p, at, spec.reach, e.facing, spec.halfArc, progress, act);
   } else if (e.attack === 'sweep') sector(p, at, t.boss.sweepRange, e.facing, t.boss.sweepHalf, progress, act);
-  else if (e.attack === 'spin') sector(p, at, t.boss.sweepRange, 0, Math.PI, progress, act);
+  else if (e.attack === 'spin') sector(p, at, t.boss.spinRange, 0, Math.PI, progress, act, t.boss.spinInner);
   else if (e.attack === 'charge') {
     const length = reach(e, at, Math.max(12, t.boss.charge.max - (act ? e.run : 0)), t);
     lane(p, at, along(at, e.facing, length), t.boss.charge.hit - t.alma.radius, progress, act);

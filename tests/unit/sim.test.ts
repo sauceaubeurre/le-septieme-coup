@@ -5,16 +5,16 @@ import { createChecker } from '../../sim/fairness/check.ts';
 import type { Fairness } from '../../sim/fairness/check.ts';
 import { fight } from '../../sim/fight.ts';
 import { buildRows, tuningOf } from '../../sim/rows.ts';
-import { DEFAULT_TUNING as T, NO_INPUT, step } from '../../src/core/index.ts';
-import type { GameState } from '../../src/core/index.ts';
+import { DEFAULT_TUNING as T, ms, NO_INPUT, step } from '../../src/core/index.ts';
+import type { GameState, Tuning } from '../../src/core/index.ts';
 import { emptyGame, statue } from './helpers.ts';
 
 /** Joue sans toucher à rien et rend le verdict du contrôle. */
-const judge = (s: GameState, steps: number): Fairness => {
-  const checker = createChecker(T, 1);
+const judge = (s: GameState, steps: number, t: Tuning = T): Fairness => {
+  const checker = createChecker(t, 1);
   let state = s;
   for (let i = 0; i < steps; i++) {
-    const r = step(state, NO_INPUT, T);
+    const r = step(state, NO_INPUT, t);
     checker.add(state, NO_INPUT, r.state, r.events);
     state = r.state;
   }
@@ -22,11 +22,11 @@ const judge = (s: GameState, steps: number): Fairness => {
 };
 
 /** Le Prélat vient d'annoncer son balayage, Alma à 90 px devant lui. */
-const sweeping = (dashCooldown: number): GameState => {
+const sweeping = (dashCooldown: number, t: Tuning = T): GameState => {
   const s = emptyGame();
   Object.assign(s.alma, { x: 550, y: 360, dashCooldown });
   const boss = statue(s, 'prelate', 640, 360, Math.PI);
-  Object.assign(boss, { stun: 0, phase: 'tele', attack: 'sweep', duration: T.boss.tele.sweep });
+  Object.assign(boss, { stun: 0, phase: 'tele', attack: 'sweep', duration: t.boss.tele.sweep });
   return s;
 };
 
@@ -51,10 +51,15 @@ describe('le simulateur', () => {
     const r = judge(sweeping(0), 90);
     expect(r).toMatchObject({ hits: 1, levels: { reactive: 1, none: 0 } });
   });
-  it('sans ruée, à 90 px, il n’y en a pas à 300 ms : le contrôle le voit', () => {
-    const r = judge(sweeping(600), 90);
+  it('annoncé 600 ms, sans ruée et à 90 px, il n’y en a pas : le contrôle le voit', () => {
+    const short = structuredClone(T);
+    short.boss.tele.sweep = ms(600);
+    const r = judge(sweeping(600, short), 90, short);
     expect(r.hits).toBe(1);
     expect(r.levels.reactive).toBe(0);
     expect(r.noDash).toBe(1);
+  });
+  it('annoncé 700 ms, il en a une même sans ruée', () => {
+    expect(judge(sweeping(600), 90)).toMatchObject({ hits: 1, levels: { reactive: 1 } });
   });
 });

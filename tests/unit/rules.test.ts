@@ -68,6 +68,20 @@ describe('plomb et barillet', () => {
   });
 });
 
+describe('la volte du Prélat', () => {
+  const hit = (distance: number): number => {
+    const s = emptyGame();
+    const e = statue(s, 'prelate', s.alma.x + distance, s.alma.y);
+    Object.assign(e, { stun: 0, phase: 'act', attack: 'spin', time: 0 });
+    return count(run(s, 1).events, 'hurt');
+  };
+  it('est un anneau : il épargne qui se colle à lui et qui sort', () => {
+    expect(hit(40)).toBe(0);
+    expect(hit(120)).toBe(1);
+    expect(hit(200)).toBe(0);
+  });
+});
+
 describe('la procession', () => {
   it('huit pénitents, des vagues, le Prélat à 30 s, le sifflet à 100 s', () => {
     const s = run(emptyGame(), 1, () => ({})).state;

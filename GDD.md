@@ -133,6 +133,8 @@ Un combat contre le Prélat, sa procession et des duellistes, avec les règles d
 
 **Le point encore ouvert : le débutant.** Notre robot débutant ne gagne que 4,5 % des combats. Nous avons essayé treize réglages plus doux : plus de vies, un Prélat plus faible, des annonces plus longues, une zone blanche plus large. Le meilleur le monte à 20 %, et la plupart rendent la ronde ou la rafale rentables, jusqu'à 68 %. On garde donc les valeurs de départ. La difficulté se réglera au Milestone 1, avec de vrais joueurs.
 
+**Depuis le Milestone 1,** le vrai moteur a ses propres mesures, dans `DEVLOG.md`. Elles font foi ; les tableaux ci-dessus gardent la trace du calcul jetable qui a fixé les règles.
+
 **Ce que ces chiffres ne disent pas.** Les robots alignent leurs tirs à la perfection et ne ressentent rien. Le plaisir, la lisibilité et la difficulté réelle se jugeront manette en main.
 
 ---
@@ -660,15 +662,15 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 
 | Attaque | Quand | Annonce | Effet | L'ouverture |
 |---|---|---|---|---|
-| Balayage | Alma à moins de 230 px | 600 ms | 180° devant lui, sur 170 px | Il ne tourne plus : passe derrière |
+| Balayage | Alma à moins de 230 px | 700 ms | 180° devant lui, sur 170 px | Il ne tourne plus : passe derrière |
 | Charge | Au-delà | 700 ms | Fonce vers l'endroit où tu vas, 520 px/s, 500 px au plus | Contre un mur, il reste sonné 1,2 s |
 | Onde de cloche | Partout | 800 ms | Un anneau qui s'élargit à 300 px/s, jusqu'à 420 px | Se traverse d'une ruée |
 | Encensoirs | Au-delà de 170 px | 700 ms | Trois cercles de 62 px sur ta route | Rapproche-toi |
-| Volte | Alma dans son dos depuis 1,2 s | 600 ms | 360°, sur 170 px | Frappe, puis sors |
+| Volte | Alma dans son dos depuis 1,2 s | 600 ms | Un anneau tout autour, de 70 à 170 px | Colle-toi à lui, ou sors |
 
 - **Il marche** à 80 px/s et pivote à 70°/s. À 150 px de lui, Alma tourne à 99°/s : elle finit toujours par le déborder.
 - **Pendant une attaque et 500 ms après, il ne pivote plus.** C'est l'ouverture normale.
-- **Il souffle** 1 s entre deux attaques, 600 ms seulement si Alma est à plus de 200 px.
+- **Il souffle** 1 s entre deux attaques, 300 ms seulement si Alma est à plus de 200 px. Sans cela, rester loin gagne plus que le contact.
 - **Il n'est jamais étourdi** par l'aller.
 - **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite.
 
@@ -683,13 +685,13 @@ Ces valeurs sont celles du calcul jetable. Avec elles et des robots semblables (
 | **Pénitent** | 16 px | Secteur de 70°, portée 58 px | 500 ms | 83 ms | 600 ms | 0,8 à 1,5 s |
 | **Pénitent blindé** | 18 px | Secteur de 70°, portée 62 px | 600 ms | 83 ms | 700 ms | 1 à 1,7 s |
 | **Duelliste** | 15 px | Charge de 320 px à 600 px/s, large comme lui. S'arrête à 230 px, attaque dès 300 | 450 ms | 533 ms | 700 ms | 1,5 à 2,2 s |
-| **Prélat** | 44 px | Voir plus haut. Sa charge est large comme lui, son onde épaisse de 28 px | 600 à 800 ms | 83 ms, ou la charge | 500 ms | 1 s, ou 600 ms de loin |
+| **Prélat** | 44 px | Voir plus haut. Sa charge est large comme lui, son onde épaisse de 28 px | 600 à 800 ms | 83 ms, ou la charge | 500 ms | 1 s, ou 300 ms de loin |
 
 - **Choix du Prélat.** À moins de 230 px : balayage sept fois sur dix, onde sinon. Au-delà : charge sept fois sur dix, onde sinon. À plus de 170 px, les encensoirs remplacent l'attaque prévue une fois sur trois.
 - **Visée.** Le Prélat et le Duelliste tirent là où tu vas. C'est indispensable : sans cela, tourner en rond gagne 49 % des combats. À chaque pas, la vitesse lissée d'Alma vaut `v = 0,85 v + 0,15 × vitesse du pas`. La charge du Prélat vise `Alma + v × (42 + distance / 8,7)`, celle du Duelliste `Alma + v × (27 + distance / 10)`. Les trois encensoirs visent `Alma + v × 26`, `42` et `58`, et tombent ensemble après 700 ms.
 - **Marche.** Le Prélat s'arrête à 120 px d'Alma. Pénitents et Duellistes se tournent aussitôt, seuls les boucliers prennent du temps. Les ennemis se repoussent entre eux, et les toucher ne blesse pas.
 - **Volte.** Alma doit rester 1,2 s dans les 120° de son dos, à moins de 260 px.
-- **Charge du Prélat.** Elle touche à moins de 54 px, de centre à centre. Contre un mur, elle s'arrête à 50 px du bord.
+- **Charge du Prélat.** Elle touche à moins de 54 px, de centre à centre. Contre un mur, elle s'arrête à 50 px du bord ; en le longeant à moins de 30°, elle continue.
 - **Terrain.** Quatre murs, aucun obstacle : les balles se plantent dans les bords ou tombent au sol. Alma part en (240, 360).
 - **Vagues.** Huit pénitents à l'entrée, en x 1 020 et 1 080, y 150, 290, 430 et 570. Premier repos : 0,5 à 1,5 s. Puis, toutes les 9 s, en alternance : quatre pénitents et un duelliste, ou deux blindés et deux pénitents. Quatorze à l'écran au plus. Chaque ennemi entre en x 30 ou 1 250, au hasard, et en y 110, 235, 360, 485 ou 610.
 - **Le Prélat entre à 30 s,** en (1 200, 360). Le train siffle à 100 s : une vague toutes les 3 s, et 28 à l'écran au plus.

@@ -8,11 +8,18 @@ import { toView, VIEW } from '../projection.ts';
 const squash = VIEW.squash;
 
 /** `progress` : 0 à l'annonce, 1 au coup. `act` : le coup est en cours, la forme est pleine. */
-export const sector = (p: Painter, at: Point, radius: number, mid: number, half: number, progress: number, act: boolean): void => {
+export const sector = (
+  p: Painter, at: Point, radius: number, mid: number, half: number, progress: number, act: boolean, inner = 0,
+): void => {
   const [x, y] = toView(at.x, at.y);
   const o = { mid, half, squash };
-  p.arc(x, y, 0, radius, TONE.danger, act ? 0.48 : 0.12, o);
-  if (!act) p.arc(x, y, 0, radius * progress, TONE.danger, 0.24, o);
+  p.arc(x, y, inner, radius, TONE.danger, act ? 0.48 : 0.12, o);
+  if (!act) p.arc(x, y, inner, inner + (radius - inner) * progress, TONE.danger, 0.24, o);
+  // Un trou bordé : on peut se réfugier au centre.
+  if (inner > 0) {
+    p.arc(x, y, inner - 2, inner + 5, TONE.black, 0.9, o);
+    p.arc(x, y, inner - 0.5, inner + 3.5, TONE.danger, 1, o);
+  }
   p.arc(x, y, radius - 5, radius + 2, TONE.black, 0.9, o);
   p.arc(x, y, radius - 3.5, radius + 0.5, TONE.danger, 1, o);
   if (half >= Math.PI) return;
