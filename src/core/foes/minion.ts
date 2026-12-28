@@ -21,6 +21,11 @@ const announce = (s: GameState, e: Enemy, spec: MinionSpec, d: number, t: Tuning
   ev.push({ type: 'telegraph', enemy: e.id, attack: e.attack, steps: spec.tele, x: e.x, y: e.y });
 };
 
+/** Vrai tant que moins de quatre ennemis de la foule attaquent. */
+const mayAttack = (s: GameState, t: Tuning): boolean =>
+  s.enemies.filter((f) => f.kind !== 'prelate' && f.hp > 0 && (f.phase === 'tele' || f.phase === 'act')).length
+  < t.crowdAttackers;
+
 const walk = (s: GameState, e: Enemy, spec: MinionSpec, t: Tuning, ev: GameEvent[]): void => {
   const d = dist(e.x, e.y, s.alma.x, s.alma.y);
   const to = Math.atan2(s.alma.y - e.y, s.alma.x - e.x);
@@ -30,7 +35,8 @@ const walk = (s: GameState, e: Enemy, spec: MinionSpec, t: Tuning, ev: GameEvent
     e.y += ((s.alma.y - e.y) / d) * spec.speed;
   }
   e.rest--;
-  if (e.rest <= 0 && d <= spec.attackFrom && Math.abs(angleDiff(to, e.facing)) < spec.halfArc) announce(s, e, spec, d, t, ev);
+  const inRange = d <= spec.attackFrom && Math.abs(angleDiff(to, e.facing)) < spec.halfArc;
+  if (e.rest <= 0 && inRange && mayAttack(s, t)) announce(s, e, spec, d, t, ev);
 };
 
 export const updateMinion = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {

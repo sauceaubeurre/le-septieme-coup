@@ -16,11 +16,13 @@ export interface Tuning {
     openSteps: number; openFactor: number; bossCooldown: number };
   rules: { openBarrel: boolean; coldLead: boolean; returnsFollow: boolean; emptyAutoRecall: boolean;
     notchMemory: number; whistle: boolean };
+  /** Dans la foule, pas plus de coups annoncés ou portés à la fois (le Prélat à part). */
+  crowdAttackers: number;
   minions: { penitent: MinionSpec; shield: MinionSpec; duelist: MinionSpec };
   rush: Rush;
   boss: BossSpec;
   waves: { interval: number; cap: number; bossAt: number; bossX: number; bossY: number;
-    whistleAt: number; whistleInterval: number; whistleCap: number; leftX: number; rightX: number };
+    whistleAt: number; whistleInterval: number; whistleCap: number; leftX: number; rightX: number; clear: number };
 }
 
 export const DEFAULT_TUNING: Tuning = {
@@ -35,9 +37,10 @@ export const DEFAULT_TUNING: Tuning = {
   seven: { notches: 6, freeze: ms(100), delay: ms(100), splashRadius: 120, splashFactor: 0.5,
     openSteps: ms(3000), openFactor: 1.5, bossCooldown: ms(4000) },
   rules: { openBarrel: true, coldLead: true, returnsFollow: true, emptyAutoRecall: false, notchMemory: 0, whistle: true },
+  crowdAttackers: 4,
   minions: MINIONS,
   rush: RUSH,
   boss: PRELATE,
   waves: { interval: ms(9000), cap: 14, bossAt: ms(30000), bossX: 1200, bossY: 360,
-    whistleAt: ms(100000), whistleInterval: ms(3000), whistleCap: 28, leftX: 30, rightX: 1250 },
+    whistleAt: ms(100000), whistleInterval: ms(3000), whistleCap: 28, leftX: 30, rightX: 1250, clear: 200 },
 };

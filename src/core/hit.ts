@@ -22,7 +22,8 @@ export const damageOf = (heat: Heat, side: Side, open: boolean, t: Tuning): numb
 export const testReturn = (b: Ball, e: Enemy, seg: Segment, alma: Point, t: Tuning): HitInfo | null => {
   let side: Side;
   if (b.host === e.id) {
-    // Plantée dans son bouclier : elle ne le blesse que si Alma est passée derrière lui.
+    // Plantée dans son bouclier : elle ne le blesse qu'en le quittant, et si Alma est passée derrière lui.
+    if (dist(e.x, e.y, seg.fromX, seg.fromY) > e.radius + t.ball.backReach) return null;
     if (Math.abs(angleDiff(Math.atan2(alma.y - e.y, alma.x - e.x), e.facing)) <= t.shield.hostBehind) return null;
     side = 'flank';
   } else {

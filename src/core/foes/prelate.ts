@@ -7,6 +7,10 @@ import type { Enemy, GameState } from '../types.ts';
 import { announcePrelate } from './prelate-attacks.ts';
 import { threatens } from './threat.ts';
 
+/** Vrai si la charge va dans un mur ; en le longeant, elle continue. */
+const into = (pos: number, dir: number, size: number, margin: number): boolean =>
+  (pos < margin && dir < -0.5) || (pos > size - margin && dir > 0.5);
+
 const rest = (e: Enemy, duration: number): void => {
   e.phase = 'rec';
   e.time = 0;
@@ -21,7 +25,7 @@ const act = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
     e.run += p.charge.speed;
     if (dist(e.x, e.y, s.alma.x, s.alma.y) < p.charge.hit) hurtAlma(s, t, ev);
     const m = p.charge.wall;
-    const wall = e.x < m || e.x > t.arena.width - m || e.y < m || e.y > t.arena.height - m;
+    const wall = into(e.x, Math.cos(e.facing), t.arena.width, m) || into(e.y, Math.sin(e.facing), t.arena.height, m);
     if (wall || e.run > p.charge.max) rest(e, wall ? p.charge.stunned : p.recover);
     return;
   }

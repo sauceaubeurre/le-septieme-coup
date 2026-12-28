@@ -11,10 +11,7 @@ export const fire = (s: GameState, input: Input, t: Tuning, ev: GameEvent[]): vo
   const locked = t.rules.openBarrel && s.salvo !== null && !s.salvo.first;
   if (!(input.fire || a.fireBuffer > 0) || a.fireCooldown > 0 || locked) return;
   const b = s.balls.find((ball) => ball.state === 'chamber');
-  if (!b) {
-    if (a.fireBuffer === t.alma.buffer) ev.push({ type: 'dryFire', x: a.x, y: a.y });
-    return;
-  }
+  if (!b) return;
   Object.assign(b, {
     state: 'out', x: a.x, y: a.y, vx: Math.cos(a.aim) * t.ball.speed, vy: Math.sin(a.aim) * t.ball.speed,
     travelled: 0, fromX: a.x, fromY: a.y, red: !t.rules.coldLead, host: -1, order: s.shots++, hit: [],
@@ -34,8 +31,9 @@ const graze = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   if (e.kind === 'prelate' || e.immune > 0) return;
   e.stun = t.ball.stun;
   e.immune = t.ball.stunImmunity;
-  // L'étourdissement coupe le coup, annoncé ou déjà parti.
-  if (e.phase !== 'walk') { e.phase = 'walk'; e.time = 0; e.rest = 30; }
+  // L'étourdissement coupe le coup. Annoncé, il est annulé ; déjà parti, l'ennemi récupère. Une récupération continue.
+  if (e.phase === 'tele') { e.phase = 'walk'; e.time = 0; e.rest = 30; }
+  else if (e.phase === 'act') { e.phase = 'rec'; e.time = 0; e.duration = t.minions[e.kind].recover; }
 };
 
 const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {
@@ -78,10 +76,14 @@ export const flyOut = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   for (const b of s.balls) if (b.state === 'out') advance(s, b, t, ev);
 };
 
+/** Rappelée, mais pas encore partie : elle reste accrochée le temps de son tour. */
+const waiting = (s: GameState, b: Ball, t: Tuning): boolean =>
+  b.state === 'return' && s.salvo !== null && s.salvo.balls.indexOf(b.id) * t.ball.stagger >= s.salvo.time;
+
 /** Les balles plantées dans un bouclier suivent leur porteur, ou tombent s'il n'en a plus. */
-export const followHosts = (s: GameState): void => {
+export const followHosts = (s: GameState, t: Tuning): void => {
   for (const b of s.balls) {
-    if (b.state !== 'planted' || b.host < 0) continue;
+    if (b.host < 0 || !(b.state === 'planted' || waiting(s, b, t))) continue;
     const e = s.enemies.find((x) => x.id === b.host);
     if (!e || e.hp <= 0 || e.open > 0) b.host = -1;
     else stick(b, e);

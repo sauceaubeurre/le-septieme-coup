@@ -16,12 +16,14 @@ import { updateWaves } from './waves.ts';
 export interface StepResult { state: GameState; events: GameEvent[] }
 
 /** Une action demandée un peu trop tôt reste en mémoire 100 ms. */
-const remember = (s: GameState, input: Input, t: Tuning): void => {
+const remember = (s: GameState, input: Input, t: Tuning, ev: GameEvent[]): void => {
   const a = s.alma;
   const keep = t.alma.buffer;
   const fade = s.freeze > 0 ? 0 : 1;
   a.dashBuffer = input.dash ? keep : Math.max(0, a.dashBuffer - fade);
   a.recallBuffer = input.recall ? keep : Math.max(0, a.recallBuffer - fade);
+  // Barillet vide : le clic sec répond à l'appui, sans attendre la cadence de tir.
+  if (input.fire && !a.fireHeld && !s.balls.some((b) => b.state === 'chamber')) ev.push({ type: 'dryFire', x: a.x, y: a.y });
   a.fireBuffer = input.fire && !a.fireHeld ? keep : Math.max(0, a.fireBuffer - fade);
   a.fireHeld = input.fire;
 };
@@ -37,7 +39,7 @@ export const step = (previous: GameState, input: Input, t: Tuning): StepResult =
   const s = cloneState(previous);
   const ev: GameEvent[] = [];
   s.step++;
-  remember(s, input, t);
+  remember(s, input, t, ev);
   if (s.freeze > 0) {
     s.freeze--;
     return { state: s, events: ev };
@@ -53,7 +55,7 @@ export const step = (previous: GameState, input: Input, t: Tuning): StepResult =
   tickSevens(s, t, ev);
   updateEnemies(s, t, ev);
   updateHazards(s, t, ev);
-  followHosts(s);
+  followHosts(s, t);
   endSalvo(s, t, ev);
   settle(s, ev);
   return { state: s, events: ev };
