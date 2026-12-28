@@ -7,3 +7,5 @@ playwright-report/
 sim/results/
 tests/visual/shots/
 blob-report/
+# PDF de travail : jamais dans le dépôt.
+*.pdf

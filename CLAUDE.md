@@ -95,3 +95,4 @@ Ces seuils sont des points de départ, choisis sans mesure et à recaler au Mile
 - Documents et échanges en français. Code, identifiants et noms de fichiers en anglais.
 - Un commit par changement cohérent. `DEVLOG.md` est mis à jour à chaque décision et à chaque milestone.
 - Avant de proposer une mécanique « nouvelle », chercher ce qui existe et citer les voisins les plus proches. En Phase 0, les premières idées venues étaient presque toutes déjà prises.
+- **Fin de Milestone, consigne du PDG (28 décembre 2026) :** après le commit de fin de Milestone, toujours `git push origin main`, pour que les consultants externes puissent auditer le projet. Avant de pousser, mettre dans `tests/screenshots/` les captures qui prouvent la validation (couleur et gris, deux tailles). Le dépôt, https://github.com/sauceaubeurre/le-septieme-coup, est **public** : ni secret, ni donnée personnelle, ni PDF dans un commit.

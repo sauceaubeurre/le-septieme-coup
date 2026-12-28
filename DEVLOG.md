@@ -4,6 +4,16 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 28 décembre 2026 — Le dépôt passe sur GitHub
+
+**Consigne du PDG :** `main` est publiée sur https://github.com/sauceaubeurre/le-septieme-coup, et le sera après chaque commit de fin de Milestone, pour que des consultants externes puissent auditer le projet. La règle est inscrite dans `CLAUDE.md`.
+
+- **Le dépôt est public.** Tout ce qui est commité se lit par n'importe qui.
+- `.gitignore` exclut aussi les PDF.
+- Les captures de validation sont désormais suivies, dans `tests/screenshots/`. Les sorties de travail de Playwright, dans `tests/visual/shots/`, restent exclues.
+
+---
+
 ## 28 décembre 2026 — Milestone 2 « Le combat » : livré, pas clos
 
 **État.** Le combat complet de Croix-Basse se joue sur cette machine, au clavier, à la souris et à la manette. Rien n'est mis en ligne. **Personne n'a joué à cette version.** Des quatre critères de sortie, deux sont tenus, un ne l'est pas et un demande des joueurs (§ 3).
