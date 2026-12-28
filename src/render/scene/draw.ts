@@ -1,4 +1,4 @@
-// L'ordre du GDD § 11 : sol, plomb, ombres, silhouettes, fils, étincelles, puis le danger.
+// L'ordre du GDD § 11 : sol, plomb, ombres, silhouettes, fils, étincelles, puis le liseré du danger.
 import type { Frame } from '../contracts.ts';
 import type { Painter, Xform } from '../painter.ts';
 import { TONE } from '../palette.ts';
@@ -49,6 +49,9 @@ export const drawScene = (p: Painter, f: Frame, world: World, view: Xform, hud: 
   p.layer('floor');
   drawSky(p, world);
   drawDecals(p, world);
+  // La partie finie, plus rien ne menace : on retire les annonces figées.
+  const live = f.state.status === 'play';
+  if (live) drawDanger(p, f, world, figures, 'fill');
   drawShadows(p, f, figures, stance.x, stance.ground);
   drawGuards(p, f, figures);
   drawFloorLead(p, f, world);
@@ -81,7 +84,6 @@ export const drawScene = (p: Painter, f: Frame, world: World, view: Xform, hud: 
   drawSpecks(p, world.particles, false);
   drawBursts(p, world);
   drawAlmaMarks(p, f, world, figures);
-  // La partie finie, plus rien ne menace : on retire les annonces figées.
-  if (f.state.status === 'play') drawDanger(p, f, world, figures);
+  if (live) drawDanger(p, f, world, figures, 'edge');
   p.end();
 };

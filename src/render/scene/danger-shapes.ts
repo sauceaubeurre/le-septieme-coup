@@ -7,18 +7,19 @@ import { toView, VIEW } from '../projection.ts';
 
 const squash = VIEW.squash;
 
+/** L'aplat passe sous les silhouettes, le liseré au-dessus : sinon on se perd dans la menace même. */
+export type Part = 'fill' | 'edge';
+
 /** `progress` : 0 à l'annonce, 1 au coup. `act` : le coup est en cours, la forme est pleine. */
 export const sector = (
-  p: Painter, at: Point, radius: number, mid: number, half: number, progress: number, act: boolean, inner = 0,
+  p: Painter, at: Point, radius: number, mid: number, half: number, progress: number, act: boolean, part: Part,
 ): void => {
   const [x, y] = toView(at.x, at.y);
   const o = { mid, half, squash };
-  p.arc(x, y, inner, radius, TONE.danger, act ? 0.48 : 0.12, o);
-  if (!act) p.arc(x, y, inner, inner + (radius - inner) * progress, TONE.danger, 0.24, o);
-  // Un trou bordé : on peut se réfugier au centre.
-  if (inner > 0) {
-    p.arc(x, y, inner - 2, inner + 5, TONE.black, 0.9, o);
-    p.arc(x, y, inner - 0.5, inner + 3.5, TONE.danger, 1, o);
+  if (part === 'fill') {
+    p.arc(x, y, 0, radius, TONE.danger, act ? 0.48 : 0.12, o);
+    if (!act) p.arc(x, y, 0, radius * progress, TONE.danger, 0.24, o);
+    return;
   }
   p.arc(x, y, radius - 5, radius + 2, TONE.black, 0.9, o);
   p.arc(x, y, radius - 3.5, radius + 0.5, TONE.danger, 1, o);
@@ -31,11 +32,14 @@ export const sector = (
   }
 };
 
-export const lane = (p: Painter, from: Point, to: Point, radius: number, progress: number, act: boolean): void => {
+export const lane = (p: Painter, from: Point, to: Point, radius: number, progress: number, act: boolean, part: Part): void => {
   const [ax, ay] = toView(from.x, from.y);
   const [bx, by] = toView(to.x, to.y);
-  p.capsule(ax, ay, bx, by, radius, TONE.danger, act ? 0.44 : 0.12, squash);
-  if (!act) p.capsule(ax, ay, ax + (bx - ax) * progress, ay + (by - ay) * progress, radius, TONE.danger, 0.22, squash);
+  if (part === 'fill') {
+    p.capsule(ax, ay, bx, by, radius, TONE.danger, act ? 0.44 : 0.12, squash);
+    if (!act) p.capsule(ax, ay, ax + (bx - ax) * progress, ay + (by - ay) * progress, radius, TONE.danger, 0.22, squash);
+    return;
+  }
   p.capsule(ax, ay, bx, by, radius + 2, TONE.black, 0.9, squash, 7);
   p.capsule(ax, ay, bx, by, radius + 0.5, TONE.danger, 1, squash, 4);
   // Des pointes avancent dans le sens de la charge.

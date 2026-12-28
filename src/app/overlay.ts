@@ -14,10 +14,12 @@ const pct = (part: number, whole: number): string => (whole ? `${Math.round((100
 
 export const createOverlay = (root: HTMLElement) => {
   const box = document.createElement('div');
+  // Sur un écran étroit, le texte rétrécit ; `safe` garde le titre visible s'il reste trop long.
   box.style.cssText = 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;'
-    + 'justify-content:center;gap:14px;text-align:center;background:rgba(12,6,8,.78);padding:24px;';
+    + 'justify-content:safe center;gap:min(14px,1.4vh);text-align:center;background:rgba(12,6,8,.78);'
+    + 'padding:min(24px,3vw);font-size:min(16px,3.4vw);';
   root.appendChild(box);
-  const head = (text: string): string => `<h1 style="margin:0;font-size:40px;letter-spacing:6px">${text}</h1>`;
+  const head = (text: string): string => `<h1 style="margin:0;font-size:min(40px,6.4vw);letter-spacing:min(6px,.9vw)">${text}</h1>`;
   const lists = (s: Strings): string =>
     '<div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center;text-align:left;max-width:900px">'
     + `<div><b>${s.howTitle}</b><ol style="max-width:360px">${list(s.how)}</ol></div>`

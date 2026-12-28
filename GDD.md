@@ -834,7 +834,7 @@ Western funéraire, humour noir, tendresse. Des phrases courtes, et jamais de le
 | Silhouettes | Canvas 2D dessine les pièces au démarrage : chapeaux, écharpe, manteaux, lanternes, cuirasses. En jeu, on les place, on les tourne et on les étire, avec des ressorts |
 | Sol, fils, traînées | WebGL2. Chaque balle tire un ruban de cuivre, du blanc au rouge |
 | Encrage | Un shader GLSL ronge les bords de 2 px, trame les ombres en points, et décale les encres de 1 px. Pendant un Septième Coup, de 4 px |
-| Ordre d'affichage | Sol, plomb, ombres, silhouettes, fils, étincelles, puis le danger, toujours au-dessus |
+| Ordre d'affichage | Sol, aplat du danger, plomb, ombres, silhouettes, fils, étincelles, puis le liseré du danger, toujours au-dessus. L'aplat au-dessus des personnages faisait disparaître Alma (contraste 2,8) |
 
 **Les personnages**
 
