@@ -29,7 +29,9 @@ const survives = ({ ring, hit, t }: Replay, from: number, plan: Plan): boolean =
   const size = ring.length;
   let s = ring[from % size]!.state;
   const held = { ...ring[(hit - 1) % size]!.input, dash: false, recall: false, shovel: false };
-  for (let i = from; i < hit + AFTER; i++) {
+  // Un coup peut attendre (GDD § 9) : la fenêtre s'allonge d'autant, sinon le repousser passerait pour l'esquiver.
+  let end = hit + AFTER;
+  for (let i = from; i < end; i++) {
     const base = i < hit ? ring[i % size]!.input : held;
     const [moveX, moveY] = i >= plan.turnAt ? plan.then : plan.first;
     const swing = i === plan.swingAt;
@@ -39,6 +41,7 @@ const survives = ({ ring, hit, t }: Replay, from: number, plan: Plan): boolean =
     }, t);
     if (r.events.some((e) => e.type === 'hurt')) return false;
     if (r.state.status !== 'play') return true;
+    end += r.events.reduce((most, e) => (e.type === 'wait' ? Math.max(most, e.steps) : most), 0);
     s = r.state;
   }
   return true;
