@@ -34,7 +34,8 @@ const graze = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   if (e.kind === 'prelate' || e.immune > 0) return;
   e.stun = t.ball.stun;
   e.immune = t.ball.stunImmunity;
-  if (e.phase === 'tele') { e.phase = 'walk'; e.rest = 30; }
+  // L'étourdissement coupe le coup, annoncé ou déjà parti.
+  if (e.phase !== 'walk') { e.phase = 'walk'; e.time = 0; e.rest = 30; }
 };
 
 const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {

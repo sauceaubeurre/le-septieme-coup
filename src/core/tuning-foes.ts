@@ -43,7 +43,7 @@ export const RUSH: Rush = { speed: perSecond(600), hit: 25, lead: 27, leadPerPx:
 export const PRELATE: BossSpec = {
   radius: 44, hp: 4200, speed: perSecond(80), turn: perSecond(deg(70)), stopAt: 120,
   behindArc: deg(120), behindRange: 260, behindSteps: ms(1200),
-  nearRange: 230, censerFrom: 170, censerChance: 0.35, meleeChance: 0.7,
+  nearRange: 230, censerFrom: 170, censerChance: 1 / 3, meleeChance: 0.7,
   farFrom: 200, rest: ms(1000), restFar: ms(600), recover: ms(500), strike: ms(83),
   tele: { sweep: ms(600), charge: ms(700), wave: ms(800), censer: ms(700), spin: ms(600) },
   sweepRange: 170, sweepHalf: deg(90),

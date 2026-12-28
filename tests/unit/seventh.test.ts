@@ -33,6 +33,26 @@ describe('le Septième Coup', () => {
     expect(splash).toMatchObject({ enemy: bystander.id, damage: 90 });
     expect(count(r.events, 'kill')).toBe(1);
   });
+  it('deux cibles à six crans : un seul gel, puis deux Septièmes Coups à 100 ms d’écart', () => {
+    const s = emptyGame();
+    s.alma.x = 200;
+    statue(s, 'penitent', 700, 360);
+    statue(s, 'penitent', 700, 384);
+    s.enemies.forEach((e) => { e.hp = 1e6; });
+    for (let i = 0; i < 6; i++) plant(s, i, 1000, 360, { x: 60, y: 360 });
+    let state = s;
+    const at: number[] = [];
+    let frozen = 0;
+    for (let i = 0; i < 120; i++) {
+      const r = run(state, 1, () => ({ recall: i === 0 }));
+      state = r.state;
+      if (state.freeze > 0) frozen++;
+      else if (r.events.some((e) => e.type === 'seventh')) at.push(i);
+    }
+    expect(at).toHaveLength(2);
+    expect(at[1]! - at[0]!).toBe(6);
+    expect(frozen).toBe(6);
+  });
   it('les crans et les dégâts comptés repartent de zéro à la fin de la salve', () => {
     const s = emptyGame();
     s.alma.x = 200;

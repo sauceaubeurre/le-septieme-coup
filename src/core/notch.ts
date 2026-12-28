@@ -17,7 +17,8 @@ const light = (s: GameState, e: Enemy, hit: HitInfo, t: Tuning, ev: GameEvent[])
   salvo.best = Math.max(salvo.best, e.notches);
   if (e.notches < t.seven.notches || e.sevenDone || e.sevenIn > 0 || e.sevenCooldown > 0) return;
   // Le premier gèle tout ; les suivants partent 100 ms plus tard.
-  e.sevenIn = salvo.froze ? t.seven.delay + t.seven.freeze + 2 : 2;
+  // Le décompte ne tourne pas pendant le gel : 100 ms après le premier.
+  e.sevenIn = salvo.froze ? t.seven.delay + 2 : 2;
   if (!salvo.froze) { s.freeze = t.seven.freeze; salvo.froze = true; }
   ev.push({ type: 'sixth', enemy: e.id, x: e.x, y: e.y });
 };

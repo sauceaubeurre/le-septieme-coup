@@ -50,6 +50,13 @@ describe('plomb et barillet', () => {
     expect(r.state.enemies[0]!.hp).toBe(e.hp - T.ball.fleshDamage);
     expect(r.state.enemies[0]!.stun).toBeGreaterThan(0);
   });
+  it('une balle à l’aller coupe un coup en cours, sauf celui d’un boss', () => {
+    const s = emptyGame();
+    const e = statue(s, 'duelist', 420, 360);
+    Object.assign(e, { stun: 0, phase: 'act', attack: 'rush', facing: Math.PI });
+    const r = run(s, 8, (i) => ({ fire: i === 0 }));
+    expect(r.state.enemies[0]!.phase).toBe('walk');
+  });
   it('une cible morte compte encore jusqu’à la fin de la salve, puis disparaît', () => {
     const s = emptyGame();
     const e = statue(s, 'penitent', 600, 360);

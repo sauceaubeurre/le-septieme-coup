@@ -50,7 +50,7 @@ export const createGameLoop = (p: Parts) => {
     preview = session.preview(input);
     if (events.some((e) => e.type === 'dryFire')) {
       preview = session.preview({ ...input, preview: true });
-      flash = 24;
+      flash = 15;
     }
     for (const e of events) {
       if (e.type === 'hurt') p.input.rumble(1, 180);
