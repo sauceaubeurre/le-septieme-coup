@@ -44,16 +44,17 @@ const survives = ({ ring, hit, t }: Replay, from: number, plan: Plan): boolean =
   return true;
 };
 
-/** Du plus simple au plus recherché : marcher, ruer, changer de direction, marcher puis ruer. */
+/** Du plus simple au plus recherché : marcher, ruer, changer de direction, marcher puis ruer. La ruée peut
+ * partir après l'instant du coup d'origine : qui s'est écartée traverse l'onde un peu plus tard. */
 function* plans(from: number, hit: number): Generator<Plan> {
   for (const d of ALL) yield { first: d, then: d, turnAt: from, dashAt: -1 };
-  for (let at = from; at < hit; at += 3) {
+  for (let at = from; at < hit + AFTER; at += 3) {
     for (const d of DIRS) yield { first: d, then: d, turnAt: from, dashAt: at };
   }
   for (let at = from + 6; at < hit; at += 6) {
     for (const first of ALL) for (const then of DIRS) yield { first, then, turnAt: at, dashAt: -1 };
   }
-  for (let at = from + 6; at < hit; at += 6) {
+  for (let at = from + 6; at < hit + AFTER; at += 6) {
     for (const first of ALL) for (const then of DIRS) yield { first, then, turnAt: at, dashAt: at };
   }
 }

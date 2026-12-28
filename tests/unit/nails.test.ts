@@ -8,7 +8,7 @@ import { count, emptyGame, run } from './helpers.ts';
 
 /** Un encensoir qui tombe sur Alma dans `steps` pas. */
 const censer = (s: GameState, steps: number): void => {
-  s.zones.push({ x: s.alma.x, y: s.alma.y, r: T.boss.censer.radius, time: 0, delay: steps });
+  s.zones.push({ x: s.alma.x, y: s.alma.y, r: T.boss.censer.radius, time: 0, delay: steps, hold: 0 });
 };
 /** Une ruée vers la droite au pas `at`, l'encensoir tombant au pas `fall`. */
 const dodge = (s: GameState, at: number, fall = 20) => {

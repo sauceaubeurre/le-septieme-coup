@@ -88,14 +88,14 @@ describe('la volte du Prélat', () => {
     expect(windup(160)).toBe(T.boss.tele.spin);
     expect(windup(102)).toBe(T.boss.tele.spin);
     expect(windup(40)).toBeGreaterThan(T.boss.tele.spin);
-    const walk = (windup(1) - T.boss.recheck) * T.alma.speed;
+    const walk = (windup(1) - T.recheck) * T.alma.speed;
     expect(walk).toBeGreaterThanOrEqual(T.boss.spinRange + T.alma.radius - 1);
     expect(windup(1)).toBe(60);
   });
   it('une ruée vers lui, partie juste avant qu’elle ait vu l’annonce, laisse encore le temps de sortir', () => {
     const { state } = scene(146);
     expect(state.enemies[0]!.duration).toBe(T.boss.tele.spin);
-    const go = T.boss.recheck - 1;
+    const go = T.recheck - 1;
     const r = run(state, 90, (i) => ({ moveX: i < go ? 0 : i === go ? 1 : -1, dash: i === go }));
     expect(count(r.events, 'strike')).toBe(1);
     expect(count(r.events, 'hurt')).toBe(0);

@@ -7,6 +7,10 @@ import type { GameState } from './types.ts';
 
 export const updateHazards = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   for (const z of s.zones) {
+    if (z.hold > 0) {
+      z.hold--;
+      continue;
+    }
     z.time++;
     if (z.time >= z.delay) blow(s, t, ev, (x, y) => dist(x, y, z.x, z.y) <= z.r + t.alma.radius);
   }

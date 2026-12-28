@@ -71,7 +71,7 @@ export const stageM2 = (page: Page, scene: SceneM2): Promise<void> => page.evalu
     }));
   }
   if (sc.graves) s.graves = sc.graves.map(([x, y]) => ({ x, y }));
-  if (sc.zones) s.zones = sc.zones.map(([x, y]) => ({ x, y, r: t.boss.censer.radius, time: 0, delay: t.boss.tele.censer }));
+  if (sc.zones) s.zones = sc.zones.map(([x, y]) => ({ x, y, r: t.boss.censer.radius, time: 0, delay: t.boss.tele.censer, hold: 0 }));
   if (sc.rings) s.rings = sc.rings.map(([x, y, r]) => ({ x, y, r }));
   if (sc.clock !== undefined) s.clock = sc.clock;
   if (sc.hp !== undefined) s.alma.hp = sc.hp;

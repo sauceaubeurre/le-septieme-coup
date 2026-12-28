@@ -50,7 +50,8 @@ export const drawDanger = (p: Painter, f: Frame, world: World, figures: readonly
     attack(p, e, { x: m.x, y: m.y }, f, progress, e.phase === 'act', part, thick);
   }
   for (const z of f.state.zones) {
-    sector(p, z, z.r, 0, Math.PI, Math.min(1, (z.time + f.alpha) / Math.max(1, z.delay)), false, part, rim(thick));
+    // En l'air un peu plus longtemps : le remplissage s'arrête où il en est.
+    sector(p, z, z.r, 0, Math.PI, Math.min(1, (z.time + (z.hold ? 0 : f.alpha)) / Math.max(1, z.delay)), false, part, rim(thick));
     if (part === 'fill') continue;
     const [x, y] = toView(z.x, z.y);
     censer(p, x, y - 140 * Math.max(0, 1 - z.time / z.delay));

@@ -53,7 +53,11 @@ export interface Salvo {
   time: number; balls: number[]; left: number; first: boolean; froze: boolean; best: number;
 }
 
-export interface Zone extends Point { r: number; time: number; delay: number }
+export interface Zone extends Point {
+  r: number; time: number; delay: number;
+  /** Pas pendant lesquels elle reste en l'air : l'annonce attend qu'on puisse en sortir. */
+  hold: number;
+}
 export interface Ring extends Point { r: number }
 /** Un nuage d'encens jeté sur le plomb : il tombe après `delay` pas et fume `life` pas. */
 export interface Cloud extends Point { time: number; delay: number; life: number }

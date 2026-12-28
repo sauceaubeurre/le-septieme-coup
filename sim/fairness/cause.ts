@@ -52,7 +52,7 @@ export const createAnnals = (t: Tuning) => {
         if (hit) found.push({ label: `${e.kind} ${attack}`, announced: announcedOf(e.id, after.step) });
       }
       for (const z of before.zones) {
-        if (z.time + 1 >= z.delay && dist(a.x, a.y, z.x, z.y) <= z.r + t.alma.radius) {
+        if (z.hold === 0 && z.time + 1 >= z.delay && dist(a.x, a.y, z.x, z.y) <= z.r + t.alma.radius) {
           found.push({ label: 'prelate censer', announced: censer });
         }
       }

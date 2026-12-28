@@ -25,7 +25,7 @@ describe('Alma', () => {
   });
   it('un coup plante un clou, puis 800 ms sans pouvoir être touchée', () => {
     const s = emptyGame();
-    s.zones = [1, 20, 47, 49].map((delay) => ({ x: s.alma.x, y: s.alma.y, r: 50, time: 0, delay }));
+    s.zones = [1, 20, 47, 49].map((delay) => ({ x: s.alma.x, y: s.alma.y, r: 50, time: 0, delay, hold: 0 }));
     const r = run(s, 60);
     expect(count(r.events, 'hurt')).toBe(2);
     expect(r.state.alma.hp).toBe(3);
@@ -33,7 +33,7 @@ describe('Alma', () => {
   it('le cinquième clou ferme le couvercle', () => {
     const s = emptyGame();
     s.alma.hp = 1;
-    s.zones = [{ x: s.alma.x, y: s.alma.y, r: 50, time: 0, delay: 1 }];
+    s.zones = [{ x: s.alma.x, y: s.alma.y, r: 50, time: 0, delay: 1, hold: 0 }];
     const r = run(s, 5);
     expect(r.state.status).toBe('lost');
     expect(count(r.events, 'lost')).toBe(1);
@@ -46,7 +46,7 @@ describe('Alma', () => {
     const at = (delay: number): number => {
       const s = emptyGame();
       // Zone immense : la ruée n'en fait pas sortir, seule l'invulnérabilité protège.
-      s.zones = [{ x: s.alma.x, y: s.alma.y, r: 2000, time: 0, delay }];
+      s.zones = [{ x: s.alma.x, y: s.alma.y, r: 2000, time: 0, delay, hold: 0 }];
       return count(run(s, 30, (i) => ({ dash: i === 0 })).events, 'hurt');
     };
     expect([at(1), at(9), at(10)]).toEqual([0, 0, 1]);
@@ -58,7 +58,7 @@ describe('Alma', () => {
     const boss = statue(s, 'prelate', 640, 360, Math.PI / 2);
     boss.hp = 1;
     plant(s, 0, 680, 360, { x: 60, y: 360 });
-    s.zones = [{ x: 200, y: 360, r: 50, time: 0, delay: 1 }];
+    s.zones = [{ x: 200, y: 360, r: 50, time: 0, delay: 1, hold: 0 }];
     const r = step(s, { ...NO_INPUT, recall: true }, T);
     expect(count(r.events, 'kill')).toBe(1);
     expect(count(r.events, 'hurt')).toBe(0);

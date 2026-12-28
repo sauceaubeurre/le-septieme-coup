@@ -21,6 +21,8 @@ export type GameEvent =
   | ({ type: 'spawn'; enemy: number; kind: EnemyKind; raised?: boolean } & At)
   | ({ type: 'telegraph'; enemy: number; attack: Attack; steps: number } & At)
   | ({ type: 'strike'; enemy: number; attack: Attack } & At)
+  /** L'annonce s'allonge : sans cela, aucune marche ne sortait Alma du coup. */
+  | { type: 'wait'; enemy: number; steps: number }
   | ({ type: 'dash'; dx: number; dy: number } & At)
   | ({ type: 'hurt'; hp: number } & At)
   /** Le geste demandé pendant sa recharge. */

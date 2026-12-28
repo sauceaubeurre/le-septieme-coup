@@ -1,4 +1,4 @@
-// « Ruer pour le ralentir » : sous un balayage, une ruée partie avant que le moteur se recale (boss.recheck) le
+// « Ruer pour le ralentir » : sous un balayage, une ruée partie avant que le moteur se recale (t.recheck) le
 // fait attendre. Ce robot rue au dernier pas utile, en restant devant lui, puis sort à pied comme le robot de
 // même niveau. La ruée d'abus anticipe : ni réaction ni annonce ratée ne l'arrêtent.
 import { clamp, dist, TAU, threatens } from '../../src/core/index.ts';
@@ -11,7 +11,7 @@ export const stall = (s: GameState, t: Tuning, p: Profile): [number, number] | n
   const boss = s.enemies.find((e) => e.kind === 'prelate' && e.hp > 0);
   if (!boss || boss.phase !== 'tele' || (boss.attack !== 'sweep' && boss.attack !== 'burst')) return null;
   const a = s.alma;
-  if (boss.time !== t.boss.recheck - 1 || a.dash > 0 || a.dashCooldown > 1) return null;
+  if (boss.time !== t.recheck - 1 || a.dash > 0 || a.dashCooldown > 1) return null;
   if (!threatens(boss, a.x, a.y, 0, t)) return null;
   // La pose qui reste devant lui et le plus près de lui : c'est elle qui le fait attendre le plus.
   let best: [number, number] | null = null;

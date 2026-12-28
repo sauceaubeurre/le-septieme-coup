@@ -8,6 +8,7 @@ import type { MinionSpec } from '../tuning-foes.ts';
 import type { Enemy, GameState, Point } from '../types.ts';
 import { announce, attackCycle, mayAttack } from './cycle.ts';
 import { escortSlot } from './escort.ts';
+import { giveGrace } from './grace.ts';
 import { ahead } from './predict.ts';
 import { threatens } from './threat.ts';
 
@@ -42,6 +43,7 @@ export const updateMinion = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[])
   const spec = t.minions[e.kind];
   e.time++;
   if (e.phase === 'walk') return walk(s, e, spec, t, ev);
+  if (e.phase === 'tele' && e.time === t.recheck) giveGrace(s, t, e, ev);
   attackCycle(e, spec, ev, {
     during: () => {
       if (e.attack !== 'rush') {

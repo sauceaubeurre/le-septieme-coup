@@ -35,7 +35,7 @@ export const spinWindup = (s: GameState, e: Enemy, t: Tuning): number => {
   const at = landing(s, t);
   const out = exitDistance(at.x, at.y, e.x, e.y, t.boss.spinRange + t.alma.radius, t);
   const walk = Math.ceil(out / t.alma.speed);
-  return Math.max(t.boss.tele.spin, Math.max(t.boss.recheck, e.time + s.alma.dash) + walk);
+  return Math.max(t.boss.tele.spin, Math.max(t.recheck, e.time + s.alma.dash) + walk);
 };
 
 /** Sa ruée déjà partie, le balayage attend qu'on ait pu en sortir à pied. */
@@ -86,7 +86,7 @@ export const announcePrelate = (s: GameState, e: Enemy, d: number, t: Tuning, ev
     e.forced = false;
   }
   if (attack === 'censer') {
-    for (const lead of p.censer.leads) s.zones.push({ ...ahead(s, t, lead), r: p.censer.radius, time: 0, delay: p.tele.censer });
+    for (const lead of p.censer.leads) s.zones.push({ ...ahead(s, t, lead), r: p.censer.radius, time: 0, delay: p.tele.censer, hold: 0 });
   }
   announce(e, attack, steps, ev);
 };

@@ -60,12 +60,12 @@ describe('les phases du Prélat', () => {
       let s = boss(0.9);
       Object.assign(s.alma, { x: 746, y: 360, dashCooldown });
       Object.assign(s.enemies[0]!, { facing: Math.PI, phase: 'tele', attack: 'sweep', time: 0, duration: T.boss.tele.sweep });
-      for (let i = 0; i < T.boss.recheck; i++) s = step(s, NO_INPUT, T).state;
+      for (let i = 0; i < T.recheck; i++) s = step(s, NO_INPUT, T).state;
       return s.enemies[0]!.duration;
     };
     expect(sweep(0)).toBe(T.boss.tele.sweep);
     // Au contact et de face : 126 px à faire à pied, après le temps de réagir.
-    expect(sweep(60)).toBe(T.boss.recheck + Math.ceil((T.boss.sweepRange + T.alma.radius - 54) / T.alma.speed));
+    expect(sweep(60)).toBe(T.recheck + Math.ceil((T.boss.sweepRange + T.alma.radius - 54) / T.alma.speed));
   });
   it('au dernier tiers, de près, il balaie couronné de braises', () => {
     const s = boss(0.3);

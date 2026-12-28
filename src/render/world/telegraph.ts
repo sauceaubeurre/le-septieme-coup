@@ -1,5 +1,5 @@
 // Où en est l'annonce d'un coup, de 0 à 1, telle qu'on la montre. Le moteur peut la rallonger en route
-// (`sweepWindup`, `spinWindup` : la ruée était déjà partie) : le remplissage repart alors d'où il en est,
+// (`sweepWindup`, `spinWindup`, `giveGrace` : la ruée était déjà partie) : le remplissage repart alors d'où il en est,
 // il ne recule jamais.
 import type { Attack, Enemy } from '../../core/index.ts';
 

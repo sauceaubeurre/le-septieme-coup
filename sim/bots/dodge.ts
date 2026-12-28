@@ -17,7 +17,7 @@ const perceive = (s: GameState, t: Tuning, p: Profile, m: Memory): Threat[] => {
   if (m.censerMissed) return seen;
   for (const z of s.zones) {
     if (z.time < p.reaction) continue;
-    seen.push({ steps: z.delay - z.time, covers: (x, y, k) => dist(x, y, z.x, z.y) <= z.r + t.alma.radius + k });
+    seen.push({ steps: z.delay - z.time + z.hold, covers: (x, y, k) => dist(x, y, z.x, z.y) <= z.r + t.alma.radius + k });
   }
   return seen;
 };

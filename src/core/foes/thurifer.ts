@@ -4,6 +4,7 @@ import { dist } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState, Point } from '../types.ts';
 import { announce, attackCycle, mayAttack } from './cycle.ts';
+import { giveGrace } from './grace.ts';
 import { ahead } from './predict.ts';
 
 const mean = (values: number[]): number => values.reduce((a, b) => a + b, 0) / values.length;
@@ -48,6 +49,7 @@ export const updateThurifer = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[
   if (e.cooldown > 0) e.cooldown--;
   cense(s, e, t, ev);
   if (e.phase !== 'walk') {
+    if (e.phase === 'tele' && e.time === t.recheck) giveGrace(s, t, e, ev);
     attackCycle(e, spec, ev, { strike: () => toss(s, e, t), rest: () => spec.rest });
     return;
   }

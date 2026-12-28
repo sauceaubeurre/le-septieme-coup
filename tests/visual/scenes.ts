@@ -37,7 +37,7 @@ export const stage = (page: Page, scene: Scene): Promise<void> => page.evaluate(
     state: 'planted', x: b.x, y: b.y, fromX: b.cold ? sc.alma[0] : -900, fromY: b.cold ? sc.alma[1] : 0,
     red: !b.cold, order: i, host: -1, hit: [],
   }));
-  s.zones = (sc.zones ?? []).map(([x, y]) => ({ x, y, r: t.boss.censer.radius, time: 0, delay: t.boss.tele.censer }));
+  s.zones = (sc.zones ?? []).map(([x, y]) => ({ x, y, r: t.boss.censer.radius, time: 0, delay: t.boss.tele.censer, hold: 0 }));
   s.rings = (sc.rings ?? []).map(([x, y, r]) => ({ x, y, r }));
 }, scene);
 
