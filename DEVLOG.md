@@ -4,6 +4,55 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 29 décembre 2026 — Clôture technique du Milestone 2 : mesurée et jugée, une faille ouverte
+
+**État.** Le Milestone 2 **n'est pas clos**. Les corrections du 28 au soir sont remesurées et passées devant le critique. Personne n'a joué à cette version ni entendu ses sons.
+
+### Ce qui a changé depuis l'entrée « livré, pas clos »
+
+- **Équité.** 300 ms après une annonce, si la ruée est indisponible et qu'aucune marche ne sort Alma, les annonces en cours attendent ensemble. Coups sans issue : 15, puis 0 sur 37 994.
+- **Protocole.** Les robots du dos ne lisent plus le compteur interne. Quand « correct » dépasse 80 % de victoires, la marche vers « expert » se juge sur les victoires sans dégât. **Ce critère a été ajouté après avoir vu les résultats : à confirmer par le PDG.**
+- **Son.** Les sifflets du coup de hampe et de la ruée (99 % au-dessus de 2 kHz) laissent place à une soupape et aux roues (moins de 7 %). F1 rend l'ancienne voix.
+- **Image.** Le plomb éteint a un anneau brisé et un fil en points.
+
+### Mesures (2 000 combats par ligne, graines 1 à 2 000)
+
+| Critère | Mesuré | Tenu |
+|---|---|---|
+| « Panique » contre « immobile » | 53 s contre 29 : 1,85 | oui |
+| Échelle des victoires | 0 / 23,8 / 88,0 / 100 % | oui |
+| Au plafond, sans dégât, « correct » puis « expert » | 5,8 puis 51,3 % | oui, sous réserve du PDG |
+| Aucune façon paresseuse ne paie (au plus 44 %) | au mieux 21,0 % | oui |
+| Les cinq ennemis changent un résultat | débutant : +3,4 à +8,6 | oui, chez le débutant seulement |
+| Aucun coup inévitable | 0 | oui |
+| Aucun abri ne bat le jeu normal (+5 au plus) | débutant au métronome : 39,0 % contre 23,8 | **non** |
+| Trois joueurs sur cinq battent le Prélat | des humains | **inconnu** |
+
+`npm run check` : 147 tests. Playwright : 36 sur 36. Scène la plus chargée sur RTX 4080 : 95 % des images en 3,3 ms, la pire en 9,9 ms (5,9 pour le code du jeu), une seule au-delà de 8 ms sur 3 915.
+
+### Verdict du critique
+
+**Refaire les témoins du dos.** Garder l'équité, le critère au plafond, le plomb, les captures, et les sons à titre provisoire. Pas de veto sur la publication.
+
+- **La faille du dos est ouverte.** La ligne « Aucune faille, +4,4 » du simulateur est fausse : les robots, privés du compteur, ne font plus la manœuvre. Un métronome aveugle (30 pas dans le dos, 60 dehors) donne au débutant 39,0 % de victoires au lieu de 23,8 (rejoué une seconde fois). L'ancien robot au compteur donnait 61,5 %. Ce métronome n'est pas encore dans `sim/`.
+- **L'attente ne s'exploite pas.** Un robot qui la cherche fait moins bien que le jeu normal chez « correct » (79,4 % contre 88) et guère mieux chez le débutant (26,4 contre 23,8).
+
+### Défauts ouverts
+
+- L'anneau d'annonce de l'onde recule pendant une attente (`danger-waves.ts`).
+- L'encensoir reste figé en l'air jusqu'à 1 s ; le son d'annonce ignore l'attente et finit avant le coup (lu dans le code, ni vu ni entendu).
+- La limite de 1 s du GDD vaut par attente : cumulées, elles atteignent 1,38 s sur une annonce.
+- Sur téléphone, la cassure du plomb éteint et la différence entre tirets et points se voient à peine.
+- Le message du commit `e2b3494` annonce « onze profils » : le contrôle d'équité n'en couvre que les cinq de l'échelle.
+
+### À faire
+
+1. Ajouter le métronome aux témoins, puis fermer la faille.
+2. Corriger l'anneau, l'encensoir et le son pendant l'attente.
+3. **Essai manette pour le PDG :** au dernier tiers, rester dans le dos une demi-seconde, sortir une seconde, dix combats. Est-ce tenable, et plus facile ?
+
+---
+
 ## 28 décembre 2026 — Le dépôt passe sur GitHub
 
 **Consigne du PDG :** publier `main` sur https://github.com/sauceaubeurre/le-septieme-coup, tout de suite puis après chaque commit de fin de Milestone, pour que des consultants externes puissent auditer le projet. La règle est inscrite dans `CLAUDE.md`.
