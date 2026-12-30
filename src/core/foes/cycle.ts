@@ -4,11 +4,28 @@ import type { Tuning } from '../tuning.ts';
 import type { MinionSpec } from '../tuning-foes.ts';
 import type { Attack, Enemy, GameState } from '../types.ts';
 
+/** Une seconde d'attente au plus sur une annonce, tous motifs confondus. */
+export const MAX_WAIT = 60;
+
+/** Combien de pas cette annonce peut encore attendre. */
+export const slack = (e: Enemy): number => Math.max(0, e.base + MAX_WAIT - e.duration);
+
+/** Allonge l'annonce, sans dépasser ce qui reste, et le dit au journal. */
+export const extend = (e: Enemy, duration: number, ev: GameEvent[]): number => {
+  const wait = Math.min(Math.max(0, duration - e.duration), slack(e));
+  if (wait > 0) {
+    e.duration += wait;
+    ev.push({ type: 'wait', enemy: e.id, steps: wait });
+  }
+  return wait;
+};
+
 export const announce = (e: Enemy, attack: Attack, steps: number, ev: GameEvent[]): void => {
   e.attack = attack;
   e.phase = 'tele';
   e.time = 0;
   e.duration = steps;
+  e.base = steps;
   ev.push({ type: 'telegraph', enemy: e.id, attack, steps, x: e.x, y: e.y });
 };
 

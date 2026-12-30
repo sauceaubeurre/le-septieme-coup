@@ -1,5 +1,5 @@
 // Ce que le Milestone 2 fait dans un combat : chaque élément, compté dans le journal.
-import { dist } from '../src/core/index.ts';
+import { angleDiff, dist } from '../src/core/index.ts';
 import type { GameEvent, GameState, Tuning } from '../src/core/index.ts';
 import { createAnnals } from './fairness/cause.ts';
 
@@ -14,6 +14,10 @@ export interface M2Result {
   stage: number;
   /** Coups reçus par auteur, et l'auteur du coup fatal. */
   causes: Record<string, number>; fatal: string | null;
+  /** Pas de combat (gels exclus) entre deux blessures successives. */
+  gaps: number[];
+  /** Pas, Prélat vivant, puis pas où Alma était réellement dans son dos (120°, 260 px). */
+  bossSteps: number; backSteps: number;
   maxCrowd: number; maxAttackers: number;
   /** La foule au plus, avant le sifflet. */
   calmCrowd: number;
@@ -22,7 +26,7 @@ export interface M2Result {
 export const createM2Tally = (t: Tuning) => {
   const annals = createAnnals(t);
   const counts = Object.fromEntries(COUNTS.map((k) => [k, 0])) as Record<Count, number>;
-  const out: M2Result = { counts, stage: 0, causes: {}, fatal: null, maxCrowd: 0, maxAttackers: 0, calmCrowd: 0 };
+  const out: M2Result = { counts, stage: 0, causes: {}, fatal: null, gaps: [], bossSteps: 0, backSteps: 0, maxCrowd: 0, maxAttackers: 0, calmCrowd: 0 };
   // Les vagues entrent avant qu'Alma bouge, la cloche et l'escorte après : on juge contre ses deux places.
   const near = (e: { x: number; y: number }, ...states: GameState[]): boolean =>
     states.every((s) => dist(e.x, e.y, s.alma.x, s.alma.y) < t.waves.clear - 1.5);
@@ -56,17 +60,27 @@ export const createM2Tally = (t: Tuning) => {
       if (e.x < 0 || e.x > t.arena.width || e.y < 0 || e.y > t.arena.height) counts.outSpawns++;
     }
   };
+  let lastHurt = -1;
   return {
     add(before: GameState, after: GameState, events: readonly GameEvent[]): void {
       annals.note(before, after, events);
       const gone = recruited(before, after, events);
       for (const e of events) count(e, before, after, gone);
       if (events.some((e) => e.type === 'hurt')) {
+        if (lastHurt >= 0) out.gaps.push(after.clock - lastHurt);
+        lastHurt = after.clock;
         const label = annals.find(before, after, events)?.label ?? '?';
         out.causes[label] = (out.causes[label] ?? 0) + 1;
         if (after.status === 'lost') out.fatal = label;
       }
       annals.settle(after.rings.length);
+      const boss = after.enemies.find((e) => e.kind === 'prelate' && e.hp > 0);
+      if (boss) {
+        const a = after.alma;
+        out.bossSteps++;
+        const off = Math.abs(angleDiff(Math.atan2(a.y - boss.y, a.x - boss.x), boss.facing));
+        if (off >= t.boss.behindArc && dist(a.x, a.y, boss.x, boss.y) < t.boss.behindRange) out.backSteps++;
+      }
       let alive = 0;
       let attacking = 0;
       for (const e of after.enemies) {

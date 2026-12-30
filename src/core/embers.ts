@@ -12,7 +12,7 @@ const strikeBack = (s: GameState, m: Ember, t: Tuning, ev: GameEvent[]): boolean
   const hit = s.enemies.find((e) => e.hp > 0 && dist(e.x, e.y, m.x, m.y) <= e.radius + t.thurifer.radius);
   if (!hit) return false;
   if (sideOf(hit, m.x - m.vx, m.y - m.vy, t) === 'front') return true;
-  const damage = Math.round(t.B * t.thurifer.backDamage * (hit.open > 0 ? t.seven.openFactor : 1));
+  const damage = Math.round(t.B * t.thurifer.backDamage * (hit.open > 0 ? t.seven.openFactor : 1) * t.boost);
   damageEnemy(s, hit, damage, ev);
   ev.push({ type: 'burn', enemy: hit.id, damage, x: hit.x, y: hit.y });
   return true;

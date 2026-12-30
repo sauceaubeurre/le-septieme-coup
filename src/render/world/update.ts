@@ -4,6 +4,7 @@ import type { Frame } from '../contracts.ts';
 import { toView } from '../projection.ts';
 import { almaStance } from './pose.ts';
 import { reactBoss, trackBoss } from './boss.ts';
+import { trackFalls } from './falls.ts';
 import { trackEscort } from './escort.ts';
 import { reactAlma } from './react-alma.ts';
 import { reactFight } from './react-fight.ts';
@@ -51,6 +52,7 @@ export const update = (world: World, f: Frame): void => {
   lean(world, f);
   const steps = world.tick(live);
   trackFoes(world, f);
+  trackFalls(world, f);
   trackTrails(world, f);
   trackGhosts(world, f);
   trackEscort(world, f);

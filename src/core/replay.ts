@@ -9,6 +9,8 @@ import type { GameState } from './types.ts';
 export type Frame = [moveX: number, moveY: number, aim: number, flags: number];
 export interface Recording {
   version: 2; seed: number; tuning: Tuning; changes: { step: number; tuning: Tuning }[]; frames: Frame[];
+  /** Vrai si la partie a utilisé un réglage de test : elle ne compte pas dans les résultats officiels. */
+  test?: true;
 }
 
 export const encodeInput = (i: Input): Frame =>

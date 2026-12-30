@@ -60,6 +60,7 @@ export const createPanel = (root: HTMLElement, actions: PanelActions) => {
       number(s.dashCooldown, Math.round((t.alma.dashCooldown * 1000) / 60), 50, (v) => edit((n) => { n.alma.dashCooldown = Math.round(v * 0.06); }));
       number(s.hp, t.alma.hp, 1, (v) => edit((n) => { n.alma.hp = v; }));
       number(s.bossHp, t.boss.hp, 100, (v) => edit((n) => { n.boss = { ...n.boss, hp: v }; }));
+      check(s.boost, t.boost !== 1, (v) => edit((n) => { n.boost = v ? 1.2 : 1; }));
       for (const rule of ['openBarrel', 'coldLead', 'whistle'] as const) {
         check(s[rule], t.rules[rule], (v) => edit((n) => { n.rules[rule] = v; }));
       }

@@ -11,6 +11,7 @@ import { createMomentSounds } from './sounds-moments.ts';
 import { createRecallSounds } from './sounds-recall.ts';
 import { createTrainSounds } from './sounds-train.ts';
 import type { Voices } from './voices.ts';
+import { createWarnings } from './warnings.ts';
 import type { Cue } from './watch.ts';
 import { whisper } from './whisper.ts';
 
@@ -30,7 +31,9 @@ export const createScore = (graph: Graph, voices: Voices, speaks: () => boolean,
   /** Le plus haut cran atteint pendant la salve : lui seul fait monter la note. */
   let best = 0;
 
-  const score = (e: GameEvent): void => {
+  const warnings = createWarnings();
+
+  const score = (e: GameEvent, clock: number): void => {
     const pan = 'x' in e ? panOf(e.x) : 0;
     switch (e.type) {
       case 'shot': fight.shot(pan); break;
@@ -62,7 +65,19 @@ export const createScore = (graph: Graph, voices: Voices, speaks: () => boolean,
         if (speaks()) whisper(voices);
         break;
       case 'salvoEnd': best = 0; break;
-      case 'telegraph': if (e.attack === 'toll') foes.toll(pan); else danger.telegraph(e.attack, e.steps / 60, pan); break;
+      case 'telegraph': {
+        if (e.attack === 'toll') { foes.toll(pan); break; }
+        const c = warnings.announce(e.enemy, e.attack, e.steps, clock, pan);
+        danger.telegraph(e.attack, c.seconds, pan, c.tag);
+        break;
+      }
+      case 'wait': {
+        const c = warnings.wait(e.enemy, e.steps, clock);
+        if (!c || c.attack === 'toll') break;
+        voices.cut(c.tag);
+        danger.telegraph(c.attack, c.seconds, c.pan, c.tag, true);
+        break;
+      }
       case 'strike': if (e.attack === 'toll') foes.knell(pan); else danger.strike(e.attack, pan); break;
       case 'spawn':
         if (e.kind === 'prelate') danger.entrance();

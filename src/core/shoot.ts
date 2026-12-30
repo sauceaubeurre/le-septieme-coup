@@ -1,5 +1,5 @@
 // Le tir : départ, vol à l'aller, plantage.
-import { damageEnemy } from './damage.ts';
+import { boosted, damageEnemy } from './damage.ts';
 import type { GameEvent } from './events.ts';
 import { interrupt } from './foes/interrupt.ts';
 import type { Input } from './input.ts';
@@ -30,7 +30,7 @@ const blocked = (e: Enemy, b: Ball, t: Tuning): boolean =>
 
 const graze = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   ev.push({ type: 'graze', enemy: e.id, x: e.x, y: e.y });
-  damageEnemy(s, e, t.ball.fleshDamage, ev);
+  damageEnemy(s, e, boosted(t.ball.fleshDamage, t), ev);
   if (e.kind === 'prelate' || e.immune > 0) return;
   e.stun = t.ball.stun;
   e.immune = t.ball.stunImmunity;
@@ -50,7 +50,7 @@ const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {
       b.hostAngle = angleDiff(Math.atan2(b.y - axisY(e, b.y), b.x - e.x), e.facing);
       b.state = 'planted';
       stick(b, e);
-      ev.push({ type: 'plant', ball: b.id, where: 'shield', x: b.x, y: b.y });
+      ev.push({ type: 'plant', ball: b.id, where: 'shield', missed: false, x: b.x, y: b.y });
       return;
     }
     b.hit.push(e.id);
@@ -66,7 +66,7 @@ const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {
   b.x = clamp(nx, m, width - m);
   b.y = clamp(ny, m, height - m);
   b.state = 'planted';
-  ev.push({ type: 'plant', ball: b.id, where: out ? 'wall' : 'ground', x: b.x, y: b.y });
+  ev.push({ type: 'plant', ball: b.id, where: out ? 'wall' : 'ground', missed: b.hit.length === 0, x: b.x, y: b.y });
 };
 
 const stick = (b: Ball, e: Enemy): void => {

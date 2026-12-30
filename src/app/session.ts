@@ -8,6 +8,8 @@ export interface Stats {
   attempt: number; nearMisses: number; heals: number;
   /** Le train est parti avant la chute du Prélat. */
   missed: boolean;
+  /** Une partie jouée avec « Dégâts +20 % » : hors des résultats officiels. */
+  test: boolean;
 }
 
 /** En dessous de 150 ms, l'appui est un rappel direct : il ne compte pas comme un aperçu. */
@@ -18,7 +20,8 @@ export const createSession = (seed: number, initial: Tuning, attempt = 1) => {
   let state = createGame(seed, tuning);
   let previous = state;
   const recording: Recording = { version: 2, seed, tuning: structuredClone(initial), changes: [], frames: [] };
-  const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [], attempt, nearMisses: 0, heals: 0, missed: false };
+  const stats: Stats = { salvos: 0, previewed: 0, holds: [], goodSalvos: 0, devices: [], attempt, nearMisses: 0, heals: 0, missed: false, test: initial.boost !== 1 };
+  if (stats.test) recording.test = true;
   let held = 0;
   let lastHold = 0;
   let sinceRelease = 1000;
@@ -39,6 +42,7 @@ export const createSession = (seed: number, initial: Tuning, attempt = 1) => {
       if (state.status !== 'play') return [];
       if (changed) recording.changes.push({ step: recording.frames.length, tuning: structuredClone(tuning) });
       changed = false;
+      if (tuning.boost !== 1) { stats.test = true; recording.test = true; }
       recording.frames.push(encodeInput(input));
       if (input.preview) held++;
       else if (held > 0) {

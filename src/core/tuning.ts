@@ -11,6 +11,8 @@ import { deg, ms, perSecond } from './units.ts';
 export interface Tuning {
   arena: { width: number; height: number };
   B: number;
+  /** Test solo sans talents (F1) : multiplie les coups qu'Alma porte. 1 : référence officielle. */
+  boost: number;
   alma: { radius: number; hp: number; speed: number; dashLength: number; dashSteps: number; dashInvuln: number;
     dashCooldown: number; hurtInvuln: number; startX: number; startY: number; margin: number; buffer: number;
     /** Frôler : la ruée doit partir au plus tant de pas avant le coup qui aurait touché. */
@@ -44,6 +46,7 @@ export interface Tuning {
 export const DEFAULT_TUNING: Tuning = {
   arena: { width: 1280, height: 720 },
   B: 20,
+  boost: 1,
   alma: { radius: 10, hp: 5, speed: perSecond(260), dashLength: 140, dashSteps: ms(183), dashInvuln: ms(150),
     dashCooldown: ms(600), hurtInvuln: ms(800), startX: 240, startY: 360, margin: 14, buffer: ms(100), graze: ms(150) },
   ball: { count: 6, cooldown: ms(150), speed: perSecond(1400), range: 520, fleshDamage: 3, stun: ms(350),

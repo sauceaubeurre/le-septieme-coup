@@ -42,7 +42,7 @@ export const createOverlay = (root: HTMLElement) => {
           [s.statHeals, `${stats.heals}`],
         ].map(([k, v]) => `<tr><td style="text-align:left;padding:2px 18px">${k}</td><td>${v}</td></tr>`).join('');
         const title = screen === 'won' ? s.won : stats.missed ? s.missed : s.lost;
-        box.innerHTML = `${head(title)}<b>${s.stats}</b><table>${rows}</table><p><b>${s.again}</b></p>`;
+        box.innerHTML = `${head(title)}${stats.test ? `<p><b>${s.testRun}</b></p>` : ''}<b>${s.stats}</b><table>${rows}</table><p><b>${s.again}</b></p>`;
       }
     },
   };

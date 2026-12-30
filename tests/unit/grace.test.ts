@@ -18,7 +18,7 @@ const spent = (x: number, y: number, dashCooldown = 600): GameState => {
 const telling = (s: GameState, kind: 'prelate' | 'duelist' | 'penitent', x: number, y: number,
   attack: 'censer' | 'rush' | 'spin' | 'thrust' | 'wave', duration: number, time = 0) => {
   const e = statue(s, kind, x, y, Math.atan2(s.alma.y - y, s.alma.x - x));
-  return Object.assign(e, { stun: 0, phase: 'tele' as const, attack, duration, time });
+  return Object.assign(e, { stun: 0, phase: 'tele' as const, attack, duration, base: duration, time });
 };
 
 const play = (s: GameState, t: Tuning, steps: number, input: (s: GameState, i: number) => Partial<Input>) => {

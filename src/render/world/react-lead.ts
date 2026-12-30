@@ -28,10 +28,12 @@ export const reactLead = (world: World, e: GameEvent): void => {
     case 'plant': {
       const [x, y] = toView(e.x, e.y);
       if (e.where === 'shield') {
-        sparks({ kind: 'spark', x, y, z: 14, count: 8, speed: 210, lift: 130, life: 0.22, size: 2.4, color: TONE.ivory });
-        world.bursts.push({ kind: 'clank', x, y: y - 14, angle: 0, age: 0, life: 0.12, size: 10 });
+        // Plantée là où elle a touché : la hauteur est déjà dans le point.
+        sparks({ kind: 'spark', x, y, z: 0, count: 8, speed: 210, lift: 130, life: 0.22, size: 2.4, color: TONE.ivory });
+        world.bursts.push({ kind: 'clank', x, y, angle: 0, age: 0, life: 0.12, size: 10 });
         break;
       }
+      if (e.missed) world.bursts.push({ kind: 'miss', x, y: y - 16, angle: 0, age: 0, life: 0.45, size: 22 });
       sparks({ kind: 'splinter', x, y, z: 2, count: 7, speed: 120, lift: 170, life: 0.45, size: 5, color: TONE.wood });
       sparks({ kind: 'dust', x, y, count: 3, speed: 34, life: 0.3, size: 7, color: TONE.dust });
       break;

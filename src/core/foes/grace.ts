@@ -5,11 +5,9 @@ import type { GameEvent } from '../events.ts';
 import { clamp, TAU } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState } from '../types.ts';
+import { extend, MAX_WAIT } from './cycle.ts';
 import { pending } from './pending.ts';
 import type { Pending } from './pending.ts';
-
-/** Une seconde au plus : au-delà, attendre ne sert plus à rien. */
-const LIMIT = 60;
 
 type Way = readonly [number, number];
 /** Rester, ou l'une de seize directions. */
@@ -49,10 +47,12 @@ export const graceSteps = (s: GameState, t: Tuning, e: Enemy): number => {
   const all = pending(s, t);
   if (!all.some((p) => p.owner === e.id)) return 0;
   const held = all.filter((p) => p.owner !== 0);
+  // Chacun attend ce qu'il peut encore : au-delà d'une seconde par annonce, son coup part.
+  const delayed = (p: Pending, wait: number): number => Math.min(wait, p.slack);
   // Ce qui est parti ne se retient plus : c'est avec cela qu'il faut composer.
   const open = WAYS.filter((way) => all.every((p) => p.owner !== 0 || clears(s, t, way, p, 0)));
-  for (let wait = 0; wait <= LIMIT; wait++) {
-    if (open.some((way) => held.every((p) => clears(s, t, way, p, wait)))) return wait;
+  for (let wait = 0; wait <= MAX_WAIT; wait++) {
+    if (open.some((way) => held.every((p) => clears(s, t, way, p, delayed(p, wait))))) return wait;
   }
   return 0;
 };
@@ -64,8 +64,7 @@ export const giveGrace = (s: GameState, t: Tuning, e: Enemy, ev: GameEvent[]): v
   const held = new Set(pending(s, t).map((p) => p.owner));
   for (const f of s.enemies) {
     if (f.phase !== 'tele' || !held.has(f.id)) continue;
-    f.duration += wait;
-    if (f.attack === 'censer') for (const z of s.zones) z.hold += wait;
-    ev.push({ type: 'wait', enemy: f.id, steps: wait });
+    const given = extend(f, f.duration + wait, ev);
+    if (f.attack === 'censer') for (const z of s.zones) z.hold += given;
   }
 };

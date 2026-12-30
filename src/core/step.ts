@@ -2,6 +2,7 @@
 import { moveAlma } from './alma.ts';
 import { cloneState } from './clone.ts';
 import { runCards, tickCards } from './effects/run.ts';
+import { holdSwing } from './effects/swing.ts';
 import { updateEmbers } from './embers.ts';
 import type { GameEvent } from './events.ts';
 import { updateEnemies } from './foes/update.ts';
@@ -68,6 +69,7 @@ export const step = (previous: GameState, input: Input, t: Tuning): StepResult =
   // L'ordre d'un pas (GDD § 4).
   updateWaves(s, t, ev);
   moveAlma(s, input, t, ev);
+  holdSwing(s, t, ev);
   runCards(s, t, ev, 'press');
   fire(s, input, t, ev);
   flyOut(s, t, ev);

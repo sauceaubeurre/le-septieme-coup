@@ -2,6 +2,12 @@ import type { GameEvent } from './events.ts';
 import type { Tuning } from './tuning.ts';
 import type { Enemy, GameState } from './types.ts';
 
+/**
+ * Le test « +20 % » s'applique là où naît un coup d'Alma : aller, retour, pelle, braise renvoyée. Le Septième
+ * Coup est la somme des retours et son éclat la moitié de cette somme : les reprendre les doublerait.
+ */
+export const boosted = (amount: number, t: { boost: number }): number => Math.round(amount * t.boost * 10) / 10;
+
 /** Les tombes récentes que le Sonneur peut rouvrir. */
 const GRAVES = 9;
 
@@ -21,6 +27,9 @@ export const hurtAlma = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   if (s.bossDown || s.status !== 'play' || a.invuln > 0 || a.hurtInvuln > 0) return;
   a.hp--;
   a.hurtInvuln = t.alma.hurtInvuln;
+  // Protégée, elle ne frôle pas : le double d'une ruée partie avant le coup s'efface avec lui, sinon un coup
+  // qu'elle ne pouvait plus subir lui ferait un soin gratuit (GDD § 4, « Frôler »).
+  a.ghost = 0;
   ev.push({ type: 'hurt', hp: a.hp, x: a.x, y: a.y });
   if (a.hp > 0) return;
   s.status = 'lost';

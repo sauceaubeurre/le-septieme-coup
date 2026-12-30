@@ -17,9 +17,11 @@ export interface VoiceSpec {
   /** Écart minimal entre deux sons de même nom : vingt-huit ennemis ne s'empilent pas. */
   gap?: number;
   delay?: number;
+  /** De quoi la couper avant son terme. */
+  tag?: string;
 }
 
-interface Live { priority: Priority; start: number; end: number; gain: GainNode; sources: AudioScheduledSourceNode[] }
+interface Live { tag?: string | undefined; priority: Priority; start: number; end: number; gain: GainNode; sources: AudioScheduledSourceNode[] }
 
 export const MAX_VOICES = 24;
 
@@ -61,8 +63,19 @@ export const createVoices = (graph: Graph) => {
         pan.connect(send).connect(graph.wet);
       }
       const sources = build({ ctx: graph.ctx, t, out: gain });
-      live.push({ priority: spec.priority, start: t, end: t + spec.length, gain, sources });
+      live.push({ tag: spec.tag, priority: spec.priority, start: t, end: t + spec.length, gain, sources });
       return true;
+    },
+    /** Fond court, puis arrêt : une annonce qui attend laisse la place à sa suite. */
+    cut(tag: string): void {
+      const now = graph.ctx.currentTime;
+      for (let i = live.length - 1; i >= 0; i--) {
+        const v = live[i]!;
+        if (v.tag !== tag) continue;
+        v.gain.gain.setTargetAtTime(0, now, 0.012);
+        for (const source of v.sources) source.stop(now + 0.05);
+        live.splice(i, 1);
+      }
     },
     count: (): number => live.filter((v) => v.end > graph.ctx.currentTime).length,
     clear(): void {

@@ -21,7 +21,7 @@ export interface FoeMemory {
 
 export type BurstKind = 'muzzle' | 'seven' | 'shock' | 'converge' | 'ping' | 'clank' | 'swipe' | 'scorch' | 'blot' | 'entrance' | 'gutter'
   | 'swing' | 'impact' | 'reflect' | 'burn' | 'chill' | 'toll' | 'graze' | 'pulled' | 'healed' | 'ready' | 'stage' | 'dry'
-  | 'mend' | 'crosses' | 'don' | 'toss' | 'hoot';
+  | 'mend' | 'crosses' | 'don' | 'toss' | 'hoot' | 'miss' | 'cold' | 'notch';
 
 /** Un effet daté, en px de vue (au sol pour les décalques et les ondes). */
 export interface Burst {

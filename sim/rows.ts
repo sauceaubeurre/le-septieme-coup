@@ -1,7 +1,8 @@
 // Les lignes de résultat : les robots, les règles retirées une par une, et le Milestone 2.
 import { DEFAULT_TUNING, ms } from '../src/core/index.ts';
 import type { Tuning } from '../src/core/index.ts';
-import { EXPLOITS, LAZY, PROFILES, TRICKS, WITNESSES } from './bots/profiles.ts';
+import { EXPLOITS, LAZY, METRONOMES, PROFILES, TRICKS, WITNESSES } from './bots/profiles.ts';
+import { FIX_VARIANTS } from './variants-fix.ts';
 import { M2_VARIANTS } from './variants.ts';
 import type { Variant } from './variants.ts';
 
@@ -19,7 +20,7 @@ export const VARIANTS: readonly Variant[] = [
   { id: 'noWhistle', label: 'Sans sifflet du train', apply: (t) => { t.rules.whistle = false; } },
 ];
 
-export const variantOf = (id: string): Variant | undefined => [...VARIANTS, ...M2_VARIANTS].find((v) => v.id === id);
+export const variantOf = (id: string): Variant | undefined => [...VARIANTS, ...M2_VARIANTS, ...FIX_VARIANTS].find((v) => v.id === id);
 
 export const tuningOf = (id: string): Tuning => {
   const t = structuredClone(DEFAULT_TUNING);
@@ -27,7 +28,7 @@ export const tuningOf = (id: string): Tuning => {
   return t;
 };
 
-export type Group = 'base' | 'ablation' | 'auto' | 'exploit' | 'ladder' | 'lazy' | 'tricks' | 'know' | 'm2';
+export type Group = 'base' | 'ablation' | 'auto' | 'exploit' | 'ladder' | 'lazy' | 'tricks' | 'know' | 'm2' | 'fix' | 'metro';
 export interface Row { group: Group; bot: string; variant: string; auto: boolean }
 
 /** Immobile et au hasard perdent toujours : on ne leur retire pas de règle. */
@@ -51,8 +52,14 @@ export const buildRows = (groups: readonly Group[], bots?: readonly string[], va
     if (group === 'tricks') rows.push(...listed(group, ids(TRICKS)));
     if (group === 'know') rows.push(...listed(group, ids(WITNESSES)));
     if (group === 'exploit') rows.push(...listed(group, ids(EXPLOITS)));
+    // Le métronome du dos, et le jeu normal au même niveau pour le comparer.
+    if (group === 'metro') rows.push(...listed(group, ['novice', 'average', ...ids(METRONOMES)]));
     if (group === 'ablation') {
       for (const v of VARIANTS) rows.push(...listed(group, ids(PROFILES).filter((id) => !HOPELESS.has(id)), v.id));
+    }
+    // Les corrections du 30/12 : chaque variante seule, chez les joueurs et chez qui frappe en boucle.
+    if (group === 'fix') {
+      for (const v of FIX_VARIANTS) rows.push(...listed(group, bots ?? [...PLAYERS, 'shovelOnly', 'circleShovel', 'kiteShovel', 'spinShovel', 'dashSpamShovel'], v.id));
     }
     if (group === 'm2') for (const v of M2_VARIANTS) rows.push(...listed(group, bots ?? PLAYERS, v.id));
     if (group === 'auto') for (const bot of PLAYERS) rows.push({ group, bot, variant: 'base', auto: true });

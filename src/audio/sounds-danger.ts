@@ -6,6 +6,7 @@ import { NOTE } from './scale.ts';
 import { steamStrike, steamWarning } from './sounds-steam.ts';
 import { lowpass, noise, tone } from './synth.ts';
 import type { Voice, Voices } from './voices.ts';
+import { riseOf } from './warnings.ts';
 
 /** Une cloche d'église : bourdon, fondamentale, tierce mineure, quinte, octave. */
 export const bell = (v: Voice, root: number, peak: number, decay: number) =>
@@ -23,10 +24,12 @@ const GAS: Record<Threat, [from: number, to: number, q: number]> = {
 };
 
 export const createDangerSounds = (voices: Voices, cues: () => Cues) => ({
-  telegraph(attack: Threat, seconds: number, pan: number): void {
+  /** `again` : l'annonce reprend après une attente, sans le loquet ni l'écart entre deux mêmes sons. */
+  telegraph(attack: Threat, seconds: number, pan: number, tag?: string, again = false): void {
     const [from, to, q] = GAS[attack];
-    const rise = Math.max(0.05, seconds * 0.82);
-    voices.play(`gas-${attack}`, { priority: 3, length: rise + 0.15, pan, gap: 0.09 }, (v) => {
+    const rise = riseOf(seconds);
+    const name = again ? `gas-${attack}-${tag}` : `gas-${attack}`;
+    voices.play(name, { priority: 3, length: rise + 0.15, pan, gap: again ? 0 : 0.09, ...(tag ? { tag } : {}) }, (v) => {
       if ((attack === 'thrust' || attack === 'rush') && cues() === 'steam') return steamWarning(v, attack, rise);
       // Le balayage couronné siffle comme le balayage, avec dessous un souffle de forge qui monte, et trois coups
       // de métal de plus en plus serrés : la couronne.

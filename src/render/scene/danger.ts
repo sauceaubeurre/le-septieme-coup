@@ -4,6 +4,7 @@ import type { Enemy, Point, Tuning } from '../../core/index.ts';
 import type { Frame } from '../contracts.ts';
 import type { Painter } from '../painter.ts';
 import { toView } from '../projection.ts';
+import { fallKey } from '../world/falls.ts';
 import type { World } from '../world/world.ts';
 import { censer, lane, sector } from './danger-shapes.ts';
 import type { Part } from './danger-shapes.ts';
@@ -50,11 +51,12 @@ export const drawDanger = (p: Painter, f: Frame, world: World, figures: readonly
     attack(p, e, { x: m.x, y: m.y }, f, progress, e.phase === 'act', part, thick);
   }
   for (const z of f.state.zones) {
-    // En l'air un peu plus longtemps : le remplissage s'arrête où il en est.
-    sector(p, z, z.r, 0, Math.PI, Math.min(1, (z.time + (z.hold ? 0 : f.alpha)) / Math.max(1, z.delay)), false, part, rim(thick));
+    // Une zone qui attend continue de se remplir et de tomber, plus lentement : elle ne recule ni ne se fige.
+    const shown = world.falls.get(fallKey(z))?.shown ?? 0;
+    sector(p, z, z.r, 0, Math.PI, shown, false, part, rim(thick));
     if (part === 'fill') continue;
     const [x, y] = toView(z.x, z.y);
-    censer(p, x, y - 140 * Math.max(0, 1 - z.time / z.delay));
+    censer(p, x, y - 140 * (1 - shown));
   }
   if (part === 'fill') return;
   rings(p, f, world, figures, rim(thick));

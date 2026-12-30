@@ -20,8 +20,14 @@ export const reactFight = (world: World, e: GameEvent, f: Frame): void => {
       if (foe) Object.assign(foe, { flinch: 0.033, flash: e.side === 'front' ? 0 : white ? 0.09 : 0.06, holdX: foe.x, holdY: foe.y });
       sparks({ kind: 'spark', x, y, z: 24, count: SPARKS[e.side] + (white ? 4 : 0), speed: white ? 320 : 220, angle: dir, spread: 1.7,
         lift: 90, life: 0.24, size: white ? 3.2 : 2.4, color: e.side === 'front' ? TONE.dim : white ? TONE.ivory : TONE.sun });
-      if (e.side === 'front') world.bursts.push({ kind: 'clank', x, y: y - 26, angle: dir, age: 0, life: 0.12, size: 12 });
-      else world.camera.shake(white ? 0.16 : 0.09);
+      // Trois réponses qu'on lit sans la couleur : croix épaisse (amorti), anneau troué (froid, sans cran),
+      // losange qui monte (cran validé).
+      if (e.side === 'front') world.bursts.push({ kind: 'clank', x, y: y - 26, angle: dir, age: 0, life: 0.3, size: 17 });
+      else {
+        world.camera.shake(white ? 0.16 : 0.09);
+        const kind = e.heat === 'cold' ? 'cold' : 'notch';
+        world.bursts.push({ kind, x, y: y - 30, angle: 0, age: 0, life: kind === 'cold' ? 0.3 : 0.26, size: 18 });
+      }
       break;
     }
     case 'splash': {

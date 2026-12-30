@@ -5,6 +5,7 @@ import { createCalm, createFlashGate } from '../fx/flash.ts';
 import { createParticles } from '../fx/particles.ts';
 import { advance, createRandom, createStepper, spring, STEP } from '../fx/springs.ts';
 import { createBar } from './boss.ts';
+import type { Fall } from './falls.ts';
 import type { Tether } from './escort.ts';
 import { createScarf } from './scarf.ts';
 import type { Burst, FoeMemory, Ghost, TrailPoint } from './types.ts';
@@ -23,6 +24,8 @@ export const createWorld = (options: ViewOptions) => {
     flashes: createFlashGate(() => options.flashes && !calm()),
     scarf: createScarf(),
     foes: new Map<number, FoeMemory>(),
+    /** La chute de chaque encensoir, telle qu'on la montre. */
+    falls: new Map<string, Fall>(),
     trails: new Map<number, TrailPoint[]>(),
     bursts: [] as Burst[],
     ghosts: [] as Ghost[],
@@ -44,7 +47,7 @@ export const createWorld = (options: ViewOptions) => {
     /** D'où est partie la dernière ruée (le double d'un frôlement), et le délai de la pelle au pas précédent. */
     dashFrom: { x: 0, y: 0 },
     wait: 0,
-    barrelShake: 0, flashSun: 0, negative: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0,
+    barrelShake: 0, flashSun: 0, negative: 0, guardFlash: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0,
     started: false,
 
     /** Avance les horloges de `dt` secondes ; rend le nombre de pas de 1/240 s. */
@@ -88,6 +91,7 @@ export const createWorld = (options: ViewOptions) => {
     fade(dt: number): void {
       world.flashSun = Math.max(0, world.flashSun - dt);
       world.negative = Math.max(0, world.negative - dt);
+      world.guardFlash = Math.max(0, world.guardFlash - dt);
     },
 
     reset(): void {
@@ -96,6 +100,7 @@ export const createWorld = (options: ViewOptions) => {
       world.flashes.reset();
       world.scarf.reset();
       world.foes.clear();
+      world.falls.clear();
       world.trails.clear();
       world.bursts.length = 0;
       world.ghosts.length = 0;
@@ -106,7 +111,7 @@ export const createWorld = (options: ViewOptions) => {
       Object.assign(world.tug, spring());
       Object.assign(world.bar, createBar());
       world.tethers.clear();
-      Object.assign(world, { wait: 0, departure: 0, barrelShake: 0, flashSun: 0, negative: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0, started: false });
+      Object.assign(world, { wait: 0, departure: 0, barrelShake: 0, flashSun: 0, negative: 0, guardFlash: 0, vignette: 0, shift: 1, hurry: 0, dim: 0, rise: 0, started: false });
     },
   };
   return world;

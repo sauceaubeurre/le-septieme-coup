@@ -13,6 +13,10 @@ export interface M2Stats {
   maxCrowd: number; maxAttackers: number; calmCrowd: number;
   /** Combats, en %, avec au moins un frôlement, puis au moins un clou arraché. */
   grazed: number; healed: number;
+  /** Entre deux blessures : médiane en secondes, et part (%) sous 2 s. */
+  gapMedian: number; gapShort: number;
+  /** Part (%) du temps du Prélat passée dans son dos, d'après les traces. */
+  back: number;
 }
 
 export const summarizeM2 = (list: readonly Outcome[]): M2Stats => {
@@ -20,6 +24,7 @@ export const summarizeM2 = (list: readonly Outcome[]): M2Stats => {
   const share = (test: (r: Outcome) => boolean): number => (100 * list.filter(test).length) / n;
   const counts = Object.fromEntries(COUNTS.map((k) => [k, list.reduce((a, r) => a + r.m2.counts[k], 0) / n])) as
     Record<Count, number>;
+  const gaps = list.flatMap((r) => r.m2.gaps).sort((a, b) => a - b);
   const causes: Record<string, number> = {};
   const fatal: Record<string, number> = {};
   for (const r of list) {
@@ -35,5 +40,8 @@ export const summarizeM2 = (list: readonly Outcome[]): M2Stats => {
     calmCrowd: list.reduce((a, r) => Math.max(a, r.m2.calmCrowd), 0),
     grazed: share((r) => r.m2.counts.grazes > 0),
     healed: share((r) => r.m2.counts.heals > 0),
+    back: (100 * list.reduce((a, r) => a + r.m2.backSteps, 0)) / Math.max(1, list.reduce((a, r) => a + r.m2.bossSteps, 0)),
+    gapMedian: gaps.length ? gaps[gaps.length >> 1]! / 60 : 0,
+    gapShort: gaps.length ? (100 * gaps.filter((g) => g < 120).length) / gaps.length : 0,
   };
 };

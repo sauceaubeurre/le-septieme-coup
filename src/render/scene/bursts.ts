@@ -5,6 +5,7 @@ import { VIEW } from '../projection.ts';
 import type { Burst } from '../world/types.ts';
 import type { World } from '../world/world.ts';
 import { cased, star } from './marks.ts';
+import { verdict } from './verdicts.ts';
 
 /** La balle que personne n'a tirée : elle arrive dans le dos et éclate. */
 const seventh = (p: Painter, b: Burst, k: number): void => {
@@ -38,8 +39,10 @@ export const drawBursts = (p: Painter, world: World): void => {
       p.arc(b.x, b.y, r - 3, r, b.color ?? TONE.ivory, 1 - k);
     } else if (b.kind === 'clank') {
       const r = b.size * (0.6 + k * 0.6);
-      cased(p, b.x - r, b.y - r, b.x + r, b.y + r, 2.4, TONE.ivory, 1 - k);
-      cased(p, b.x + r, b.y - r, b.x - r, b.y + r, 2.4, TONE.ivory, 1 - k);
+      cased(p, b.x - r, b.y - r, b.x + r, b.y + r, 3.4, TONE.ivory, 1 - k * k);
+      cased(p, b.x + r, b.y - r, b.x - r, b.y + r, 3.4, TONE.ivory, 1 - k * k);
+    } else if (b.kind === 'cold' || b.kind === 'miss' || b.kind === 'notch') {
+      verdict(p, b, k);
     } else if (b.kind === 'gutter') {
       const left = 1 - k;
       p.sprite('glow', b.x, b.y, { sx: b.size * (1 + k), sy: b.size * (1 + k), tint: TONE.sun, alpha: left });

@@ -43,7 +43,7 @@ export const createAudio = (make: () => BaseAudioContext = () => new AudioContex
     handle(events, state) {
       const seen = watch(events, state);
       if (!awake()) return;
-      for (const e of events) rig!.score(e);
+      for (const e of events) rig!.score(e, state.clock);
       for (const cue of seen.cues) rig!.cue(cue, seen.x);
       rig!.music(state, seen.going);
     },

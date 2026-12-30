@@ -4,6 +4,7 @@ import type { GameEvent } from '../events.ts';
 import { angleDiff, clamp, dist } from '../math.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState } from '../types.ts';
+import { extend } from './cycle.ts';
 import { giveGrace } from './grace.ts';
 import { updateStage } from './phases.ts';
 import { announcePrelate, chargeAgain, spinWindup, spit, sweepWindup } from './prelate-attacks.ts';
@@ -74,8 +75,8 @@ export const updatePrelate = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]
   } else if (e.phase === 'tele') {
     // Une ruée partie avant d'avoir vu l'annonce ne condamne pas : le coup se recale une fois, à la réaction.
     if (e.time === t.recheck) {
-      if (e.attack === 'spin') e.duration = Math.max(e.duration, spinWindup(s, e, t));
-      else if (e.attack === 'sweep' || e.attack === 'burst') e.duration = Math.max(e.duration, sweepWindup(s, e, t));
+      if (e.attack === 'spin') extend(e, spinWindup(s, e, t), ev);
+      else if (e.attack === 'sweep' || e.attack === 'burst') extend(e, sweepWindup(s, e, t), ev);
       giveGrace(s, t, e, ev);
     }
     if (e.time < e.duration) return;

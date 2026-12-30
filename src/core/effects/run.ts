@@ -30,7 +30,7 @@ const nail = (s: GameState, st: CardState, charges: number, t: Tuning, ev: GameE
 const apply = (s: GameState, card: Card, st: CardState, t: Tuning, ev: GameEvent[]): void => {
   if (card.effect.kind === 'nail') return nail(s, st, card.effect.charges, t, ev);
   st.uses++;
-  swing(s, card.effect, t, ev);
+  swing(s, card.id, card.effect, t, ev);
 };
 
 export const runCards = (s: GameState, t: Tuning, ev: GameEvent[], trigger: Trigger): void => {

@@ -24,9 +24,9 @@ export const rings = (p: Painter, f: Frame, world: World, figures: readonly Figu
     const [x, y] = toView(g.x, g.y);
     band(p, x, y, Math.max(8, g.r - spec.speed * (1 - f.alpha)), spec.half, k);
   }
-  for (const { e, x, y } of figures) {
+  for (const { e, x, y, m } of figures) {
     if (e.hp <= 0 || e.attack !== 'wave' || e.phase !== 'tele') continue;
-    const progress = Math.min(1, e.time / Math.max(1, e.duration));
+    const progress = m.tele?.shown ?? 0;
     // Jusqu'où l'onde ira, et un anneau qui enfle au pied de la cloche.
     for (let i = 0; i < 40; i++) {
       p.arc(x, y, spec.max - 2.5 * k, spec.max + 2.5 * k, TONE.danger, 0.55, { mid: (i / 40) * Math.PI * 2, half: 0.045, squash });

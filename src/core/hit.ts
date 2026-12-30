@@ -17,7 +17,7 @@ export const sideOf = (e: Enemy, x: number, y: number, t: Tuning): Side => {
 export const damageOf = (heat: Heat, side: Side, open: boolean, t: Tuning): number => {
   const warm = heat === 'cold' ? t.heat.cold : heat === 'white' ? t.heat.white : 1;
   const face = side === 'front' ? t.shield.front : side === 'back' ? t.shield.back : 1;
-  return Math.max(1, Math.round(t.B * warm * face * (open ? t.seven.openFactor : 1)));
+  return Math.max(1, Math.round(t.B * warm * face * (open ? t.seven.openFactor : 1) * t.boost));
 };
 
 export const testReturn = (b: Ball, e: Enemy, seg: Segment, alma: Point, t: Tuning): HitInfo | null => {

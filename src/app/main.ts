@@ -24,7 +24,7 @@ const save = (): void => {
   const blob = new Blob([JSON.stringify(game.session.recording)], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `septieme-coup-${game.session.recording.seed}.json`;
+  link.download = `septieme-coup-${game.session.recording.seed}${game.session.recording.test ? '-test' : ''}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
 };

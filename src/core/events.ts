@@ -8,7 +8,8 @@ type At = { x: number; y: number };
 export type GameEvent =
   | ({ type: 'shot'; ball: number; angle: number } & At)
   | ({ type: 'dryFire' } & At)
-  | ({ type: 'plant'; ball: number; where: 'wall' | 'shield' | 'ground' } & At)
+  /** `missed` : elle n'a touché personne à l'aller. */
+  | ({ type: 'plant'; ball: number; where: 'wall' | 'shield' | 'ground'; missed: boolean } & At)
   | ({ type: 'graze'; enemy: number } & At)
   | { type: 'recall'; balls: number }
   | ({ type: 'launch'; ball: number; index: number } & At)

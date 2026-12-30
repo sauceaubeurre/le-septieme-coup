@@ -4,7 +4,8 @@ import { deg, ms } from '../units.ts';
 
 export type Trigger = 'press' | 'nearMiss';
 export type Effect =
-  | { kind: 'swing'; arc: number; range: number; damage: number; push: number; reflect: number; stun: number }
+  /** `active` : pas pendant lesquels le geste reste dangereux, le premier compris (1 : un seul instant). */
+  | { kind: 'swing'; arc: number; range: number; damage: number; push: number; reflect: number; stun: number; active: number }
   | { kind: 'nail'; charges: number };
 
 export interface Card {
@@ -21,7 +22,7 @@ export interface Card {
 export const BASE_CARDS: readonly Card[] = [
   {
     id: 'shovel', action: 'gesture', trigger: 'press', gain: 'room',
-    effect: { kind: 'swing', arc: deg(120), range: 85, damage: 1, push: 100, reflect: 2, stun: ms(300) },
+    effect: { kind: 'swing', arc: deg(120), range: 85, damage: 1, push: 100, reflect: 2, stun: ms(300), active: 1 },
     limit: { cooldown: ms(1500), perFight: 0 },
   },
   {

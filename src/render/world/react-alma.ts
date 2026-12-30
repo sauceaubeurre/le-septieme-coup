@@ -17,7 +17,10 @@ export const reactAlma = (world: World, e: GameEvent, f: Frame): void => {
     }
     case 'hurt': {
       const [x, y] = toView(e.x, e.y);
-      if (world.flashes.take(world.time)) world.negative = 0.08;
+      if (world.flashes.take(world.time)) {
+        world.negative = 0.08;
+        world.guardFlash = 0.1;
+      }
       world.vignette = 1;
       world.camera.shake(0.75);
       sparks({ kind: 'shard', x, y, z: 26, count: 14, speed: 210, lift: 170, life: 0.5, size: 5, color: TONE.black });

@@ -31,6 +31,8 @@ export interface Enemy extends Point {
   rise: number;
   facing: number; hp: number; maxHp: number;
   phase: Phase; time: number; duration: number; rest: number; attack: Attack; run: number;
+  /** Durée de l'annonce telle qu'elle a été faite : les attentes ne l'allongent pas de plus d'une seconde. */
+  base: number;
   stun: number; immune: number;
   notches: number; notchDamage: number; notchAge: number;
   sevenDone: boolean; sevenIn: number; sevenCooldown: number;
@@ -50,6 +52,9 @@ export interface Enemy extends Point {
   /** Relevé par la cloche : pas avant d'être debout. */
   rising: number;
 }
+
+/** Un geste encore actif : sa visée, les pas qui restent, et ceux qu'il a déjà frappés. */
+export interface Swinging { card: string; aim: number; left: number; hit: number[] }
 
 export interface Salvo {
   time: number; balls: number[]; left: number; first: boolean; froze: boolean; best: number;
@@ -73,6 +78,7 @@ export interface GameState {
   alma: Alma; balls: Ball[]; enemies: Enemy[]; salvo: Salvo | null; zones: Zone[]; rings: Ring[];
   embers: Ember[]; clouds: Cloud[]; graves: Point[]; cards: Record<string, CardState>;
   freeze: number; nextId: number; shots: number; wave: number; bossDown: boolean;
+  swinging: Swinging | null;
   /** Effets de cartes déjà appliqués pendant ce pas : la chaîne est bornée. */
   effects: number;
 }

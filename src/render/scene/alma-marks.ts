@@ -6,6 +6,7 @@ import { toView, VIEW } from '../projection.ts';
 import { almaAt, almaStance } from '../world/pose.ts';
 import type { World } from '../world/world.ts';
 import { drawPips } from './cylinder.ts';
+import { drawGuard } from './guard.ts';
 import { cased } from './marks.ts';
 import { HEAD } from './posture.ts';
 import type { Figure } from './posture.ts';
@@ -30,6 +31,7 @@ export const drawAlmaMarks = (p: Painter, f: Frame, world: World, figures: reado
     const back = toView(at.x + Math.cos(aim + side * 0.14) * 52, at.y + Math.sin(aim + side * 0.14) * 52);
     cased(p, tip[0], tip[1], back[0], back[1], 2.2, TONE.ivory, 0.75, 1.4);
   }
+  drawGuard(p, f, s.x, s.y);
   drawPips(p, f, s.x, s.ground);
   drawShovelHint(p, f, world, s.x, s.ground);
 
