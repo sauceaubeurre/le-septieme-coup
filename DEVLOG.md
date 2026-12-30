@@ -4,6 +4,25 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 30 décembre 2026 — Feu vert du PDG : finir le combat du M2, puis lancer le Barillet (M3)
+
+**Décision du PDG,** inscrite avant toute ligne de code. Il a joué au M2 : le Prélat est resté debout. Morts, départs du train, tirs et rappels qui semblaient traverser les corps, pelle peu utile, dégâts ressentis comme simultanés. « Garder le défi et rendre chaque échec compréhensible. »
+
+Il autorise : les corrections du M2, la publication des étapes validées sur `origin main`, et le lancement direct du M3 dès que la clôture technique du M2 est prouvée. Les essais avec 5 testeurs externes sont reportés. Le veto du critique reste entier.
+
+**Seuil ratifié.** Si « correct » dépasse strictement 80 % de victoires, « expert » doit gagner au moins 20 points de victoires **sans dégât**, rapportées à tous les combats de chaque profil. Les autres seuils ne changent pas.
+
+### Protocole, fixé avant les essais
+
+- **Version de départ :** `37fec6d`. **Graines :** 1 à 2 000, 2 000 combats par ligne, les mêmes pour toutes les variantes. **Équité de référence :** cinq profils (immobile, panique, débutant, correct, expert).
+- **Référence officielle :** sans talents, Prélat à 3 500 PV, train à 150 s.
+- **Protection :** A = 48 pas (800 ms), B = 72 pas (1 200 ms), à réglages identiques. B retenue si elle passe le protocole.
+- **Pelle :** S0 = 85 px, 120°, recul 100 px, étourdissement 300 ms, recharge 1,5 s. S1 = S0 à 105 px. S2 = 115 px, 130°, 600 ms d'étourdissement (lecture retenue des « 600 ms » demandés). S3 = S2 avec recul 140 px, essai isolé. S4 = parade de 6 pas actifs (0 à 5), seulement si des braises traversent encore le geste. On garde la version qui résout les ratés avec le moins d'effets secondaires.
+- **Témoins du dos :** (pas dans le dos, cycle) = (30, 90), (30, 150, sortie si `pas % 150 >= 30`), (20, 80), (40, 100), (30, 75), (45, 150), (20, 120), (60, 180). Décalages de départ 0, 30 et 60 pas. Horloge : `state.clock` (pas de combat, gels exclus). « Dans le dos » : à 100 px de son centre, à 180° de son regard. « Dehors » : à 150 px, à 90° de son regard, du côté le plus proche. Réactions aux annonces : celles du profil (débutant 27 pas, correct 18). Aucune lecture du compteur interne. Les traces donnent le temps réellement passé dans son dos.
+- **Échec du dos :** un seul témoin qui dépasse de plus de 5 points le jeu normal au même niveau, à graines égales.
+
+---
+
 ## 29 décembre 2026 — Clôture technique du Milestone 2 : mesurée et jugée, une faille ouverte
 
 **État.** Le Milestone 2 **n'est pas clos**. Les corrections du 28 au soir sont remesurées et passées devant le critique. Personne n'a joué à cette version ni entendu ses sons.
