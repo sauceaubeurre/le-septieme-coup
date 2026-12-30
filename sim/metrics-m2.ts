@@ -53,8 +53,8 @@ export const createM2Tally = (t: Tuning) => {
     else if (e.type === 'kill' && before.enemies.some((f) => f.id === e.enemy && f.guard !== 0)) counts.guardKills++;
     else if (e.type === 'spawn') {
       if (e.raised) counts.raised++;
-      // Une armure prise sur place par un pénitent n'est pas une apparition.
-      const took = e.kind === 'shield' && gone.some((f) => dist(f.x, f.y, e.x, e.y) < 6);
+      // Une armure prise sur place n'est pas une apparition, même si la pelle poussait le pénitent au même pas.
+      const took = e.kind === 'shield' && gone.some((f) => dist(f.x, f.y, e.x, e.y) < 20);
       if (took) counts.recruits++;
       else if (near(e, before, after)) counts.nearSpawns++;
       if (e.x < 0 || e.x > t.arena.width || e.y < 0 || e.y > t.arena.height) counts.outSpawns++;
