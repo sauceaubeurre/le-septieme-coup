@@ -4,6 +4,33 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 30 décembre 2026 — Arbitrages du PDG après la publication de 4108a3f (consignés avant retouche)
+
+### Décisions
+
+- **B = 17 reste la référence provisoire** (3 500 PV, 150 s, F1 désactivé), à comparer à 20 par la valeur de B, jamais par le bonus F1. Séparer morts et départs du train. Le GDD distingue la référence du prototype de la progression prévue en campagne.
+- **Attente :** veto et équité maintenus jusqu'à contre-épreuve. `stallNovice` reste (témoin extrême : il rue au pas 17, avant le délai de 27 pas du débutant, et même sur une annonce manquée). On ajoute un témoin aux réactions et erreurs du débutant et un témoin qui rue à cadence fixe sans lire l'attaque. Seuil : +5 points à aptitude égale. Plafond d'une seconde et graine 1023 maintenus.
+- **Pénitent :** la variante actuelle s'appelle « sans pénitents dans les vagues ». Ajouter la suppression totale (ouverture, vagues, remplacements au quota, relèvements), vérifiée par assertion, avant toute exception. Victoires et Septièmes Coups par minute à part.
+- **Flanc :** le placement actif doit être récompensé. Le comparer à un poste fixe puis à une trajectoire répétée sans réaction. Si une routine aveugle contourne le combat, la corriger. Les 96 témoins de cadence restent.
+- **Gardés :** visée, protection 1 200 ms, pelle 105 px et six pas. **À surveiller au prochain essai humain :** à B = 17, une blanche ou une braise renvoyée inflige 34 sur les 40 PV d'un pénitent ; ne pas compenser en touchant plusieurs sources à la fois.
+- **Latence :** mesurer à part le démarrage direct de test, le vrai parcours depuis le titre et le premier tir en combat ; le seuil vaut pour le premier geste de combat réel.
+- **Essais à cinq :** reportés (entrée « Feu vert »). Objectif inchangé : trois sur cinq, six essais au plus.
+
+### Mesures conservées et leur révision
+
+| Fichiers de `sim/results/` | Code mesuré | Contenu |
+|---|---|---|
+| `metro-37` (arbre à part, supprimé) | 37fec6d | témoin du dos |
+| `report-final` | 5b3f232 | 220 lignes, B = 20 |
+| `report-final17` | 79bae02 | 220 lignes, B = 17 |
+| `report-ladder-grace` | 9ceaa29 | échelle et équité |
+| `report-critic-exploit` | 9ceaa29 | contre-épreuves du critique |
+| `report-stall1` à `3` | essais non commités, annulés | récupération du Prélat |
+
+Ces fichiers restent sur la machine, hors du dépôt.
+
+---
+
 ## 30 décembre 2026 — Corrections du M2 faites et mesurées ; le Milestone 2 n’est pas clos, M3 non lancé
 
 **État.** Le critique met son veto sur un point (la règle d’attente) et deux seuils du simulateur restent dépassés. La condition posée pour lancer le M3 n’est pas remplie. Trois décisions reviennent au PDG, en fin d’entrée.
