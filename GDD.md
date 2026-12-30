@@ -545,7 +545,7 @@ On part avec les six pièces marquées *départ*, sans relique. Dix-huit autres 
 
 | Pièce | Règle |
 |---|---|
-| **Coup de pelle** (*départ*) | Un arc de 120° sur 85 px : 1 B (un quart sur un bouclier de face), repousse de 100 px et renvoie les tirs. Un petit est étourdi 300 ms et son coup est coupé ; un gros ne recule que de 25 px ; un boss ne bouge pas. Toutes les 1,5 s |
+| **Coup de pelle** (*départ*) | Un arc de 120° sur 105 px, dangereux pendant six pas (100 ms) : 1 B (un quart sur un bouclier de face), repousse de 100 px et renvoie les tirs. Un petit est étourdi 300 ms et son coup est coupé ; un gros ne recule que de 25 px ; un boss ne bouge pas. Toutes les 1,5 s |
 | **Drap mortuaire** | Un drap tendu à 240 px pendant 3 s arrête les tirs ennemis, et ton plomb s'y plante. Toutes les 8 s |
 | **Dynamite** | Explose après 700 ms : 5 B sur 110 px. Le plomb planté dedans rougit. Toutes les 9 s |
 | **Sifflet de quai** | 900 ms plus tard, une draisine traverse l'arène sur ta ligne de visée : 6 B. Toutes les 18 s |

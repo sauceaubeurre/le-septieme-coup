@@ -22,7 +22,7 @@ export interface Card {
 export const BASE_CARDS: readonly Card[] = [
   {
     id: 'shovel', action: 'gesture', trigger: 'press', gain: 'room',
-    effect: { kind: 'swing', arc: deg(120), range: 85, damage: 1, push: 100, reflect: 2, stun: ms(300), active: 1 },
+    effect: { kind: 'swing', arc: deg(120), range: 105, damage: 1, push: 100, reflect: 2, stun: ms(300), active: 6 },
     limit: { cooldown: ms(1500), perFight: 0 },
   },
   {

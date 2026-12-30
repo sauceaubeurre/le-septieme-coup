@@ -14,7 +14,7 @@ describe('le coup de pelle', () => {
     statue(s, 'penitent', 320, 360);
     statue(s, 'penitent', 270, 440);
     statue(s, 'penitent', 180, 360);
-    statue(s, 'penitent', 345, 360);
+    statue(s, 'penitent', 375, 360);
     expect(hp(dig(s, 2).state)).toEqual([T.B, 0, 0, 0]);
   });
   it('projette un petit de 100 px, pousse à peine un gros, et ne bouge pas le boss', () => {

@@ -87,6 +87,17 @@ describe('la pelle contre une braise de face à 100 px', () => {
   it('à 105 px, elle part au premier pas', () => {
     expect([strikeAt(card(105), 0), strikeAt(card(105), 1)]).toEqual([{ reflected: 1, hurt: 0 }, { reflected: 1, hurt: 0 }]);
   });
+  it('une braise qui entre dans le geste après l’appui traverse à un pas actif, pas à six', () => {
+    const late = (t: Tuning) => {
+      const s = emptyGame(t);
+      s.alma.aim = 0;
+      s.embers.push({ id: 702, x: s.alma.x + 140, y: s.alma.y, vx: -400 / 60, vy: 0, time: 0, returned: false });
+      const r = run(s, 60, (i) => ({ shovel: i === 0 }), t);
+      return [count(r.events, 'reflect'), count(r.events, 'hurt')];
+    };
+    expect(late(card(105))).toEqual([0, 1]);
+    expect(late(card(105, 6))).toEqual([1, 0]);
+  });
   it('la parade de six pas renvoie une seule fois, y compris une braise née pendant l’appui', () => {
     expect([strikeAt(card(85, 6), 0), strikeAt(card(85, 6), 1)]).toEqual([{ reflected: 1, hurt: 0 }, { reflected: 1, hurt: 0 }]);
     const t = card(105, 6);
