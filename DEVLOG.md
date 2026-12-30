@@ -4,6 +4,58 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 30 décembre 2026 — Corrections du M2 faites et mesurées ; le Milestone 2 n’est pas clos, M3 non lancé
+
+**État.** Le critique met son veto sur un point (la règle d’attente) et deux seuils du simulateur restent dépassés. La condition posée pour lancer le M3 n’est pas remplie. Trois décisions reviennent au PDG, en fin d’entrée.
+
+### Fait
+
+- **Visée.** La zone touchable est la silhouette, à l’aller, au retour, à l’aperçu, à la souris et au stick. Sur 37fec6d, le défaut se reproduisait : à 280 px, les clics à 32 et 48 px au-dessus des pieds du pénitent manquaient à l’aller et au retour, et celui à 24 px à l’aller seulement.
+- **Signes.** Raté (rond barré), amorti (croix), froid sans cran (anneau brisé), cran validé (losange), plomb planté.
+- **Protection : 1 200 ms.** Contre 800 ms à graines égales : victoires à 0,4 point près, blessures à moins de 2 s en recul (8,7 à 7,7 % chez « débutant »). Contour ivoire qui se résorbe. **Règle retenue :** protégée, on ne frôle pas, et le double d’une ruée partie s’efface au coup.
+- **Pelle : S4** (105 px, 120°, 100 px, 300 ms, six pas actifs). À 85 px, la braise à 100 px passe au premier pas ; à un seul pas actif, une braise partie de 140 px traverse encore le geste. S2 et S3 ne résolvent rien de plus.
+- **Volte : 0,15 par pas** au lieu de 0,25.
+- **Attentes.** Une seconde au plus par annonce ; anneau, encensoirs et son vont jusqu’à l’impact réel. Quand un coup parti la prendra quel que soit son chemin, rien d’annoncé ne passe devant lui (seul coup inévitable trouvé : graine 1023).
+- **F1 « Dégâts +20 % »**, désactivé par défaut : aller, retour, pelle et braise renvoyée ; le Septième Coup, somme des retours, n’est pas multiplié deux fois. Parties marquées et hors résultats.
+- **Décision hors protocole : B, dégâts de base du retour, de 20 à 17.** La silhouette fait porter plus de coups : « débutant » passait de 23,8 à 45,1 % et la meilleure façon paresseuse de 21,0 à 65,5 %. À 17 : 31,7 et 24,4 %. PV (3 500) et train (150 s) inchangés. La pelle et la braise baissent d’autant. F1 +20 % redonne à peu près l’ancien B.
+
+### Témoins du dos
+
+Deux lectures de « 60 pas dehors » : un point à 150 px sur le flanc, ou le jeu normal. Horloge : `state.clock` ; dos : 100 px à 180° de son regard ; décalages 0, 30, 60 ; huit cadences. **Les 39 % publiés ne sont pas retrouvés** sur 37fec6d : au plus 22 % (flanc) et 10 % (jeu normal) contre 23,6. Le script d’origine n’a pas été conservé, l’écart n’est donc pas expliqué. La faille existait pourtant avant la correction : 30/90 donnait 57 % contre 45. Après, aucun des 96 métronomes ne dépasse le jeu normal.
+
+### Mesures (2 000 combats par ligne, graines 1 à 2 000)
+
+Les 220 lignes ont été mesurées avant le dernier correctif d’attente (graine 1023) ; l’échelle et l’équité, après.
+
+| Critère | Mesuré | Tenu |
+|---|---|---|
+| « Panique » contre « immobile » | 55 s contre 31 : 1,74 | oui |
+| Échelle des victoires | 0 / 31,7 / 87,5 / 100 % | oui |
+| Sans dégât, « correct » puis « expert » | 5,9 puis 49,9 % | oui |
+| Coups inévitables, cinq profils | 0 sur 37 292 | oui |
+| Métronomes du dos | aucun au-dessus du jeu normal | oui |
+| Façons paresseuses (au plus 43,8 %) | au mieux 24,4 % | oui |
+| Blindé, duelliste, Sonneur, Thuriféraire | débutant : +3,1 à +7,9 sans eux | oui |
+| Pénitent change les victoires (plus de 3 points) | +0,5 au plus | **non** |
+| Aucune habitude ne bat le jeu normal (+5) | flanc : 41,6 contre 31,7 | **non** |
+| idem | ruer pour ralentir le balayage : 37,8 contre 31,7 | **non** (veto) |
+
+- **Pénitent.** Sans lui, les victoires ne bougent pas, mais les Septièmes Coups tombent de 5,5 à 3,8 chez « correct » et de 7,9 à 5,4 chez « expert » (1,1 à 0,8 chez « débutant »).
+- **Flanc.** Mêmes coups reçus par minute, plus de dégâts, rien chez « correct » : le critique y voit du placement, pas un abri.
+- **Ruer pour ralentir.** La garantie « zéro coup inévitable » aide à sortir d’un coup quiconque a rué avant 300 ms, même exprès. Trois réglages essayés (récupération raccourcie, puis souffle aussi) : 36,1 à 37,8 %, sans effet net. Une limite à 100 ms fermerait peut-être la faille mais retirerait la garantie aux ruées involontaires ; non retenue.
+
+`npm run check` : 170 tests. Playwright : 84 sur 84, Chromium et Firefox. Scène la plus chargée sur puce Intel intégrée : 95 % des images en 5 à 7 ms ; la pire, 1 276 ms, isolée. Du bouton à l’image : 2 à 21 ms en médiane ; **premier geste, qui ouvre le son : 101 ms une fois sous Chromium**, 279 ms une fois sous Firefox à froid, sinon 22 à 41 ms. Sur les deux mesures parallèles des images, le seuil de 8 ms était dépassé au 95ᵉ centile ; il est tenu en mesurant seul.
+
+**Non vérifié :** le son à l’oreille ; l’anneau et l’encensoir en mouvement pendant une attente ; aucune partie humaine sur cette version ; téléphone, où les signes font quelques pixels.
+
+### À décider par le PDG
+
+1. **Ruer pour ralentir** (+6 chez « débutant » seulement) : l’accepter comme prix de la garantie, ou la garantie peut-elle céder ?
+2. **Flanc et pénitent :** ratifier les deux exceptions, ou demander une retouche de règle ?
+3. **B = 17 :** le garder, ou revenir à 20 (jeu plus facile, proche de la case « +20 % ») ?
+
+---
+
 ## 30 décembre 2026 — Feu vert du PDG : finir le combat du M2, puis lancer le Barillet (M3)
 
 **Décision du PDG,** inscrite avant toute ligne de code. Il a joué au M2 : le Prélat est resté debout. Morts, départs du train, tirs et rappels qui semblaient traverser les corps, pelle peu utile, dégâts ressentis comme simultanés. « Garder le défi et rendre chaque échec compréhensible. »

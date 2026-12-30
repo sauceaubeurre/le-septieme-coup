@@ -11,8 +11,8 @@ export const drawGuard = (p: Painter, f: Frame, x: number, y: number): void => {
   // L'arc part du haut, et se vide des deux côtés à la fois.
   const half = Math.PI * Math.min(1, left / total);
   const o = { mid: -Math.PI / 2, half };
-  const cy = y - 24;
-  p.arc(x, cy, 30, 41, TONE.black, 0.85, o);
-  p.arc(x, cy, 32, 39, TONE.ivory, 1, o);
-  p.arc(x, cy, 39, 47, TONE.ivory, 0.22, o);
+  const cy = y - 28;
+  p.arc(x, cy, 44, 53, TONE.black, 0.85, o);
+  p.arc(x, cy, 46, 51, TONE.ivory, 1, o);
+  p.arc(x, cy, 51, 57, TONE.ivory, 0.22, o);
 };

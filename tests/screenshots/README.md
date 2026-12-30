@@ -1,6 +1,6 @@
 # Captures de validation
 
-Prises par `npm run test:visual` (Playwright, Chromium) à la clôture technique du Milestone 2, le 28 décembre 2026.
+Prises par `npm run test:visual` (Playwright, Chromium ; préfixe `ff-` : Firefox) le 30 décembre 2026. Le Milestone 2 n’est pas clos.
 Les scènes `m2-` existent en couleur et en niveaux de gris (`-gris`), à 1280×720 (`desk`) et 390×844 (`phone`).
 
 | Fichiers | Ce que la capture montre |
@@ -19,5 +19,8 @@ Les scènes `m2-` existent en couleur et en niveaux de gris (`-gris`), à 1280×
 | `m2-*-train-10`, `m2-*-train-parti` | Le train s'en va |
 | `cinq-secondes` | Les premières secondes d'un combat, image par image |
 | `septieme-planche` | Le Septième Coup |
+| `verdicts-*` | De haut en bas : retour amorti (croix), froid sans cran (anneau brisé), cran validé (losange) |
+| `rate-*` | Tir raté (rond barré) |
+| `garde-*-mi` | Protection après un coup, à demi résorbée |
 
 Les limites connues et les mesures sont dans `DEVLOG.md`.
