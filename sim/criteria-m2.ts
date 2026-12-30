@@ -124,7 +124,7 @@ const shelter = (all: readonly Stats[]): Criterion[] => [
   ...versus(all, 'Attente : ruer à cadence fixe ne gagne pas', (s) => s.row.group === 'stall' && s.row.bot.startsWith('beat')),
   ...versus(all, 'Attente : témoin extrême, qui rue au pas 17', (s) => s.row.group === 'stall' && s.row.bot.startsWith('stall')),
   ...versus(all, 'Flanc : un poste ou une boucle aveugle ne gagne pas',
-    (s) => s.row.group === 'blind' && /^(post|loop)/.test(s.row.bot)),
+    (s) => s.row.group === 'blind' && /^(post|loop|shuttle)/.test(s.row.bot)),
 ];
 
 export const criteriaM2 = (all: readonly Stats[]): Criterion[] =>

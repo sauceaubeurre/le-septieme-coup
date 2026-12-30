@@ -684,7 +684,7 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 
 - **Il marche** à 80 px/s et pivote à 70°/s. À 150 px de lui, Alma tourne à 99°/s : elle finit toujours par le déborder.
 - **Pendant une attaque et 500 ms après, il ne pivote plus.** C'est l'ouverture normale.
-- **Il souffle** 1 s entre deux attaques, 300 ms seulement si Alma est à plus de 200 px. Sans cela, rester loin gagne plus que le contact.
+- **Il souffle** 1 s entre deux attaques, 100 ms seulement si Alma est à plus de 200 px. Sans cela, rester loin gagne plus que le contact. À 300 ms, un aller-retour fait sans le regarder le contournait.
 - **Il n'est jamais étourdi** par l'aller.
 - **Un coup peut attendre**, quand aucune marche ne sortirait Alma de tout ce qui vient : jamais plus d'une seconde par annonce. L'anneau, les encensoirs et le son continuent d'avancer jusqu'à l'impact réel.
 - **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite. Chaque charge suivante revise et s'annonce 600 ms ; un mur rompt la série et le sonne. Les deux blindés entrent à ses côtés, une seule fois, et restent près de lui tant qu'Alma est à plus de 120 px d'eux ; **tant que l'un d'eux vit, le Prélat n'encaisse que la moitié.** Si la foule est au plafond, ce sont deux pénitents proches de lui qui revêtent l'armure. **Au dernier tiers, son balayage est couronné :** annoncé 700 ms comme le balayage, il crache en plus huit braises en rond à 400 px/s, la première droit sur Alma. La pelle peut les lui renvoyer. Chaque phase neuve appelle aussitôt une charge.
@@ -700,7 +700,7 @@ Ces valeurs sont celles du calcul jetable. Avec elles et des robots semblables (
 | **Pénitent** | 16 px | Secteur de 70°, portée 58 px | 500 ms | 83 ms | 600 ms | 0,8 à 1,5 s |
 | **Pénitent blindé** | 18 px | Secteur de 70°, portée 62 px | 600 ms | 83 ms | 700 ms | 1 à 1,7 s |
 | **Duelliste** | 15 px | Charge de 320 px à 600 px/s, large comme lui. S'arrête à 230 px, attaque dès 300 | 450 ms | 533 ms | 700 ms | 1,5 à 2,2 s |
-| **Prélat** | 44 px | Voir plus haut. Sa charge est large comme lui, son onde épaisse de 28 px | 600 à 800 ms | 83 ms, ou la charge | 500 ms | 1 s, ou 300 ms de loin |
+| **Prélat** | 44 px | Voir plus haut. Sa charge est large comme lui, son onde épaisse de 28 px | 600 à 800 ms | 83 ms, ou la charge | 500 ms | 1 s, ou 100 ms de loin |
 
 - **Choix du Prélat.** À moins de 230 px : balayage sept fois sur dix, onde sinon. Au-delà : charge sept fois sur dix, onde sinon. À plus de 170 px, les encensoirs remplacent l'attaque prévue une fois sur trois.
 - **Visée.** Le Prélat et le Duelliste tirent là où tu vas. C'est indispensable : sans cela, tourner en rond gagne 49 % des combats. À chaque pas, la vitesse lissée d'Alma vaut `v = 0,85 v + 0,15 × vitesse du pas`. La charge du Prélat vise `Alma + v × (42 + distance / 8,7)`, celle du Duelliste `Alma + v × (27 + distance / 10)`. Les trois encensoirs visent `Alma + v × 26`, `42` et `58`, et tombent ensemble après 700 ms.

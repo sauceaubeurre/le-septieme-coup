@@ -28,6 +28,9 @@ const ROUTINES: readonly (readonly [string, string, Routine])[] = [
     [`loop-arena-${period}`, `boucle dans l’arène, ${period} pas`, { kind: 'loop', around: 'arena', period }] as const),
   ...([180, 260] as const).map((radius) =>
     [`loop-arena-240r${radius}`, `boucle de ${radius} px, 240 pas`, { kind: 'loop', around: 'arena', period: 240, radius }] as const),
+  // L'aller-retour vertical trouvé par le critique, et ses voisins.
+  ...([[640, 150], [640, 170], [640, 180], [640, 190], [640, 210], [560, 180], [400, 180]] as const).map(([x, period]) =>
+    [`shuttle${x}-${period}`, `aller-retour à x = ${x}, ${period} pas`, { kind: 'shuttle', x, period }] as const),
 ];
 
 /** Deux lectures de « sans correction » : sans la moindre réaction, ou en s'écartant des coups comme son niveau. */
