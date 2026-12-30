@@ -324,6 +324,8 @@ Trois gares, quatre combats chacune, environ 20 minutes.
 | Foule : à l'entrée / au plus | 8 / 14 | 12 / 20 | 16 / 28 |
 | Points de talent à la sortie | 5 | 9 | 12 |
 
+**Deux choses à ne pas confondre.** B = 17 est la **référence du prototype** : un combat sans talent ni pièce, à 3 500 points de vie et 150 s, réglée au simulateur et pas encore jugée par des joueurs. Le tableau ci-dessus est la **progression prévue pour la campagne**, qui n'existe pas encore : 31 et 55 ne sont mesurés par rien avant le Milestone 6, et la référence peut bouger sans que le facteur 1,8 change.
+
 Après chaque boss, le forgeron du train refond le plomb : les balles grossissent et B est multiplié par 1,8. Les vingt améliorations d'une partie (douze talents, huit pièces) doivent chacune ajouter environ 10 % à ce qu'on faisait juste avant. Ensemble, cela donne 3,2 × 6,7, soit près de vingt-deux fois plus de dégâts à la fin qu'au début, pour un objectif de vingt. À mesurer au Milestone 6.
 
 **Ce qui se voit.** Au début, un rappel couche trois pénitents. À la fin, il rase un quai. La première maîtrise arrive au mieux vers 6 min 30, la seconde vers 14 min 30, et chacune change la forme du rappel.

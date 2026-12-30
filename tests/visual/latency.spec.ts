@@ -1,35 +1,9 @@
 // ROADMAP M1 : moins de 100 ms entre le bouton et sa réponse à l'écran, clavier, souris et manette.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { latency } from './latency-probe.ts';
 import { addPad } from './pad.ts';
 import { open, start, state } from './support.ts';
-
-declare global {
-  interface Window { measured: Promise<number> }
-}
-
-/** Délai entre l'évènement d'entrée et la fin de la première image qui montre l'effet. */
-const latency = async (page: Page, event: string, effect: string, act: () => Promise<unknown>): Promise<number> => {
-  // L'écouteur est posé et confirmé avant le geste : sinon le clic peut arriver avant lui.
-  await page.evaluate(([type, test]) => {
-    let from = 0;
-    window.addEventListener(type!, () => { from ||= performance.now(); }, { capture: true, once: true });
-    const done = new Function('s', `return ${test};`) as (s: unknown) => boolean;
-    const asked = performance.now();
-    window.measured = new Promise<number>((resolve, reject) => {
-      const look = (): void => {
-        const s = window.septieme!.state() as { status: string; alma: { hp: number }; balls: { state: string }[] };
-        if (from && done(s)) resolve(performance.now() - from);
-        else if (performance.now() - (from || asked) > 3000) {
-          reject(new Error(`${type} ${from ? 'sans effet' : 'jamais reçu'} : partie ${s.status}, balles ${s.balls.map((b) => b.state).join(' ')}`));
-        } else requestAnimationFrame(look);
-      };
-      requestAnimationFrame(look);
-    });
-  }, [event, effect] as const);
-  await act();
-  return page.evaluate(() => window.measured);
-};
 
 const out = async (page: Page): Promise<number> => (await state(page)).balls.filter((b) => b.state !== 'chamber').length;
 const trigger = (page: Page, value: number): Promise<void> => page.evaluate((v) => {
@@ -57,7 +31,7 @@ test('du bouton à l’image : tir, ruée, rappel, pelle, manette', async ({ pag
   await page.waitForTimeout(500);
   await page.mouse.move(900, 400);
   const balls = 's.balls.filter((b) => b.state !== "chamber").length > ';
-  // Le tout premier geste d'une session ouvre le son. En jeu, l'écran titre l'a déjà payé.
+  // Démarrage direct : ce premier geste ouvre le son. Le seuil se vérifie par le vrai parcours, dans latency-title.
   const cold = await latency(page, 'mousedown', `${balls}0`, () => page.mouse.down());
   await page.mouse.up();
   const times: Record<'tir' | 'gachette' | 'rappel' | 'ruee' | 'pelle', number[]> = { tir: [], gachette: [], rappel: [], ruee: [], pelle: [] };

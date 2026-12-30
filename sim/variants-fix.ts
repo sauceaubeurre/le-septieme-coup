@@ -24,6 +24,7 @@ export const FIX_VARIANTS: readonly Variant[] = [
   { id: 'volte60', label: 'Volte à 60 pas', apply: (t) => { t.boss.behindSteps = 60; } },
   { id: 'volte48', label: 'Volte à 48 pas', apply: (t) => { t.boss.behindSteps = 48; } },
   // La visée par silhouette donne plus de coups au but : de combien baisser un retour pour garder le défi.
+  { id: 'b20', label: 'Retour à 20', apply: (t) => { t.B = 20; } },
   { id: 'b18', label: 'Retour à 18', apply: (t) => { t.B = 18; } },
   { id: 'b17', label: 'Retour à 17', apply: (t) => { t.B = 17; } },
   { id: 'b16', label: 'Retour à 16', apply: (t) => { t.B = 16; } },
