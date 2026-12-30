@@ -1,6 +1,6 @@
 # Captures de validation
 
-Prises par `npm run test:visual` (Playwright, Chromium ; préfixe `ff-` : Firefox) le 30 décembre 2026. Le Milestone 2 n’est pas clos.
+Prises par `npm run test:visual` (Playwright, Chromium ; préfixe `ff-` : Firefox) le 30 décembre 2026. Milestone 2 clos avec réserves (`DEVLOG.md`). Le rendu n’a pas changé depuis.
 Les scènes `m2-` existent en couleur et en niveaux de gris (`-gris`), à 1280×720 (`desk`) et 390×844 (`phone`).
 
 | Fichiers | Ce que la capture montre |

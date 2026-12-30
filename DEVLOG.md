@@ -4,6 +4,61 @@ L'entrée la plus récente est en haut. On y note les décisions, leurs raisons 
 
 ---
 
+## 30 décembre 2026 — Milestone 2 clos par le PDG, avec réserves
+
+### Décision du PDG
+
+- **Flanc et routines aveugles :** lecture « sans réaction » retenue (0 % de victoires au mieux, à une décimale près). Plus de retouche d’équilibrage du Prélat de base. **Veto du critique levé.**
+- **Pénitent :** exception ratifiée, inscrite dans `CLAUDE.md`.
+- Clore le M2, pousser, puis construire le Barillet (M3).
+
+### Mesures de `3717688` (2 000 combats par ligne, graines 1 à 2 000, B = 17)
+
+`sim/results/report-final20.md`, 351 lignes en 24 tranches. « final20 » est un nom de fichier : **B vaut 17**.
+
+| Critère | Mesuré | Tenu |
+|---|---|---|
+| « Panique » contre « immobile » | 56 s contre 31 : 1,79 | oui |
+| Victoires : panique, débutant, correct, expert | 0 / 30,8 / 86,8 / 100 % | oui |
+| Sans dégât, « correct » puis « expert » | 5,1 puis 47,6 % | oui |
+| Façons paresseuses (au plus 43,4 %) | au mieux 20,4 % | oui |
+| Failles, trois façons d’attendre, témoin extrême (+5 au plus) | au plus +4,2 (témoin extrême) | oui |
+| Flanc : postes et boucles aveugles (+5 au plus) | au mieux -6,1 | oui |
+| Coups inévitables | 0 sur 37 605 | oui |
+| Foule, distance d’apparition, hors écran | 14 puis 28, 0, 0 | oui |
+| Blindé et Sonneur changent les victoires (plus de 3 points) | +6,2 et +5,9 | oui |
+| Pénitent | +2,7 (7e Coup par minute : 0,79 contre 0,44) | **exception ratifiée** |
+| Duelliste | +1,9 (7e par minute : 0,61 sans lui) | **non, non ratifié** |
+| Thuriféraire | +2,1 (7e par minute : 0,85 sans lui) | **non, non ratifié** |
+
+Le duelliste et le Thuriféraire passaient le seuil avant les dernières retouches du Prélat. La décision du PDG ne les mentionnait pas.
+
+### B = 20 à côté de B = 17 (`report-m2close-b20`)
+
+| Profil | Victoires B = 17 / 20 | Morts à 20 | Train parti à 20 |
+|---|---|---|---|
+| débutant | 30,8 / 45,0 % | 55,1 % | 0 % |
+| correct | 86,8 / 91,0 % | 9 % | 0 % |
+| expert | 100 / 100 % | 0,1 % | 0 % |
+| ronde et pelle | 11,3 / 44,4 % | 6,3 % | 49,4 % |
+
+Immobile et au hasard : 0 % aux deux. **B = 17 reste la référence.**
+
+### Vérifications
+
+- `npm run check` : 173 tests, 276 fichiers, le plus long 140 lignes.
+- `npm run test:visual` : 87 passés sur 90, **3 échecs, tous sur les 8 ms par image**, Firefox fermé au départ.
+- Remesure un navigateur à la fois : les quatre mesures échouent, 95 % des images entre 8,3 et 11 ms (puce Intel intégrée).
+- La révision `4108a3f`, rejouée le même soir dans une copie à part : 8,4 à 10 ms. Elle avait été notée à 5 à 7 ms. La hausse vient de la machine ou de son état, dont la cause n’est pas trouvée.
+
+### Réserves
+
+- **Les 8 ms ne sont pas tenues dans cette mesure.** À refaire sur machine reposée, avant de juger le M3.
+- Les captures de `tests/screenshots/` datent de la publication précédente. Le rendu (`src/render/`) n’a pas changé depuis.
+- Sons non réécoutés. Épreuve à cinq joueurs reportée.
+
+---
+
 ## 30 décembre 2026 — Arbitrages du PDG après la publication de 4108a3f (consignés avant retouche)
 
 ### Décisions

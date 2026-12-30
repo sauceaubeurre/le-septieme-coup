@@ -134,6 +134,8 @@ Une manette, et quatre personnes qui n'ont jamais vu le jeu. Tout se passe sur c
 
 ## Milestone 2 — Le combat
 
+**Clos le 30 décembre 2026 par le PDG**, avec réserves (`DEVLOG.md`) : duelliste et Thuriféraire sous le seuil, 8 ms à remesurer, épreuve à cinq joueurs reportée.
+
 **But.** Un combat complet, nerveux et juste, avec tout ce que Croix-Basse peut envoyer.
 
 | | |

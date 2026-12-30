@@ -24,7 +24,7 @@ Deux tests avant de présenter une idée :
 
 **Concept choisi par le PDG le 28 décembre 2026 : LE SEPTIÈME COUP.** `GDD.md` décrit les règles et le contenu, `ROADMAP.md` l'ordre de construction et les critères de sortie. `PITCH_FINALISTES.md` est une archive.
 
-**Milestone 1 validé par le PDG le 28 décembre 2026. Milestone 2 en cours** (`ROADMAP.md`). Mesures et limites dans `DEVLOG.md`.
+**Milestone 1 validé par le PDG le 28 décembre 2026, Milestone 2 clos le 30 (avec réserves). Milestone 3 en cours** (`ROADMAP.md`). Mesures et limites dans `DEVLOG.md`.
 
 ## Qui décide
 
@@ -65,6 +65,8 @@ Chaque arme, mutation, talent ou ennemi passe ces cinq tests avant d'entrer dans
 3. **Diversité** : aucun talent ni objet dans plus de 60 % des victoires, ni dans moins de 5 %. Au moins huit builds différents battent le dernier boss.
 4. **Montée en puissance** : en fin de partie, on inflige au moins vingt fois plus de dégâts par seconde qu'au début, sans que le meilleur build dépasse trois fois le build médian.
 5. **Équité** : tout coup dangereux s'annonce à l'écran au moins 400 ms à l'avance, et le bot « correct » peut l'éviter.
+
+**Exception ratifiée par le PDG le 30 décembre 2026 : le pénitent.** Le retirer change les victoires de moins de 3 points, mais fait tomber les Septièmes Coups par minute du débutant de 0,79 à 0,44. Il reste.
 
 Ces seuils sont des points de départ, choisis sans mesure et à recaler au Milestone 1. Un bot ne ressent rien : la nervosité et la jubilation se jugent manette en main.
 
