@@ -8,14 +8,14 @@ import { variantOf } from './rows.ts';
 import { find } from './summary.ts';
 import type { Stats } from './summary.ts';
 
-const HEAD = ['Robot', 'Victoires %', 'Sans dégât %', 'Durée (victoire) s', 'Durée (tous) s', '7e', 'Coups/min', 'Dégâts/s Prélat',
+const HEAD = ['Robot', 'Victoires %', 'Sans dégât %', 'Morts %', 'Train parti %', 'Durée (victoire) s', 'Durée (tous) s', '7e', '7e/min', 'Coups/min', 'Dégâts/s Prélat',
   'Pelles', 'Braises renvoyées', 'Frôlements', 'Clous', 'Cloches', 'Relevés', 'Soins', 'Nuages', 'Plomb refroidi', 'Gerbes',
-  'Gardes tués', 'Train parti %', 'Phase 2 %', 'Phase 3 %', 'Entre blessures (médiane s)', 'Sous 2 s %', 'Dans son dos %'];
+  'Gardes tués', 'Phase 2 %', 'Phase 3 %', 'Entre blessures (médiane s)', 'Sous 2 s %', 'Dans son dos %'];
 const cells = (s: Stats): string[] => {
   const c = s.m2.counts;
-  return [label(s), n(s.wins), n(s.clean), n(s.medianWin, 0), n(s.medianAll, 0), n(s.sevens), n(s.hitsPerMinute), n(s.bossDps, 0),
+  return [label(s), n(s.wins), n(s.clean), n(s.deaths), n(s.departures), n(s.medianWin, 0), n(s.medianAll, 0), n(s.sevens), n(s.sevensPerMinute, 2), n(s.hitsPerMinute), n(s.bossDps, 0),
     n(c.swings), n(c.reflects, 2), n(c.grazes), n(c.heals, 2), n(c.tolls), n(c.raised), n(c.mends, 2), n(c.clouds), n(c.chills),
-    n(c.bursts), n(c.guardKills), n(100 * c.departed), n(s.m2.stage2, 0), n(s.m2.stage3, 0),
+    n(c.bursts), n(c.guardKills), n(s.m2.stage2, 0), n(s.m2.stage3, 0),
     n(s.m2.gapMedian, 1), n(s.m2.gapShort, 0), n(s.m2.back, 0)];
 };
 
@@ -23,12 +23,14 @@ const TITLES: [Group, string][] = [
   ['ladder', 'L’échelle'], ['lazy', 'Les façons paresseuses'], ['tricks', 'Une habitude en plus de « correct »'],
   ['know', '« Correct » à qui manque une compétence'], ['exploit', 'Les failles : s’abriter dans le Prélat, le faire attendre'],
   ['metro', 'Le témoin aveugle du dos (métronome), décalages 0, 30 et 60'],
+  ['stall', 'Faire attendre : au pas 17, après son délai, à cadence fixe'],
+  ['blind', 'Le flanc : placement actif, puis routines aveugles'],
 ];
 
 const lines = (all: readonly Stats[]): string[] => TITLES.flatMap(([group, title]) => {
   const rows = all.filter((s) => s.row.group === group);
   if (!rows.length) return [];
-  const reference = group === 'ladder' || group === 'metro' ? [] : ['novice', 'average'].flatMap((b) => find(all, b) ?? []);
+  const reference = group === 'ladder' || group === 'metro' || group === 'stall' || group === 'blind' ? [] : ['novice', 'average'].flatMap((b) => find(all, b) ?? []);
   return [`## ${title}\n\n${table(HEAD, [...reference, ...rows].map(cells))}`];
 });
 
@@ -41,7 +43,7 @@ const ablations = (all: readonly Stats[]): string => {
     if (!s) return '-';
     const delta = base ? s.wins - base.wins : NaN;
     const sign = delta > 0 ? '+' : '';
-    return `${n(s.wins)} (${sign}${n(delta)}) ${n(s.medianWin, 0)} s`;
+    return `${n(s.wins)} (${sign}${n(delta)}) ${n(s.medianWin, 0)} s, ${n(s.sevensPerMinute, 2)} 7e/min`;
   };
   const ids = [...new Set(rows.map((s) => s.row.variant))];
   const body = [['(le jeu tel quel)', ...bots.map((b) => cell(find(all, b), find(all, b)))],

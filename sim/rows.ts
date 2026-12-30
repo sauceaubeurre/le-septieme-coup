@@ -1,7 +1,7 @@
 // Les lignes de résultat : les robots, les règles retirées une par une, et le Milestone 2.
 import { DEFAULT_TUNING, ms } from '../src/core/index.ts';
 import type { Tuning } from '../src/core/index.ts';
-import { EXPLOITS, LAZY, METRONOMES, PROFILES, TRICKS, WITNESSES } from './bots/profiles.ts';
+import { BLIND, EXPLOITS, LAZY, METRONOMES, PROFILES, STALLERS, TRICKS, WITNESSES } from './bots/profiles.ts';
 import { FIX_VARIANTS } from './variants-fix.ts';
 import { M2_VARIANTS } from './variants.ts';
 import type { Variant } from './variants.ts';
@@ -28,7 +28,7 @@ export const tuningOf = (id: string): Tuning => {
   return t;
 };
 
-export type Group = 'base' | 'ablation' | 'auto' | 'exploit' | 'ladder' | 'lazy' | 'tricks' | 'know' | 'm2' | 'fix' | 'metro';
+export type Group = 'base' | 'ablation' | 'auto' | 'exploit' | 'ladder' | 'lazy' | 'tricks' | 'know' | 'm2' | 'fix' | 'metro' | 'stall' | 'blind';
 export interface Row { group: Group; bot: string; variant: string; auto: boolean }
 
 /** Immobile et au hasard perdent toujours : on ne leur retire pas de règle. */
@@ -54,6 +54,12 @@ export const buildRows = (groups: readonly Group[], bots?: readonly string[], va
     if (group === 'exploit') rows.push(...listed(group, ids(EXPLOITS)));
     // Le métronome du dos, et le jeu normal au même niveau pour le comparer.
     if (group === 'metro') rows.push(...listed(group, ['novice', 'average', ...ids(METRONOMES)]));
+    // Les trois façons de faire attendre : au pas 17 (extrême), après son délai, et à cadence fixe.
+    if (group === 'stall') {
+      rows.push(...listed(group, ['novice', 'average', 'expert', 'stallNovice', 'stallAverage', 'stallExpert', ...ids(STALLERS)]));
+    }
+    // Le flanc tenu activement, puis les routines qui ne regardent rien.
+    if (group === 'blind') rows.push(...listed(group, ['novice', 'average', 'bandNovice', 'band', ...ids(BLIND)]));
     if (group === 'ablation') {
       for (const v of VARIANTS) rows.push(...listed(group, ids(PROFILES).filter((id) => !HOPELESS.has(id)), v.id));
     }

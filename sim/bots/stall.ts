@@ -3,15 +3,18 @@
 // même niveau. La ruée d'abus anticipe : ni réaction ni annonce ratée ne l'arrêtent.
 import { clamp, dist, TAU, threatens } from '../../src/core/index.ts';
 import type { GameState, Tuning } from '../../src/core/index.ts';
+import type { Memory } from './memory.ts';
 import type { Profile } from './profiles.ts';
 
 /** La direction de la ruée à lancer ce pas-ci, ou null. */
-export const stall = (s: GameState, t: Tuning, p: Profile): [number, number] | null => {
-  if (!p.stall) return null;
+export const stall = (s: GameState, t: Tuning, p: Profile, m: Memory): [number, number] | null => {
+  if (!p.stall && !p.stallSeen) return null;
   const boss = s.enemies.find((e) => e.kind === 'prelate' && e.hp > 0);
   if (!boss || boss.phase !== 'tele' || (boss.attack !== 'sweep' && boss.attack !== 'burst')) return null;
   const a = s.alma;
-  if (boss.time !== t.recheck - 1 || a.dash > 0 || a.dashCooldown > 1) return null;
+  // Le témoin « vu » n'agit qu'après son délai, et jamais sur une annonce qui lui a échappé.
+  if (p.stallSeen && m.missed.has(boss.id)) return null;
+  if (boss.time !== (p.stallSeen ? p.reaction : t.recheck - 1) || a.dash > 0 || a.dashCooldown > 1) return null;
   if (!threatens(boss, a.x, a.y, 0, t)) return null;
   // La pose qui reste devant lui et le plus près de lui : c'est elle qui le fait attendre le plus.
   let best: [number, number] | null = null;

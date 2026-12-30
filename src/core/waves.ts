@@ -3,13 +3,15 @@ import type { GameEvent } from './events.ts';
 import { dist } from './math.ts';
 import { rand } from './rng.ts';
 import { room } from './room.ts';
-import { spawnEnemy } from './spawn.ts';
+import { enters, spawnEnemy } from './spawn.ts';
 import type { Tuning } from './tuning.ts';
 import type { MinionKind, GameState } from './types.ts';
 
 /** Les premiers, déjà en rangs à l'entrée. */
 export const spawnOpening = (s: GameState, t: Tuning): void => {
-  t.waves.opening.forEach((kind, i) => spawnEnemy(s, t, kind, 1020 + (i % 2) * 60, 150 + (i >> 1) * 140));
+  t.waves.opening.forEach((kind, i) => {
+    if (enters(kind, t)) spawnEnemy(s, t, kind, 1020 + (i % 2) * 60, 150 + (i >> 1) * 140);
+  });
 };
 
 /** Un seul Sonneur et deux Thuriféraires à la fois : au-delà, un pénitent prend leur place. */
@@ -41,6 +43,7 @@ export const updateWaves = (s: GameState, t: Tuning, ev: GameEvent[]): void => {
   list.slice(0, Math.max(0, room(s, t))).forEach((kind, i) => {
     const right = rand(s) < 0.5;
     const y = 110 + i * 125;
-    spawnEnemy(s, t, allowed(s, t, kind), far(right ? w.rightX : w.leftX, y, right ? w.leftX : w.rightX), y, ev);
+    const who = allowed(s, t, kind);
+    if (enters(who, t)) spawnEnemy(s, t, who, far(right ? w.rightX : w.leftX, y, right ? w.leftX : w.rightX), y, ev);
   });
 };

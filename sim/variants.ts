@@ -22,7 +22,8 @@ const boss = (change: (e: GameState['enemies'][number]) => void) => (s: GameStat
 };
 
 export const M2_VARIANTS: readonly Variant[] = [
-  { id: 'noPenitent', label: 'Sans pénitents (vagues)', apply: waves('penitent') },
+  { id: 'noPenitent', label: 'Sans pénitents dans les vagues', apply: waves('penitent') },
+  { id: 'noPenitentAll', label: 'Sans aucun pénitent', apply: (t) => { waves('penitent')(t); t.rules.penitents = false; } },
   { id: 'noShield', label: 'Sans blindés (vagues et escorte)', apply: (t) => { waves('shield')(t); t.boss.escorts = 0; } },
   { id: 'shieldSwap', label: 'Blindés des vagues en pénitents', apply: waves('shield', 'penitent') },
   { id: 'noDuelist', label: 'Sans duellistes', apply: waves('duelist') },

@@ -2,7 +2,7 @@
 import type { GameEvent } from '../events.ts';
 import { dist, TAU } from '../math.ts';
 import { away, room } from '../room.ts';
-import { spawnEnemy } from '../spawn.ts';
+import { enters, spawnEnemy } from '../spawn.ts';
 import type { Tuning } from '../tuning.ts';
 import type { Enemy, GameState, Point } from '../types.ts';
 import { announce, attackCycle } from './cycle.ts';
@@ -17,6 +17,7 @@ const mend = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
 
 /** Les morts les plus récents se relèvent d'abord ; s'il en manque, d'autres sortent autour de lui. */
 export const raise = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
+  if (!enters('penitent', t)) return;
   const count = Math.min(t.ringer.raises, Math.max(0, room(s, t)));
   const spots: Point[] = [];
   for (let i = s.graves.length - 1; i >= 0 && spots.length < count; i--) {

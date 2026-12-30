@@ -8,6 +8,9 @@ const firstCooldown = (kind: EnemyKind, t: Tuning): number =>
   kind === 'ringer' ? t.ringer.first : kind === 'thurifer' ? t.thurifer.first : 0;
 const firstCloud = (kind: EnemyKind, t: Tuning): number => (kind === 'thurifer' ? t.thurifer.cloud.first : 0);
 
+/** La sorte peut-elle entrer ? Seule la suppression totale des pénitents, pour la mesure, en refuse une. */
+export const enters = (kind: EnemyKind, t: Tuning): boolean => kind !== 'penitent' || t.rules.penitents;
+
 export const spawnEnemy = (s: GameState, t: Tuning, kind: EnemyKind, x: number, y: number, ev?: GameEvent[],
   raised = false): Enemy => {
   const spec = kind === 'prelate' ? t.boss : t.minions[kind];

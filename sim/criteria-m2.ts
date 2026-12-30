@@ -5,7 +5,7 @@ import { find } from './summary.ts';
 import type { Stats } from './summary.ts';
 
 /** Sorte retirée : le nom, puis la variante qui la retire. */
-const ENEMIES: [string, string][] = [['pénitent', 'noPenitent'], ['blindé', 'noShield'], ['duelliste', 'noDuelist'],
+const ENEMIES: [string, string][] = [['pénitent', 'noPenitentAll'], ['blindé', 'noShield'], ['duelliste', 'noDuelist'],
   ['Sonneur', 'noRinger'], ['Thuriféraire', 'noThurifer']];
 /** Les points que chaque marche de l'échelle doit gagner (CLAUDE.md, protocole 1). */
 const STEP = 20;
@@ -97,9 +97,14 @@ const rules = (all: readonly Stats[]): Criterion[] => {
   ];
 };
 
+/** Tenir le flanc en corrigeant sa place est du jeu (arbitrage du PDG) : les routines aveugles le contrôlent. */
+const ACTIVE = new Set(['band', 'bandNovice']);
+
 /** Se cacher sous le Prélat ou le faire attendre ne doit pas payer : +5 points au plus, à adresse égale. */
 const shelter = (all: readonly Stats[]): Criterion[] => {
-  const over = all.filter((s) => s.row.group === 'exploit').flatMap((s) => {
+  const judged = all.filter((s) => (s.row.group === 'exploit' && !ACTIVE.has(s.row.bot))
+    || ((s.row.group === 'stall' || s.row.group === 'blind') && /(Novice|Average|Expert)$/.test(s.row.bot) && !ACTIVE.has(s.row.bot)));
+  const over = judged.flatMap((s) => {
     const level = s.row.bot.endsWith('Novice') ? 'novice' : s.row.bot.endsWith('Expert') ? 'expert' : 'average';
     const base = find(all, level);
     return base ? [{ bot: s.row.bot, wins: s.wins, gain: s.wins - base.wins }] : [];

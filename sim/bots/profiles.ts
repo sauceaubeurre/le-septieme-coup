@@ -3,11 +3,13 @@ import { AVERAGE, EXPERT, NOVICE, of, SKILLS } from './profile.ts';
 import type { Profile } from './profile.ts';
 import { EXPLOITS } from './profiles-abri.ts';
 import { METRONOMES } from './profiles-metro.ts';
+import { BLIND, STALLERS } from './profiles-stall.ts';
 import { LAZY, TRICKS, WITNESSES } from './profiles-m2.ts';
 
 export type { Movement, Profile } from './profile.ts';
 export { EXPLOITS } from './profiles-abri.ts';
 export { METRONOMES } from './profiles-metro.ts';
+export { BLIND, STALLERS } from './profiles-stall.ts';
 export { LAZY, TRICKS, WITNESSES } from './profiles-m2.ts';
 
 export const PROFILES: readonly Profile[] = [
@@ -29,7 +31,7 @@ export const PROFILES: readonly Profile[] = [
 ];
 
 export const profile = (id: string): Profile => {
-  const all = [...PROFILES, ...EXPLOITS, ...LAZY, ...TRICKS, ...WITNESSES, ...METRONOMES];
+  const all = [...PROFILES, ...EXPLOITS, ...LAZY, ...TRICKS, ...WITNESSES, ...METRONOMES, ...STALLERS, ...BLIND];
   const found = all.find((p) => p.id === id);
   if (!found) throw new Error(`Robot inconnu : ${id}`);
   return found;

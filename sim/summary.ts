@@ -10,6 +10,9 @@ export interface Stats {
   row: Row; fights: number; wins: number; medianWin: number | null; medianAll: number;
   /** Combats gagnés sans un seul coup reçu, en %. */
   clean: number;
+  /** Défaites, en % de tous les combats : Alma tombée, ou le train parti sans elle. */
+  deaths: number; departures: number;
+  sevensPerMinute: number;
   sevens: number; hitsPerMinute: number; red: number; bossDps: number; timeouts: number;
   m2: M2Stats;
   fairness?: Fairness;
@@ -28,6 +31,9 @@ export const summarize = (row: Row, list: readonly Outcome[]): Stats => {
     medianWin: median(list.filter((r) => r.won).map((r) => r.seconds)),
     medianAll: median(list.map((r) => r.seconds)) ?? 0,
     sevens: mean(list.map((r) => r.sevens)),
+    deaths: 100 * mean(list.map((r) => +(!r.won && !r.timeout && !r.m2.counts.departed))),
+    departures: 100 * mean(list.map((r) => r.m2.counts.departed)),
+    sevensPerMinute: (60 * list.reduce((a, r) => a + r.sevens, 0)) / Math.max(1, list.reduce((a, r) => a + r.seconds, 0)),
     hitsPerMinute: mean(list.map((r) => (r.hits / r.seconds) * 60)),
     red: 100 * mean(list.map((r) => r.red / Math.max(1, r.returned))),
     // Comme au calcul jetable : seulement les combats où le Prélat a vécu plus de 2 s.

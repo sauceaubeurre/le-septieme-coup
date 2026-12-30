@@ -23,7 +23,7 @@ export interface Tuning {
   shield: { frontHalf: number; backFrom: number; front: number; back: number; hostBehind: number };
   seven: { notches: number; freeze: number; delay: number; splashRadius: number; splashFactor: number;
     openSteps: number; openFactor: number; bossCooldown: number };
-  rules: { openBarrel: boolean; coldLead: boolean; notchMemory: number; whistle: boolean };
+  rules: { openBarrel: boolean; coldLead: boolean; notchMemory: number; whistle: boolean; penitents: boolean };
   /** Le temps de réagir : à ce pas de son annonce, un coup regarde où la ruée d'Alma la pose (GDD § 9). */
   recheck: number;
   /** Dans la foule, pas plus de coups annoncés ou portés à la fois (le Prélat à part). */
@@ -55,7 +55,7 @@ export const DEFAULT_TUNING: Tuning = {
   shield: { frontHalf: deg(60), backFrom: deg(120), front: 0.25, back: 1.5, hostBehind: deg(90) },
   seven: { notches: 6, freeze: ms(100), delay: ms(100), splashRadius: 120, splashFactor: 0.5,
     openSteps: ms(3000), openFactor: 1.5, bossCooldown: ms(4000) },
-  rules: { openBarrel: true, coldLead: true, notchMemory: 0, whistle: true },
+  rules: { openBarrel: true, coldLead: true, notchMemory: 0, whistle: true, penitents: true },
   recheck: ms(300),
   crowdAttackers: 4,
   minions: MINIONS,

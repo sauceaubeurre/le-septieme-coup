@@ -1,5 +1,6 @@
 // Ce qui décrit un robot. Les valeurs de départ viennent du calcul jetable (GDD § 2).
 import type { Metronome } from './metronome.ts';
+import type { Routine } from './routine.ts';
 
 export type Movement = 'none' | 'still' | 'kite' | 'orbit' | 'place' | 'stick' | 'melee' | 'wall';
 /** « guard » : un blindé d'escorte, qui protège le Prélat. */
@@ -47,6 +48,12 @@ export interface Profile {
   stall: boolean;
   /** Le témoin aveugle du dos (metronome.ts). */
   metro?: Metronome;
+  /** Rue pour ralentir en réagissant à ce qu'il voit, avec ses délais et ses oublis (stall.ts). */
+  stallSeen?: boolean;
+  /** Rue tous les `every` pas sans rien lire. */
+  beat?: { every: number; offset: number };
+  /** Ignore le Prélat pour se placer (routine.ts). */
+  routine?: Routine;
 }
 
 const BASE: Omit<Profile, 'id' | 'label'> = {

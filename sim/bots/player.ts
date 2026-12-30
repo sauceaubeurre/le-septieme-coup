@@ -58,11 +58,13 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
   const recall = !s.salvo && ((done && ready()) || cloudComing(s, t, p, m));
   // La ruée suit le déplacement : on ne la demande que prête, pour qu'elle ne parte pas plus tard.
   const free2 = a.dash === 0 && a.dashCooldown <= 1;
-  const slow = stall(s, t, p);
+  const slow = stall(s, t, p, m);
   let jump = dash !== null && free2;
   if (slow) [move, jump] = [slow, true];
   else if (jump) move = dash!;
   else if (p.dashSpam && free2) jump = true;
+  // La ruée à cadence fixe part dans le sens de la marche, sans rien regarder.
+  else if (p.beat && free2 && s.clock % p.beat.every === p.beat.offset) jump = true;
   const swing = swingAim(s, t, p, m, live);
   return {
     moveX: move[0], moveY: move[1], aim: swing ?? aim, fire, dash: jump, recall: p.auto || recall, preview: false,

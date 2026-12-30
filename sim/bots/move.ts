@@ -3,6 +3,7 @@ import { angleDiff, clamp, dist, TAU } from '../../src/core/index.ts';
 import type { Ball, Enemy, GameState, Tuning } from '../../src/core/index.ts';
 import type { Memory } from './memory.ts';
 import { metronome } from './metronome.ts';
+import { routine } from './routine.ts';
 import { melee, wall } from './move-m2.ts';
 import type { Profile } from './profiles.ts';
 import { flankBand, stickGoal } from './stick.ts';
@@ -82,6 +83,8 @@ const place = (sc: Scene): Goal => {
 export const goalOf = (sc: Scene): Goal => {
   const blind = sc.p.metro && sc.boss ? metronome(sc, sc.boss) : null;
   if (blind) return blind;
+  const rote = routine(sc);
+  if (rote) return rote;
   if (sc.p.mode === 'melee') return melee(sc);
   if (sc.p.mode === 'wall') return wall(sc, place);
   if (sc.p.mode === 'kite') return kite(sc);
