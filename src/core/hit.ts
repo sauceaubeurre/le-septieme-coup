@@ -1,7 +1,8 @@
 // Ce qu'une balle qui rentre fait à un ennemi. Le moteur et l'aperçu passent tous les deux par ici.
 import type { Heat, Side } from './events.ts';
 import type { Segment } from './flight.ts';
-import { angleDiff, dist, segDist } from './math.ts';
+import { angleDiff, dist } from './math.ts';
+import { axisY, reachOf, swept } from './silhouette.ts';
 import type { Tuning } from './tuning.ts';
 import type { Ball, Enemy, Point } from './types.ts';
 
@@ -9,7 +10,7 @@ export interface HitInfo { side: Side; heat: Heat; damage: number; notch: boolea
 
 export const sideOf = (e: Enemy, x: number, y: number, t: Tuning): Side => {
   if (!e.shielded || e.open > 0) return 'flank';
-  const a = Math.abs(angleDiff(Math.atan2(y - e.y, x - e.x), e.facing));
+  const a = Math.abs(angleDiff(Math.atan2(y - axisY(e, y), x - e.x), e.facing));
   return a <= t.shield.frontHalf ? 'front' : a >= t.shield.backFrom ? 'back' : 'flank';
 };
 
@@ -23,11 +24,11 @@ export const testReturn = (b: Ball, e: Enemy, seg: Segment, alma: Point, t: Tuni
   let side: Side;
   if (b.host === e.id) {
     // Plantée dans son bouclier : elle ne le blesse qu'en le quittant, et si Alma est passée derrière lui.
-    if (dist(e.x, e.y, seg.fromX, seg.fromY) > e.radius + t.ball.backReach) return null;
+    if (reachOf(e, seg.fromX, seg.fromY) > e.radius + t.ball.backReach) return null;
     if (Math.abs(angleDiff(Math.atan2(alma.y - e.y, alma.x - e.x), e.facing)) <= t.shield.hostBehind) return null;
     side = 'flank';
   } else {
-    if (segDist(e.x, e.y, seg.fromX, seg.fromY, seg.toX, seg.toY) > e.radius + t.ball.backReach) return null;
+    if (!swept(e, seg.fromX, seg.fromY, seg.toX, seg.toY, e.radius + t.ball.backReach)) return null;
     side = sideOf(e, seg.fromX, seg.fromY, t);
   }
   const heat: Heat = !b.red ? 'cold'

@@ -3,7 +3,8 @@ import { damageEnemy } from './damage.ts';
 import type { GameEvent } from './events.ts';
 import { interrupt } from './foes/interrupt.ts';
 import type { Input } from './input.ts';
-import { angleDiff, clamp, dist, segDist } from './math.ts';
+import { angleDiff, clamp } from './math.ts';
+import { axisY, reachOf, swept } from './silhouette.ts';
 import type { Tuning } from './tuning.ts';
 import type { Ball, Enemy, GameState } from './types.ts';
 
@@ -24,7 +25,8 @@ export const fire = (s: GameState, input: Input, t: Tuning, ev: GameEvent[]): vo
 
 /** Vrai si le bouclier arrête la balle : il couvre l'avant de son porteur. */
 const blocked = (e: Enemy, b: Ball, t: Tuning): boolean =>
-  e.shielded && e.open === 0 && Math.abs(angleDiff(Math.atan2(b.y - e.y, b.x - e.x), e.facing)) <= t.shield.frontHalf;
+  e.shielded && e.open === 0
+  && Math.abs(angleDiff(Math.atan2(b.y - axisY(e, b.y), b.x - e.x), e.facing)) <= t.shield.frontHalf;
 
 const graze = (s: GameState, e: Enemy, t: Tuning, ev: GameEvent[]): void => {
   ev.push({ type: 'graze', enemy: e.id, x: e.x, y: e.y });
@@ -39,12 +41,13 @@ const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {
   const nx = b.x + b.vx;
   const ny = b.y + b.vy;
   const touched = s.enemies
-    .filter((e) => e.hp > 0 && !b.hit.includes(e.id) && segDist(e.x, e.y, b.x, b.y, nx, ny) <= e.radius + t.ball.outReach)
-    .sort((p, q) => dist(b.x, b.y, p.x, p.y) - dist(b.x, b.y, q.x, q.y) || p.id - q.id);
+    .filter((e) => e.hp > 0 && !b.hit.includes(e.id) && swept(e, b.x, b.y, nx, ny, e.radius + t.ball.outReach))
+    .sort((p, q) => reachOf(p, b.x, b.y) - reachOf(q, b.x, b.y) || p.id - q.id);
   for (const e of touched) {
     if (blocked(e, b, t)) {
       b.host = e.id;
-      b.hostAngle = angleDiff(Math.atan2(b.y - e.y, b.x - e.x), e.facing);
+      b.hostRise = e.y - axisY(e, b.y);
+      b.hostAngle = angleDiff(Math.atan2(b.y - axisY(e, b.y), b.x - e.x), e.facing);
       b.state = 'planted';
       stick(b, e);
       ev.push({ type: 'plant', ball: b.id, where: 'shield', x: b.x, y: b.y });
@@ -68,7 +71,7 @@ const advance = (s: GameState, b: Ball, t: Tuning, ev: GameEvent[]): void => {
 
 const stick = (b: Ball, e: Enemy): void => {
   b.x = e.x + Math.cos(e.facing + b.hostAngle) * e.radius;
-  b.y = e.y + Math.sin(e.facing + b.hostAngle) * e.radius;
+  b.y = e.y - b.hostRise + Math.sin(e.facing + b.hostAngle) * e.radius;
 };
 
 export const flyOut = (s: GameState, t: Tuning, ev: GameEvent[]): void => {

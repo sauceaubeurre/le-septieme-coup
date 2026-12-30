@@ -5,7 +5,7 @@ import { spawnOpening } from './waves.ts';
 
 const newBall = (id: number): Ball => ({
   id, state: 'chamber', x: 0, y: 0, vx: 0, vy: 0, travelled: 0, fromX: 0, fromY: 0,
-  red: false, doused: false, host: -1, hostAngle: 0, order: 0, hit: [],
+  red: false, doused: false, host: -1, hostAngle: 0, hostRise: 0, order: 0, hit: [],
 });
 
 export const createGame = (seed: number, t: Tuning): GameState => {

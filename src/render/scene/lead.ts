@@ -9,6 +9,10 @@ import { almaAt, ballAt } from '../world/pose.ts';
 import type { World } from '../world/world.ts';
 import { broken, cased, star } from './marks.ts';
 
+/** Hauteur de l'arme à l'écran, et distance au sol sur laquelle la balle redescend. */
+const GUN = 20;
+const DROP = 90;
+
 export const nugget = (p: Painter, x: number, y: number, heat: Heat, time: number, id: number): void => {
   if (heat === 'cold') {
     // Froide mais jamais perdue : un anneau d'ivoire sur un disque noir.
@@ -72,8 +76,9 @@ export const drawFlyingLead = (p: Painter, f: Frame, world: World, thick: number
     if (b.state === 'chamber') return;
     if (b.state === 'planted') {
       if (b.host < 0) return;
+      // Plantée là où elle a touché la silhouette.
       const [x, y] = toView(b.x, b.y);
-      resting(p, x, y - 10, b, world, i, k);
+      resting(p, x, y, b, world, i, k);
       return;
     }
     const at = ballAt(f, i);
@@ -81,8 +86,10 @@ export const drawFlyingLead = (p: Painter, f: Frame, world: World, thick: number
     if (b.state === 'out') {
       const length = Math.hypot(b.vx, b.vy) || 1;
       const [tx, ty] = toView(at.x - (b.vx / length) * 24, at.y - (b.vy / length) * 24);
-      cased(p, x, y - 20, tx, ty - 20, 3.4, TONE.ivory, 1, 1.6);
-      p.arc(x, y - 20, 0, 3.6, TONE.ivory);
+      // Elle part à hauteur d'arme et rejoint vite la ligne qui touche : au-delà, ce qu'on voit est ce qui compte.
+      const lift = GUN * Math.max(0, 1 - dist(at.x, at.y, b.fromX, b.fromY) / DROP);
+      cased(p, x, y - lift, tx, ty - lift, 3.4, TONE.ivory, 1, 1.6);
+      p.arc(x, y - lift, 0, 3.6, TONE.ivory);
     }
   });
   // Les traînées de cuivre survivent un instant à leur balle.

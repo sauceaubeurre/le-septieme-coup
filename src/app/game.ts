@@ -71,7 +71,7 @@ export const createGameLoop = (p: Parts) => {
   const frame = (now: number): void => {
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 0);
     last = now;
-    const { input, start: pressedStart, confirm } = p.input.read(session.state, p.settings.aimAssist);
+    const { input, start: pressedStart, confirm } = p.input.read(session.state, p.settings.aimAssist, session.tuning.ball);
     if (screen === 'play') {
       dash ||= input.dash;
       recall ||= input.recall;

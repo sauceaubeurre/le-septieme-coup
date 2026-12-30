@@ -2,6 +2,7 @@
 import { dist } from '../../src/core/index.ts';
 import type { Enemy, GameState, Input, Tuning } from '../../src/core/index.ts';
 import { nearest, pickTarget, wantsRecall } from './choice.ts';
+import { beside } from './aside.ts';
 import { dodge } from './dodge.ts';
 import { cloudComing } from './lead.ts';
 import type { Memory } from './memory.ts';
@@ -21,9 +22,8 @@ export const play = (s: GameState, t: Tuning, p: Profile, m: Memory, live: Enemy
   const d = dist(a.x, a.y, target.x, target.y);
   let aim = Math.atan2(target.y - a.y, target.x - a.x);
   if (closed && !p.through && p.mode !== 'none') {
-    // Viser à côté du bouclier : les balles le longent et se plantent derrière.
-    const off = Math.asin(Math.min(0.95, (target.radius + 26) / Math.max(d, target.radius + 27)));
-    aim += m.side * (off + 0.05);
+    // Viser à côté du bouclier : les balles le longent, pieds et tête, et se plantent derrière.
+    aim = beside(a, target, m.side) + m.side * 0.05;
   }
   // Collé : on tire vers l'arrière, les balles reviendront à travers lui.
   if (p.mode === 'stick' && boss) aim = Math.atan2(a.y - boss.y, a.x - boss.x);

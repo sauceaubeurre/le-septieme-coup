@@ -1,5 +1,5 @@
 // Clavier (positions physiques : ZQSD sur AZERTY, WASD sur QWERTY) et souris.
-import { fit, toView } from '../../render/projection.ts';
+import { aimAngle, fit } from '../../render/projection.ts';
 
 export interface RawInput {
   moveX: number; moveY: number; aim: number | null; fire: boolean; dash: boolean; recall: boolean; preview: boolean;
@@ -46,14 +46,11 @@ export const createKeyboard = (canvas: HTMLCanvasElement) => {
     /** Lit et consomme les fronts. `alma` : position au sol, pour viser depuis son corps. */
     read(alma: { x: number; y: number }): RawInput {
       const box = fit(canvas.clientWidth, canvas.clientHeight);
-      const [ax, ay] = toView(alma.x, alma.y);
-      // La visée se calcule dans le plan du sol : on défait l'écrasement vertical.
-      const dx = (mouse.x - box.x) / box.scale - ax;
-      const dy = ((mouse.y - box.y) / box.scale - ay) / 0.75;
+      const [vx, vy] = [(mouse.x - box.x) / box.scale, (mouse.y - box.y) / box.scale];
       const out: RawInput = {
         moveX: axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']),
         moveY: axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']),
-        aim: mouse.moved ? Math.atan2(dy, dx) : null,
+        aim: mouse.moved ? aimAngle(alma, vx, vy) : null,
         fire: mouse.left, dash, recall, preview: mouse.right, shovel,
       };
       dash = false;

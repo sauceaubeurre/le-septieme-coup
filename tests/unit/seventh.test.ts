@@ -5,7 +5,8 @@ const setup = () => {
   const s = emptyGame();
   s.alma.x = 200;
   const boss = statue(s, 'prelate', 640, 360);
-  const bystander = statue(s, 'penitent', 640, 460);
+  // Assez bas pour que les retours passent sous son corps, assez près pour l'éclat.
+  const bystander = statue(s, 'penitent', 640, 495);
   for (let i = 0; i < 6; i++) plant(s, i, 1000, 360, { x: 60, y: 360 });
   return { s, boss, bystander };
 };

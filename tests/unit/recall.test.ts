@@ -58,7 +58,8 @@ describe('le rappel', () => {
   it('touche à 24 px du corps, pas au-delà', () => {
     const taken = (gap: number): number => {
       const s = loaded(1);
-      const e = statue(s, 'penitent', 600, 360 + 16 + gap);
+      // Sous le cercle des pieds : au-dessus, c'est le corps.
+      const e = statue(s, 'penitent', 600, 360 - 16 - gap);
       return e.hp - (run(s, 60, (i) => ({ recall: i === 0 })).state.enemies[0]?.hp ?? 0);
     };
     expect(taken(23)).toBe(20);

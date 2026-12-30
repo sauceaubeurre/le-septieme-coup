@@ -35,7 +35,8 @@ describe('l’aller', () => {
   it('traverse la chair, à 4 px près', () => {
     const hp = (gap: number): number => {
       const s = emptyGame();
-      const e = statue(s, 'penitent', 500, 360 + 16 + gap);
+      // Sous les pieds de la balle : au-dessus, c'est le corps.
+      const e = statue(s, 'penitent', 500, 360 - 16 - gap);
       return e.hp - run(s, 30, (i) => ({ fire: i === 0 })).state.enemies[0]!.hp;
     };
     expect([hp(3), hp(5)]).toEqual([T.ball.fleshDamage, 0]);

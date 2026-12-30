@@ -2,7 +2,7 @@
 import { deg, ms, perSecond } from './units.ts';
 
 export interface MinionSpec {
-  radius: number; hp: number; speed: number; turn: number; shielded: boolean;
+  radius: number; rise: number; hp: number; speed: number; turn: number; shielded: boolean;
   reach: number; halfArc: number; stopAt: number; attackFrom: number;
   tele: number; strike: number; recover: number; rest: number; restJitter: number;
 }
@@ -18,27 +18,28 @@ export interface Thurifer { chill: number; keep: number; hold: number; range: nu
   /** Le nuage jeté sur le plomb planté (every à 0 : pas de nuage). */
   cloud: { first: number; every: number; delay: number; life: number } }
 
+// `rise` : hauteur du dessin à l'écran (62 à 66 px) / 0,75, moins le rayon.
 const BASE = { turn: 9, shielded: false, halfArc: deg(35) };
 
 export const MINIONS: Record<'penitent' | 'shield' | 'duelist' | 'ringer' | 'thurifer', MinionSpec> = {
   penitent: {
-    ...BASE, radius: 16, hp: 40, speed: perSecond(70), reach: 58, stopAt: 48, attackFrom: 58,
+    ...BASE, rise: 67, radius: 16, hp: 40, speed: perSecond(70), reach: 58, stopAt: 48, attackFrom: 58,
     tele: ms(500), strike: ms(83), recover: ms(600), rest: ms(833), restJitter: ms(667),
   },
   shield: {
-    ...BASE, radius: 18, hp: 60, speed: perSecond(55), turn: perSecond(deg(120)), shielded: true,
+    ...BASE, rise: 70, radius: 18, hp: 60, speed: perSecond(55), turn: perSecond(deg(120)), shielded: true,
     reach: 62, stopAt: 52, attackFrom: 62, tele: ms(600), strike: ms(83), recover: ms(700), rest: ms(1000), restJitter: ms(667),
   },
   duelist: {
-    ...BASE, radius: 15, hp: 60, speed: perSecond(190), reach: 320, halfArc: deg(29), stopAt: 230, attackFrom: 300,
+    ...BASE, rise: 73, radius: 15, hp: 60, speed: perSecond(190), reach: 320, halfArc: deg(29), stopAt: 230, attackFrom: 300,
     tele: ms(450), strike: ms(533), recover: ms(700), rest: ms(1500), restJitter: ms(667),
   },
   ringer: {
-    ...BASE, radius: 16, hp: 50, speed: perSecond(60), reach: 0, stopAt: 0, attackFrom: 0,
+    ...BASE, rise: 67, radius: 16, hp: 50, speed: perSecond(60), reach: 0, stopAt: 0, attackFrom: 0,
     tele: ms(800), strike: ms(83), recover: ms(600), rest: ms(500), restJitter: 0,
   },
   thurifer: {
-    ...BASE, radius: 15, hp: 50, speed: perSecond(65), reach: 0, stopAt: 0, attackFrom: 0,
+    ...BASE, rise: 73, radius: 15, hp: 50, speed: perSecond(65), reach: 0, stopAt: 0, attackFrom: 0,
     tele: ms(500), strike: ms(83), recover: ms(700), rest: ms(500), restJitter: 0,
   },
 };

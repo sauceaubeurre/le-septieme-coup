@@ -2,7 +2,7 @@
 import { deg, ms, perSecond } from './units.ts';
 
 export interface BossSpec {
-  radius: number; hp: number; speed: number; turn: number; stopAt: number;
+  radius: number; rise: number; hp: number; speed: number; turn: number; stopAt: number;
   behindArc: number; behindRange: number; behindSteps: number;
   /** Hors de son dos, le compte redescend d'autant par pas au lieu de repartir de zéro. */
   behindDecay: number;
@@ -22,7 +22,8 @@ export interface BossSpec {
 }
 
 export const PRELATE: BossSpec = {
-  radius: 44, hp: 3500, speed: perSecond(80), turn: perSecond(deg(70)), stopAt: 120,
+  // `rise` : le heaume culmine à 136 px à l'écran.
+  radius: 44, rise: 137, hp: 3500, speed: perSecond(80), turn: perSecond(deg(70)), stopAt: 120,
   behindArc: deg(120), behindRange: 260, behindSteps: ms(1200), behindDecay: 0.25,
   nearRange: 230, censerFrom: 170, censerChance: 1 / 3, meleeChance: 0.7,
   farFrom: 200, rest: ms(1000), restFar: ms(300), recover: ms(500), strike: ms(83),

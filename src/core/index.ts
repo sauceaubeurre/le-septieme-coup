@@ -18,4 +18,5 @@ export { DEFAULT_TUNING } from './tuning.ts';
 export type { Tuning } from './tuning.ts';
 export type * from './types.ts';
 export { angleDiff, clamp, dist, segDist, TAU } from './math.ts';
+export { axisY, reachOf, sweptReach } from './silhouette.ts';
 export { ms, perSecond, STEPS_PER_SECOND } from './units.ts';

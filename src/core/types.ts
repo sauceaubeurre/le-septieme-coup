@@ -22,11 +22,13 @@ export interface Ball extends Point {
   fromX: number; fromY: number; red: boolean;
   /** Touchée par l'encens : froide jusqu'à son retour dans le barillet. */
   doused: boolean;
-  host: number; hostAngle: number; order: number; hit: number[];
+  host: number; hostAngle: number; hostRise: number; order: number; hit: number[];
 }
 
 export interface Enemy extends Point {
   id: number; kind: EnemyKind; radius: number; shielded: boolean;
+  /** Étirement de la silhouette touchable vers le haut de l'écran, en px au sol (silhouette.ts). */
+  rise: number;
   facing: number; hp: number; maxHp: number;
   phase: Phase; time: number; duration: number; rest: number; attack: Attack; run: number;
   stun: number; immune: number;

@@ -12,7 +12,7 @@ export const spawnEnemy = (s: GameState, t: Tuning, kind: EnemyKind, x: number, 
   raised = false): Enemy => {
   const spec = kind === 'prelate' ? t.boss : t.minions[kind];
   const enemy: Enemy = {
-    id: s.nextId++, kind, x, y, radius: spec.radius,
+    id: s.nextId++, kind, x, y, radius: spec.radius, rise: spec.rise,
     shielded: kind === 'prelate' || kind === 'shield',
     facing: Math.PI, hp: spec.hp, maxHp: spec.hp,
     phase: 'walk', time: 0, duration: 0, rest: 30 + rand(s) * 60, attack: 'thrust', run: 0,
