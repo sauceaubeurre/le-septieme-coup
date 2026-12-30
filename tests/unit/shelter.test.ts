@@ -96,9 +96,9 @@ describe('le compte du dos', () => {
     }
     return s.enemies[0]!.behind;
   };
-  it('monte d’un par pas dans le dos, et redescend quatre fois moins vite dehors', () => {
+  it('monte d’un par pas dans le dos, et redescend de 0,15 par pas dehors', () => {
     expect(behindAfter(66, 0)).toBe(66);
-    expect(behindAfter(66, 24)).toBe(60);
+    expect(behindAfter(66, 24)).toBeCloseTo(66 - 24 * 0.15);
   });
   it('après la volte, on repart de zéro', () => {
     let s = emptyGame();

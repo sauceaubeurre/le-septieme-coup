@@ -5,12 +5,14 @@ import { angleDiff, clamp } from '../../src/core/index.ts';
 import type { Enemy } from '../../src/core/index.ts';
 import type { Goal, Scene } from './move.ts';
 
-export interface Metronome { back: number; cycle: number; offset: number }
+/** `play` : entre deux visites dans le dos, reprendre son jeu normal au lieu d'aller au point de sortie. */
+export interface Metronome { back: number; cycle: number; offset: number; play?: boolean }
 
 /** 100 px de son centre, à 180° de son regard ; dehors, à 150 px et 90°, du côté le plus proche. */
-export const metronome = ({ s, t, p }: Scene, boss: Enemy): Goal => {
+export const metronome = ({ s, t, p }: Scene, boss: Enemy): Goal | null => {
   const m = p.metro!;
   const inBack = (s.clock + m.offset) % m.cycle < m.back;
+  if (!inBack && m.play) return null;
   const rel = angleDiff(Math.atan2(s.alma.y - boss.y, s.alma.x - boss.x), boss.facing);
   const angle = boss.facing + (inBack ? Math.PI : (rel < 0 ? -1 : 1) * (Math.PI / 2));
   const r = inBack ? 100 : 150;

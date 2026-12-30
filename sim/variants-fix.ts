@@ -18,4 +18,9 @@ export const FIX_VARIANTS: readonly Variant[] = [
   { id: 'shovelS3', label: 'S3 : S2 et recul 140 px', apply: swing({ range: 115, arc: deg(130), stun: ms(600), push: 140, active: 1 }) },
   { id: 'shovelS4', label: 'S4 : 105 px, parade de 6 pas', apply: swing({ range: 105, arc: deg(120), stun: ms(300), push: 100, active: 6 }) },
   { id: 'shovelS5', label: 'S5 : 85 px, parade de 6 pas', apply: swing({ range: 85, arc: deg(120), stun: ms(300), push: 100, active: 6 }) },
+  // La volte : quatre réglages de son compte, décroissance conservée.
+  { id: 'volte15', label: 'Compte redescend de 0,15', apply: (t) => { t.boss.behindDecay = 0.15; } },
+  { id: 'volte10', label: 'Compte redescend de 0,1', apply: (t) => { t.boss.behindDecay = 0.1; } },
+  { id: 'volte60', label: 'Volte à 60 pas', apply: (t) => { t.boss.behindSteps = 60; } },
+  { id: 'volte48', label: 'Volte à 48 pas', apply: (t) => { t.boss.behindSteps = 48; } },
 ];

@@ -80,7 +80,8 @@ const place = (sc: Scene): Goal => {
 };
 
 export const goalOf = (sc: Scene): Goal => {
-  if (sc.p.metro && sc.boss) return metronome(sc, sc.boss);
+  const blind = sc.p.metro && sc.boss ? metronome(sc, sc.boss) : null;
+  if (blind) return blind;
   if (sc.p.mode === 'melee') return melee(sc);
   if (sc.p.mode === 'wall') return wall(sc, place);
   if (sc.p.mode === 'kite') return kite(sc);

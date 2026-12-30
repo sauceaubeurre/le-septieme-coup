@@ -24,7 +24,7 @@ export interface BossSpec {
 export const PRELATE: BossSpec = {
   // `rise` : le heaume culmine à 136 px à l'écran.
   radius: 44, rise: 137, hp: 3500, speed: perSecond(80), turn: perSecond(deg(70)), stopAt: 120,
-  behindArc: deg(120), behindRange: 260, behindSteps: ms(1200), behindDecay: 0.25,
+  behindArc: deg(120), behindRange: 260, behindSteps: ms(1200), behindDecay: 0.15,
   nearRange: 230, censerFrom: 170, censerChance: 1 / 3, meleeChance: 0.7,
   farFrom: 200, rest: ms(1000), restFar: ms(300), recover: ms(500), strike: ms(83),
   tele: { sweep: ms(700), charge: ms(700), wave: ms(800), censer: ms(700), spin: ms(600), chain: ms(600) },
