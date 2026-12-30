@@ -48,7 +48,7 @@ export const DEFAULT_TUNING: Tuning = {
   B: 20,
   boost: 1,
   alma: { radius: 10, hp: 5, speed: perSecond(260), dashLength: 140, dashSteps: ms(183), dashInvuln: ms(150),
-    dashCooldown: ms(600), hurtInvuln: ms(800), startX: 240, startY: 360, margin: 14, buffer: ms(100), graze: ms(150) },
+    dashCooldown: ms(600), hurtInvuln: ms(1200), startX: 240, startY: 360, margin: 14, buffer: ms(100), graze: ms(150) },
   ball: { count: 6, cooldown: ms(150), speed: perSecond(1400), range: 520, fleshDamage: 3, stun: ms(350),
     stunImmunity: ms(2000), outReach: 4, backReach: 24, stagger: ms(50), wallMargin: 4 },
   heat: { redDistance: 96, whiteRadius: 120, cold: 0.5, white: 2 },

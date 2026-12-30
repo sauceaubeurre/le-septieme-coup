@@ -171,8 +171,8 @@ Un combat contre le Prélat, sa procession et des duellistes, avec les règles d
 | Taille | Un cercle de 10 px de rayon |
 | Vitesse | 260 px/s |
 | Ruée | 140 px en 183 ms, invulnérable 150 ms, prête 600 ms après. Elle traverse les ennemis, pas les murs |
-| Après un coup reçu | Invulnérable 800 ms |
-| **Frôler** | Lancer sa ruée dans les 150 ms qui précèdent un coup qui aurait touché. « Aurait touché » : la ruée a traversé le coup, ou sans elle Alma, en continuant sa marche, l'aurait pris. Une fois par ruée, jamais dans les 800 ms qui suivent un coup reçu. Plusieurs talents s'en servent. Tant que la protection dure, on ne frôle pas, et le double d'une ruée déjà partie s'efface au coup : aucun soin ne se gagne derrière le contour ivoire |
+| Après un coup reçu | Invulnérable 1 200 ms, un contour ivoire la compte |
+| **Frôler** | Lancer sa ruée dans les 150 ms qui précèdent un coup qui aurait touché. « Aurait touché » : la ruée a traversé le coup, ou sans elle Alma, en continuant sa marche, l'aurait pris. Une fois par ruée, jamais dans les 1 200 ms qui suivent un coup reçu. Plusieurs talents s'en servent. Tant que la protection dure, on ne frôle pas, et le double d'une ruée déjà partie s'efface au coup : aucun soin ne se gagne derrière le contour ivoire |
 | **Soin** | Chaque frôlement ébranle un clou quand il en reste un à arracher ; le troisième l'arrache (une vie rendue). Deux clous au plus par combat |
 
 ### L'aller

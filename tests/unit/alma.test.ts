@@ -23,10 +23,10 @@ describe('Alma', () => {
     const a = run(s, 60, () => ({ moveX: 1, moveY: 1 })).state.alma;
     expect(Math.hypot(a.x - s.alma.x, a.y - s.alma.y)).toBeCloseTo(260, 6);
   });
-  it('un coup plante un clou, puis 800 ms sans pouvoir être touchée', () => {
+  it('un coup plante un clou, puis 1 200 ms sans pouvoir être touchée', () => {
     const s = emptyGame();
-    s.zones = [1, 20, 47, 49].map((delay) => ({ x: s.alma.x, y: s.alma.y, r: 50, time: 0, delay, hold: 0 }));
-    const r = run(s, 60);
+    s.zones = [1, 20, 71, 74].map((delay) => ({ x: s.alma.x, y: s.alma.y, r: 50, time: 0, delay, hold: 0 }));
+    const r = run(s, 80);
     expect(count(r.events, 'hurt')).toBe(2);
     expect(r.state.alma.hp).toBe(3);
   });
