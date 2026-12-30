@@ -23,7 +23,15 @@ const ROUTINES: readonly (readonly [string, string, Routine])[] = [
   ...([240, 360, 480] as const).flatMap((period) => (['boss', 'arena'] as const).map((around) =>
     [`loop-${around}-${period}`, `boucle ${around === 'boss' ? 'autour de lui' : 'dans l’arène'}, ${period} pas`,
       { kind: 'loop', around, period }] as const)),
+  // Autour de la boucle qui a percé : périodes et rayons voisins.
+  ...([180, 210, 270, 300] as const).map((period) =>
+    [`loop-arena-${period}`, `boucle dans l’arène, ${period} pas`, { kind: 'loop', around: 'arena', period }] as const),
+  ...([180, 260] as const).map((radius) =>
+    [`loop-arena-240r${radius}`, `boucle de ${radius} px, 240 pas`, { kind: 'loop', around: 'arena', period: 240, radius }] as const),
 ];
 
-export const BLIND: readonly Profile[] = LEVELS.flatMap(([key, label, level]) => ROUTINES.map(([id, what, routine]) =>
-  of(`${id}-${key}`, `${what}, ${label}`, { ...level, routine, reaction: Infinity })));
+/** Deux lectures de « sans correction » : sans la moindre réaction, ou en s'écartant des coups comme son niveau. */
+export const BLIND: readonly Profile[] = LEVELS.flatMap(([key, label, level]) => ROUTINES.flatMap(([id, what, routine]) => [
+  of(`${id}-${key}`, `${what}, sans réaction, ${label}`, { ...level, routine, reaction: Infinity }),
+  of(`${id}-dodge-${key}`, `${what}, avec esquive, ${label}`, { ...level, routine }),
+]));

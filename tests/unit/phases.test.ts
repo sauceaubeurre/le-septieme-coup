@@ -41,7 +41,7 @@ describe('les phases du Prélat', () => {
   });
   it('au dernier tiers : l’armure pend pour de bon, et il charge trois fois', () => {
     // Alma passe d'un côté à l'autre : aucune charge ne finit dans un mur.
-    const r = live(boss(0.3), ms(4500), true);
+    const r = live(boss(0.3), ms(6000), true);
     expect(r.s.enemies[0]!.open).toBeGreaterThan(1e8);
     expect(r.s.enemies.filter((e) => e.kind === 'shield')).toHaveLength(2);
     expect(charges(r.events).slice(0, 3)).toHaveLength(3);

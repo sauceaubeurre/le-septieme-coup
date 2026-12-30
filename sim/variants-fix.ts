@@ -27,4 +27,12 @@ export const FIX_VARIANTS: readonly Variant[] = [
   { id: 'b18', label: 'Retour à 18', apply: (t) => { t.B = 18; } },
   { id: 'b17', label: 'Retour à 17', apply: (t) => { t.B = 17; } },
   { id: 'b16', label: 'Retour à 16', apply: (t) => { t.B = 16; } },
+  // La boucle large : de quoi le Prélat dispose pour rattraper qui tourne loin de lui.
+  { id: 'loin0', label: 'Charge à la position', apply: (t) => { t.boss.charge.lead = 0; t.boss.charge.leadPerPx = 0; } },
+  { id: 'vite', label: 'Il marche à 130 px/s', apply: (t) => { t.boss.speed = 130 / 60; } },
+  { id: 'long', label: 'Charge de 700 px', apply: (t) => { t.boss.charge.max = 700; } },
+  { id: 'long6', label: 'Charge de 600 px', apply: (t) => { t.boss.charge.max = 600; } },
+  { id: 'encens', label: 'Encensoirs 2 fois sur 3', apply: (t) => { t.boss.censerChance = 2 / 3; } },
+  { id: 'souffle', label: 'Souffle de loin : 100 ms', apply: (t) => { t.boss.restFar = 6; } },
+  { id: 'onde', label: 'De près, onde moins souvent', apply: (t) => { t.boss.meleeChance = 0.9; t.boss.nearRange = 170; } },
 ];

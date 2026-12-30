@@ -97,25 +97,35 @@ const rules = (all: readonly Stats[]): Criterion[] => {
   ];
 };
 
-/** Tenir le flanc en corrigeant sa place est du jeu (arbitrage du PDG) : les routines aveugles le contrôlent. */
-const ACTIVE = new Set(['band', 'bandNovice']);
+/** Le niveau d'un témoin se lit à la fin de son nom ; les abris sans suffixe sont de « correct ». */
+const levelOf = (bot: string): string => (bot.endsWith('Novice') ? 'novice' : bot.endsWith('Expert') ? 'expert' : 'average');
 
-/** Se cacher sous le Prélat ou le faire attendre ne doit pas payer : +5 points au plus, à adresse égale. */
-const shelter = (all: readonly Stats[]): Criterion[] => {
-  const judged = all.filter((s) => (s.row.group === 'exploit' && !ACTIVE.has(s.row.bot))
-    || ((s.row.group === 'stall' || s.row.group === 'blind') && /(Novice|Average|Expert)$/.test(s.row.bot) && !ACTIVE.has(s.row.bot)));
-  const over = judged.flatMap((s) => {
-    const level = s.row.bot.endsWith('Novice') ? 'novice' : s.row.bot.endsWith('Expert') ? 'expert' : 'average';
-    const base = find(all, level);
+/** Le meilleur d'une famille de témoins face au jeu normal de son niveau : +5 points au plus. */
+const versus = (all: readonly Stats[], name: string, among: (s: Stats) => boolean): Criterion[] => {
+  const over = all.filter(among).flatMap((s) => {
+    const base = find(all, levelOf(s.row.bot));
     return base ? [{ bot: s.row.bot, wins: s.wins, gain: s.wins - base.wins }] : [];
   }).sort((a, b) => b.gain - a.gain);
   const best = over[0];
   if (!best) return [];
   return [{
-    name: 'Aucune faille ne bat le jeu normal', threshold: '+5 points au plus, à adresse égale',
+    name, threshold: '+5 points au plus, à adresse égale',
     result: `au mieux ${best.bot} : ${n(best.wins)} %, soit ${best.gain > 0 ? '+' : ''}${n(best.gain)}`, met: best.gain <= 5,
   }];
 };
+
+/** Tenir le flanc en corrigeant sa place est du jeu (arbitrage du PDG) : les routines aveugles le contrôlent. */
+const ACTIVE = new Set(['band', 'bandNovice']);
+
+const shelter = (all: readonly Stats[]): Criterion[] => [
+  ...versus(all, 'Aucune faille ne bat le jeu normal', (s) => s.row.group === 'exploit' && !ACTIVE.has(s.row.bot)
+    && !s.row.bot.startsWith('stall')),
+  ...versus(all, 'Attente : qui voit l’annonce et rue ne gagne pas', (s) => s.row.group === 'stall' && s.row.bot.startsWith('seen')),
+  ...versus(all, 'Attente : ruer à cadence fixe ne gagne pas', (s) => s.row.group === 'stall' && s.row.bot.startsWith('beat')),
+  ...versus(all, 'Attente : témoin extrême, qui rue au pas 17', (s) => s.row.group === 'stall' && s.row.bot.startsWith('stall')),
+  ...versus(all, 'Flanc : un poste ou une boucle aveugle ne gagne pas',
+    (s) => s.row.group === 'blind' && /^(post|loop)/.test(s.row.bot)),
+];
 
 export const criteriaM2 = (all: readonly Stats[]): Criterion[] =>
   [...ladder(all), ...lazy(all), ...shelter(all), ...enemies(all), ...fairness(all), ...rules(all)];

@@ -675,7 +675,7 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 | Attaque | Quand | Annonce | Effet | L'ouverture |
 |---|---|---|---|---|
 | Balayage | Alma à moins de 230 px | 700 ms, un peu plus si ta ruée vient de partir | 240° devant lui, sur 170 px | Il ne tourne plus : passe dans son dos |
-| Charge | Au-delà | 700 ms | Fonce vers l'endroit où tu vas, 520 px/s, 500 px au plus | Contre un mur, il reste sonné 1,2 s |
+| Charge | Au-delà | 700 ms | Fonce vers l'endroit où tu vas, 520 px/s, 700 px au plus (500 laissait une boucle aveugle contourner le combat) | Contre un mur, il reste sonné 1,2 s |
 | Onde de cloche | Partout | 800 ms | Un anneau qui s'élargit à 300 px/s, jusqu'à 420 px | Se traverse d'une ruée |
 | Encensoirs | Au-delà de 170 px | 700 ms | Trois cercles de 62 px sur ta route | Rapproche-toi |
 | Volte | Alma dans son dos, ou collée à lui, depuis 1,2 s | 600 ms, plus long de près et contre un mur | Tout autour, sur 170 px | Sors du cercle : l'élan t'en laisse le temps |

@@ -29,7 +29,7 @@ export const PRELATE: BossSpec = {
   farFrom: 200, rest: ms(1000), restFar: ms(300), recover: ms(500), strike: ms(83),
   tele: { sweep: ms(700), charge: ms(700), wave: ms(800), censer: ms(700), spin: ms(600), chain: ms(600) },
   sweepRange: 170, sweepHalf: deg(120), spinRange: 170,
-  charge: { speed: perSecond(520), max: 500, hit: 54, wall: 50, stunned: ms(1200), lead: 42, leadPerPx: 1 / 8.7 },
+  charge: { speed: perSecond(520), max: 700, hit: 54, wall: 50, stunned: ms(1200), lead: 42, leadPerPx: 1 / 8.7 },
   ring: { speed: perSecond(300), max: 420, half: 14 },
   censer: { radius: 62, leads: [26, 42, 58] },
   second: 2 / 3, third: 1 / 3, escorts: 2, escortRange: 90, guardShare: 0.5, burst: 8, burstSpeed: perSecond(400),
