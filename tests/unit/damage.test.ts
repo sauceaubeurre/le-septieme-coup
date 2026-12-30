@@ -12,19 +12,19 @@ const salvo = (almaX: number, red: boolean) => {
 };
 
 describe('les totaux du GDD § 4', () => {
-  it('sur place, plomb froid : 90, sans cran ni Septième Coup', () => {
+  it('sur place, plomb froid : 78, sans cran ni Septième Coup', () => {
     const r = salvo(200, false);
-    expect(r.taken).toBe(90);
+    expect(r.taken).toBe(78);
     expect(count(r.events, 'seventh')).toBe(0);
   });
-  it('de loin, plomb rouge : 360', () => {
+  it('de loin, plomb rouge : 312', () => {
     const r = salvo(200, true);
-    expect(r.taken).toBe(360);
+    expect(r.taken).toBe(312);
     expect(count(r.events, 'seventh')).toBe(1);
   });
-  it('au contact, plomb blanc : 720', () => {
+  it('au contact, plomb blanc : 612', () => {
     const r = salvo(540, true);
-    expect(r.taken).toBe(720);
+    expect(r.taken).toBe(612);
   });
 });
 
@@ -39,12 +39,12 @@ describe('le bouclier', () => {
   };
   it('de face : quart des dégâts, aucun cran', () => {
     const r = one(0); // il regarde l'est, d'où vient la balle
-    expect(r.taken).toBe(5);
+    expect(r.taken).toBe(4);
     expect(r.hit).toMatchObject({ side: 'front', notches: 0 });
   });
   it('de flanc : dégâts pleins et un cran', () => {
     const r = one(Math.PI / 2);
-    expect(r.taken).toBe(20);
+    expect(r.taken).toBe(17);
     expect(r.hit).toMatchObject({ side: 'flank', notches: 1 });
   });
   it('une balle plantée dans le bouclier ne blesse pas si Alma reste devant', () => {

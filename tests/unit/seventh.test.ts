@@ -23,7 +23,7 @@ describe('le Septième Coup', () => {
       freezes.push(state.freeze);
       for (const ev of r.events) if (ev.type === 'seventh') seventh = ev.damage;
     }
-    expect(seventh).toBe(180);
+    expect(seventh).toBe(156);
     expect(freezes.filter((f) => f > 0)).toHaveLength(6);
     expect(state.enemies.find((e) => e.kind === 'prelate')!.open).toBeGreaterThan(0);
   });
@@ -31,7 +31,7 @@ describe('le Septième Coup', () => {
     const { s, bystander } = setup();
     const r = run(s, 90, (i) => ({ recall: i === 0 }));
     const splash = r.events.find((e) => e.type === 'splash');
-    expect(splash).toMatchObject({ enemy: bystander.id, damage: 90 });
+    expect(splash).toMatchObject({ enemy: bystander.id, damage: 78 });
     expect(count(r.events, 'kill')).toBe(1);
   });
   it('deux cibles à six crans : un seul gel, puis deux Septièmes Coups à 100 ms d’écart', () => {

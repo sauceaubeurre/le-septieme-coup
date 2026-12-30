@@ -62,7 +62,7 @@ describe('le rappel', () => {
       const e = statue(s, 'penitent', 600, 360 - 16 - gap);
       return e.hp - (run(s, 60, (i) => ({ recall: i === 0 })).state.enemies[0]?.hp ?? 0);
     };
-    expect(taken(23)).toBe(20);
+    expect(taken(23)).toBe(17);
     expect(taken(25)).toBe(0);
   });
   it('traverse murs, corps et boucliers, et touche chaque cible une fois par salve', () => {

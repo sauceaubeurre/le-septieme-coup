@@ -233,9 +233,9 @@ glas           = 2 × B × armure ouverte
 
 | | Par balle | Les six | Septième Coup | Total |
 |---|---|---|---|---|
-| Sur place, plomb froid | 15 | 90 | aucun | **90** |
-| De loin, plomb rouge | 30 | 180 | 180 | **360** |
-| Au contact, plomb blanc | 60 | 360 | 360 | **720** |
+| Sur place, plomb froid | 13 | 78 | aucun | **78** |
+| De loin, plomb rouge | 26 | 156 | 156 | **312** |
+| Au contact, plomb blanc | 51 | 306 | 306 | **612** |
 
 ### Ordre dans un pas
 
@@ -319,7 +319,7 @@ Trois gares, quatre combats chacune, environ 20 minutes.
 
 | | Croix-Basse | Blancsel | Terminus |
 |---|---|---|---|
-| B, dégâts de base | 20 | 36 | 65 |
+| B, dégâts de base | 17 | 31 | 55 |
 | Points de vie des ennemis | × 1 | × 2,5 | × 6 |
 | Foule : à l'entrée / au plus | 8 / 14 | 12 / 20 | 16 / 28 |
 | Points de talent à la sortie | 5 | 9 | 12 |

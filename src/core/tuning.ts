@@ -45,7 +45,7 @@ export interface Tuning {
 
 export const DEFAULT_TUNING: Tuning = {
   arena: { width: 1280, height: 720 },
-  B: 20,
+  B: 17,
   boost: 1,
   alma: { radius: 10, hp: 5, speed: perSecond(260), dashLength: 140, dashSteps: ms(183), dashInvuln: ms(150),
     dashCooldown: ms(600), hurtInvuln: ms(1200), startX: 240, startY: 360, margin: 14, buffer: ms(100), graze: ms(150) },

@@ -28,7 +28,7 @@ describe('le coup de pelle', () => {
   it('de face, un bouclier ne laisse passer qu’un quart', () => {
     const s = emptyGame();
     statue(s, 'shield', 320, 360, Math.PI);
-    expect(hp(dig(s, 2).state)).toEqual([T.B * T.shield.front]);
+    expect(hp(dig(s, 2).state)).toEqual([Math.round(T.B * T.shield.front)]);
   });
   it('se recharge en 1,5 s', () => {
     const r = run(emptyGame(), ms(1500) + 2, (i) => ({ shovel: i % 10 === 0 }));

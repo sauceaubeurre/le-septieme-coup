@@ -22,7 +22,7 @@ describe('le bouclier', () => {
     plant(s, 0, 622, 360, FAR);
     s.balls[0]!.host = e.id;
     const r = run(s, 40, (i) => ({ recall: i === 0 }));
-    expect(r.events.find((x) => x.type === 'hit')).toMatchObject({ damage: 20, side: 'flank', notches: 1 });
+    expect(r.events.find((x) => x.type === 'hit')).toMatchObject({ damage: 17, side: 'flank', notches: 1 });
   });
   it('porteur désarmé (armure ouverte) : ses balles se décrochent', () => {
     const s = emptyGame();
@@ -67,7 +67,7 @@ describe('l’armure ouverte', () => {
     open.alma.x = 1100;
     plant(open, 0, 300, 360, FAR);
     const r = run(open, 45, (i) => ({ recall: i === 0 }));
-    expect(r.events.find((x) => x.type === 'hit')).toMatchObject({ damage: 30, side: 'flank' });
+    expect(r.events.find((x) => x.type === 'hit')).toMatchObject({ damage: 26, side: 'flank' });
     expect(run(open, 180).state.enemies[0]!.open).toBe(0);
   });
   it('sur un boss, un Septième Coup au plus toutes les 4 s', () => {
