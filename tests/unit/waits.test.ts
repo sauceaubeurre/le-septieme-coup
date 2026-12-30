@@ -6,6 +6,7 @@ import { MAX_WAIT } from '../../src/core/foes/cycle.ts';
 import { createGame, DEFAULT_TUNING as T, step } from '../../src/core/index.ts';
 import { createBot } from '../../sim/bots/index.ts';
 import { profile } from '../../sim/bots/profiles.ts';
+import { fight } from '../../sim/fight.ts';
 
 describe('les annonces qui attendent', () => {
   it('jamais plus d’une seconde ajoutée, et le coup part quand le son le dit', () => {
@@ -39,6 +40,9 @@ describe('les annonces qui attendent', () => {
     }
     expect(waits).toBeGreaterThan(0);
     expect(strikes).toBeGreaterThan(500);
+  }, 120_000);
+  it('quand l’onde la prendra où qu’elle aille, la ruée du duelliste ne passe pas devant (graine 1023)', () => {
+    expect(fight(profile('panic'), 1023, T, true).fairness!.levels.reactive).toBe(fight(profile('panic'), 1023, T, true).fairness!.hits);
   }, 120_000);
   it('la chute d’un encensoir avance toujours et arrive à 1 avec l’impact, attente comprise', () => {
     let shown = 0;

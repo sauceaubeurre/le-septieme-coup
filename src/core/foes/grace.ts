@@ -29,16 +29,16 @@ const at = (s: GameState, t: Tuning, way: Way, k: number): [number, number] => {
 const ready = (s: GameState, t: Tuning): number =>
   s.alma.dash + (s.alma.dash > 0 ? t.alma.dashCooldown : s.alma.dashCooldown) + 2;
 
-/** Vrai si, en prenant ce chemin, ce coup retardé de `wait` pas ne la touche pas. Un pas de marge avant. */
-const clears = (s: GameState, t: Tuning, way: Way, blow: Pending, wait: number): boolean => {
+/** Sur ce chemin, le premier pas où ce coup retardé de `wait` pas la touche ; Infinity : jamais. Un pas de marge. */
+const firstHit = (s: GameState, t: Tuning, way: Way, blow: Pending, wait: number): number => {
   const safe = Math.max(s.alma.invuln, s.alma.hurtInvuln);
   const last = blow.crossed ? Math.min(blow.to + wait, ready(s, t) - 1) : blow.to + wait;
   for (let k = Math.max(1, blow.from - 1 + wait); k <= last; k++) {
     if (k < safe) continue;
     const [x, y] = at(s, t, way, k);
-    if (blow.hits(k - wait, x, y)) return false;
+    if (blow.hits(k - wait, x, y)) return k;
   }
-  return true;
+  return Infinity;
 };
 
 /** Combien de pas les annonces doivent attendre pour qu'une marche reste ouverte : 0 le plus souvent. */
@@ -50,9 +50,13 @@ export const graceSteps = (s: GameState, t: Tuning, e: Enemy): number => {
   // Chacun attend ce qu'il peut encore : au-delà d'une seconde par annonce, son coup part.
   const delayed = (p: Pending, wait: number): number => Math.min(wait, p.slack);
   // Ce qui est parti ne se retient plus : c'est avec cela qu'il faut composer.
-  const open = WAYS.filter((way) => all.every((p) => p.owner !== 0 || clears(s, t, way, p, 0)));
+  const paths = WAYS.map((way) => ({ way, doom: Math.min(...all.map((p) => (p.owner ? Infinity : firstHit(s, t, way, p, 0)))) }));
+  const free = paths.filter((p) => p.doom === Infinity);
   for (let wait = 0; wait <= MAX_WAIT; wait++) {
-    if (open.some((way) => held.every((p) => clears(s, t, way, p, delayed(p, wait))))) return wait;
+    const behind = ({ way, doom }: (typeof paths)[number]): boolean => held.every((p) => firstHit(s, t, way, p, delayed(p, wait)) >= doom);
+    // Un chemin libre suffit. Si un coup parti la prendra où qu'elle aille, rien d'annoncé ne doit passer devant lui,
+    // quel que soit son chemin : la protection qu'il ouvre couvre la suite.
+    if (free.length ? free.some(behind) : paths.every(behind)) return wait;
   }
   return 0;
 };
