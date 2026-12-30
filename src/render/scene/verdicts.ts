@@ -15,8 +15,8 @@ const cold = (p: Painter, b: Burst, k: number): void => {
   const r = b.size * (0.7 + 0.5 * k);
   for (let i = 0; i < 4; i++) {
     const o = { mid: (i * Math.PI) / 2 + 0.79, half: 0.42 };
-    p.arc(b.x, b.y, r - 3.4, r + 2.6, TONE.black, 1 - k, o);
-    p.arc(b.x, b.y, r - 1.8, r + 1, TONE.ivory, 1 - k, o);
+    p.arc(b.x, b.y, r - 5, r + 4.4, TONE.black, 1 - k, o);
+    p.arc(b.x, b.y, r - 3, r + 2.4, TONE.ivory, 1 - k, o);
   }
 };
 

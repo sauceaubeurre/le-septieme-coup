@@ -26,7 +26,7 @@ export const reactFight = (world: World, e: GameEvent, f: Frame): void => {
       else {
         world.camera.shake(white ? 0.16 : 0.09);
         const kind = e.heat === 'cold' ? 'cold' : 'notch';
-        world.bursts.push({ kind, x, y: y - 30, angle: 0, age: 0, life: kind === 'cold' ? 0.3 : 0.26, size: 18 });
+        world.bursts.push({ kind, x, y: y - (kind === 'cold' ? 30 : 54), angle: 0, age: 0, life: kind === 'cold' ? 0.34 : 0.3, size: 22 });
       }
       break;
     }

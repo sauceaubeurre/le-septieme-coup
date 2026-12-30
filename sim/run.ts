@@ -16,10 +16,13 @@ const args = new Map(process.argv.slice(2).map((a) => {
 const fights = Number(args.get('fights') ?? 2000);
 const workers = Math.min(16, Number(args.get('workers') ?? availableParallelism()));
 const groups = (args.get('only') ?? 'ladder,lazy,tricks,know,exploit,m2').split(',') as Group[];
-const rows = buildRows(groups, args.get('bots')?.split(','), args.get('variants')?.split(','));
+const all = buildRows(groups, args.get('bots')?.split(','), args.get('variants')?.split(','));
+// `--part=2/16` : la deuxième de seize tranches, pour une mesure trop longue ou trop lourde d'un bloc.
+const [part = 1, parts = 1] = (args.get('part') ?? '1/1').split('/').map(Number);
+const rows = all.slice(Math.floor(((part - 1) * all.length) / parts), Math.floor((part * all.length) / parts));
 
 if (!Number.isInteger(fights) || fights < 1 || !rows.length) {
-  console.error('Usage : node sim/run.ts [--fights=2000] [--only=base,ladder,lazy,…] [--bots=…] [--variants=…] [--workers=16]');
+  console.error('Usage : node sim/run.ts [--fights=2000] [--only=base,ladder,lazy,…] [--bots=…] [--variants=…] [--workers=16] [--part=i/n]');
   process.exit(1);
 }
 
