@@ -51,6 +51,8 @@ const ray = (img: { w: number; v: number[] }, size: Size, [cx, cy]: [number, num
 };
 
 test('liseré du balayage couronné, et signes pâles', async ({ page }) => {
+  // 36 à 39 s sous Firefox sur la machine de référence, plus que le délai par défaut.
+  test.setTimeout(90_000);
   const report: string[] = [];
   for (const size of ['desk', 'phone'] as const) {
     await open(page, size);
