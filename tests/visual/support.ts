@@ -44,7 +44,9 @@ export const state = (page: Page): Promise<GameState> =>
   page.evaluate(() => window.septieme!.state() as GameState);
 
 /** Une capture en couleur et la même en niveaux de gris ; rend la version grise. */
-export const shot = async (page: Page, name: string): Promise<Buffer> => {
+export const shot = async (page: Page, label: string): Promise<Buffer> => {
+  // Les captures Firefox gardent leur préfixe : les deux séries se comparent côte à côte.
+  const name = page.context().browser()?.browserType().name() === 'firefox' ? `ff-${label}` : label;
   await page.screenshot({ path: `tests/visual/shots/${name}.png` });
   const style = await page.addStyleTag({ content: 'html { filter: grayscale(1); }' });
   const gray = await page.screenshot({ path: `tests/visual/shots/${name}-gris.png` });

@@ -4,9 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { stage, wake } from './scenes.ts';
 import type { Scene } from './scenes.ts';
-import { freeze, GPU, open, run, shot, start } from './support.ts';
-
-test.use(GPU);
+import { freeze, open, run, shot, start } from './support.ts';
 
 // Deux Prélats : l'un au repos pour sa silhouette, l'autre en pleine volte. Le pénitent en (312, 550) est sur le
 // fil : sans cible sur sa route, un fil est dessiné à 35 % (GDD § 5) et ne compte pas.

@@ -5,10 +5,8 @@ import type { Page } from '@playwright/test';
 import { crowned } from './m2-sets.ts';
 import { onScreen, stageM2 } from './scenes-m2.ts';
 import type { SceneM2 } from './scenes-m2.ts';
-import { freeze, GPU, open, run, SIZES, start } from './support.ts';
+import { freeze, open, run, SIZES, start } from './support.ts';
 import type { Size } from './support.ts';
-
-test.use(GPU);
 
 /** Luminances relatives (WCAG) de toute la capture. */
 const lum = async (page: Page): Promise<{ w: number; v: number[] }> => {

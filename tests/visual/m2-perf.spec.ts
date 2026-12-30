@@ -3,10 +3,8 @@
 import { expect, test } from '@playwright/test';
 import { CROWD5, CROWD5_EXTRAS } from './m2-sets.ts';
 import { onScreen, stageM2 } from './scenes-m2.ts';
-import { GPU, open, start, state, watch } from './support.ts';
+import { open, start, state, watch } from './support.ts';
 import { addTimer, summary } from './timer.ts';
-
-test.use(GPU);
 
 test('la scène la plus chargée du Milestone 2 : temps par image', async ({ page }) => {
   test.setTimeout(120_000);

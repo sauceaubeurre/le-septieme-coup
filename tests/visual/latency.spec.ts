@@ -2,9 +2,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { addPad } from './pad.ts';
-import { GPU, open, start, state } from './support.ts';
-
-test.use(GPU);
+import { open, start, state } from './support.ts';
 
 declare global {
   interface Window { measured: Promise<number> }

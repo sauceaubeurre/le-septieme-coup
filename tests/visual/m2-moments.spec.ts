@@ -4,10 +4,8 @@ import { expect, test } from '@playwright/test';
 import type { GameState } from '../../src/core/index.ts';
 import { begin, point, release, settle, until } from './m2-live.ts';
 import { stageM2 } from './scenes-m2.ts';
-import { GPU, run, shot, state, watch } from './support.ts';
+import { run, shot, state, watch } from './support.ts';
 import type { Watch } from './support.ts';
-
-test.use(GPU);
 
 /** Zéro erreur et aucune requête sortante, quel que soit le moment joué. */
 let seen: Watch;

@@ -2,9 +2,7 @@
 // puis les premières secondes en planche : ce qu'un nouveau venu verrait.
 import { expect, test } from '@playwright/test';
 import { addPad, drive } from './pad.ts';
-import { GPU, open, run, sheet, shot, start, state, watch } from './support.ts';
-
-test.use(GPU);
+import { open, run, sheet, shot, start, state, watch } from './support.ts';
 
 const SEED = 3;
 

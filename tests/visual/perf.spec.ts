@@ -1,10 +1,8 @@
 // ROADMAP M1 : moins de 8 ms par image à 28 ennemis. La réponse au bouton est dans latency.spec.ts.
 import { expect, test } from '@playwright/test';
 import { CROWD, stage, wake } from './scenes.ts';
-import { GPU, open, start, state, watch } from './support.ts';
+import { open, start, state, watch } from './support.ts';
 import { addTimer, summary } from './timer.ts';
-
-test.use(GPU);
 
 test('28 ennemis, aperçu tenu et salves : temps par image', async ({ page }) => {
   const seen = watch(page);

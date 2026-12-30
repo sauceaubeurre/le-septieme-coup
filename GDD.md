@@ -172,7 +172,7 @@ Un combat contre le Prélat, sa procession et des duellistes, avec les règles d
 | Vitesse | 260 px/s |
 | Ruée | 140 px en 183 ms, invulnérable 150 ms, prête 600 ms après. Elle traverse les ennemis, pas les murs |
 | Après un coup reçu | Invulnérable 800 ms |
-| **Frôler** | Lancer sa ruée dans les 150 ms qui précèdent un coup qui aurait touché. « Aurait touché » : la ruée a traversé le coup, ou sans elle Alma, en continuant sa marche, l'aurait pris. Une fois par ruée, jamais dans les 800 ms qui suivent un coup reçu. Plusieurs talents s'en servent |
+| **Frôler** | Lancer sa ruée dans les 150 ms qui précèdent un coup qui aurait touché. « Aurait touché » : la ruée a traversé le coup, ou sans elle Alma, en continuant sa marche, l'aurait pris. Une fois par ruée, jamais dans les 800 ms qui suivent un coup reçu. Plusieurs talents s'en servent. Tant que la protection dure, on ne frôle pas, et le double d'une ruée déjà partie s'efface au coup : aucun soin ne se gagne derrière le contour ivoire |
 | **Soin** | Chaque frôlement ébranle un clou quand il en reste un à arracher ; le troisième l'arrache (une vie rendue). Deux clous au plus par combat |
 
 ### L'aller
@@ -684,6 +684,7 @@ L'aumônier de la ligne. Il porte une armure forgée dans l'épave du train qu'i
 - **Pendant une attaque et 500 ms après, il ne pivote plus.** C'est l'ouverture normale.
 - **Il souffle** 1 s entre deux attaques, 300 ms seulement si Alma est à plus de 200 px. Sans cela, rester loin gagne plus que le contact.
 - **Il n'est jamais étourdi** par l'aller.
+- **Un coup peut attendre**, quand aucune marche ne sortirait Alma de tout ce qui vient : jamais plus d'une seconde par annonce. L'anneau, les encensoirs et le son continuent d'avancer jusqu'à l'impact réel.
 - **Phases, à partir du Milestone 2.** Aux deux tiers de sa vie, sa charge part deux fois de suite et deux pénitents blindés l'escortent. Au dernier tiers, son armure pend, ouverte pour de bon : tout le blesse, et il charge trois fois de suite. Chaque charge suivante revise et s'annonce 600 ms ; un mur rompt la série et le sonne. Les deux blindés entrent à ses côtés, une seule fois, et restent près de lui tant qu'Alma est à plus de 120 px d'eux ; **tant que l'un d'eux vit, le Prélat n'encaisse que la moitié.** Si la foule est au plafond, ce sont deux pénitents proches de lui qui revêtent l'armure. **Au dernier tiers, son balayage est couronné :** annoncé 700 ms comme le balayage, il crache en plus huit braises en rond à 400 px/s, la première droit sur Alma. La pelle peut les lui renvoyer. Chaque phase neuve appelle aussitôt une charge.
 
 **Le geste des vidéos.** Tire-lui dessus de face : les six balles se plantent dans son bouclier. Traverse-le d'une ruée et rappelle. Elles lui passent toutes au travers. Dans notre calcul, ne jouer que cela gagne au mieux 46 % des combats, contre 80 % en le contournant, mais déclenche presque deux fois plus de Septièmes Coups. C'est spectaculaire et risqué, sans être obligatoire.

@@ -3,9 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { stage } from './scenes.ts';
 import type { Scene } from './scenes.ts';
-import { GPU, open, run, sheet, shot, start, state, watch } from './support.ts';
-
-test.use(GPU);
+import { open, run, sheet, shot, start, state, watch } from './support.ts';
 
 /** Six balles derrière le Prélat : le rappel les fait toutes passer par son dos. */
 const BEHIND: Scene = {

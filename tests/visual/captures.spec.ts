@@ -1,7 +1,7 @@
 // Images figées à graine fixe : titre, foule de 28 avec six fils, annonces, Septième Coup.
 import { expect, test } from '@playwright/test';
 import { CROWD, MELEE, stage, wake } from './scenes.ts';
-import { freeze, GPU, open, run, shot, SIZES, start, state, watch } from './support.ts';
+import { freeze, open, run, shot, SIZES, start, state, watch } from './support.ts';
 import type { Size } from './support.ts';
 
 const view = (x: number, y: number): [number, number] => [x, 180 + y * 0.75];
@@ -14,8 +14,6 @@ const hold = async (page: Parameters<typeof run>[0], size: Size, at: [number, nu
   await page.mouse.down({ button: 'right' });
   await run(page, 500);
 };
-
-test.use(GPU);
 
 for (const size of ['desk', 'phone'] as const) {
   test(`mêlée sous la volte, ${size}`, async ({ page }) => {

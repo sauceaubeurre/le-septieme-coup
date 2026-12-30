@@ -7,10 +7,8 @@ import { CLOUDS, CROWD5, CROWD5_EXTRAS, crowned, ESCORT, LEAD, LINEUP } from './
 import { onScreen, stageM2 } from './scenes-m2.ts';
 import type { SceneM2 } from './scenes-m2.ts';
 import { wake } from './scenes.ts';
-import { freeze, GPU, run, shot, SIZES, start, state, watch } from './support.ts';
+import { freeze, run, shot, SIZES, start, state, watch } from './support.ts';
 import type { Size } from './support.ts';
-
-test.use(GPU);
 
 /** Pose, laisse vivre les fumées, fige, puis ajoute ce qui ne doit pas bouger. */
 const still = async (page: Page, scene: SceneM2, size: Size, extras?: SceneM2, hold?: [number, number]): Promise<void> => {
